@@ -36,6 +36,11 @@ document.addEventListener('DOMContentLoaded', () => {
             await import('tinymce/plugins/table');
             await import('tinymce/plugins/image');
             await import('tinymce/plugins/code');
+            await import('tinymce/plugins/advlist');
+            await import('tinymce/plugins/charmap');
+            await import('tinymce/plugins/searchreplace');
+            await import('tinymce/plugins/fullscreen');
+            await import('tinymce/plugins/wordcount');
 
             tinymce.init({
                 selector: '.rich-editor',
@@ -65,8 +70,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         .catch((error) => reject({ message: error.message, remove: true }));
                 }),                relative_urls: false,
                 convert_urls: false,
-                plugins: 'link lists table image code',
-                toolbar: 'undo redo | blocks | bold italic | bullist numlist | link image table | code',
+                plugins: 'link lists advlist table image code charmap searchreplace fullscreen wordcount',
+                toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough subscript superscript | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | blockquote hr | link image table charmap | searchreplace removeformat | code fullscreen',
             });
         });
     }

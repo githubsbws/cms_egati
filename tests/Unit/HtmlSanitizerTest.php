@@ -37,6 +37,17 @@ class HtmlSanitizerTest extends TestCase
         $this->assertStringContainsString('<strong>bold</strong>', $clean);
     }
 
+    public function test_editor_formatting_is_kept_and_unsafe_css_is_dropped(): void
+    {
+        $clean = HtmlSanitizer::clean('<p style="text-align: center; position: fixed; background: url(x.png)"><span style="color: #ff0000; font-size: 24pt; font-family: \'Noto Sans Thai\', sans-serif">A</span> <u>u</u> <s>s</s> <mark>m</mark></p><table border="1" style="border-collapse: collapse; width: 100%"><caption>c</caption><tr><td style="background-color: rgb(255, 0, 0); text-align: right">x</td></tr></table><h5>h</h5>');
+
+        foreach (['text-align: center', 'color: #ff0000', 'font-size: 24pt', 'Noto Sans Thai', '<u>', '<s>', '<mark>', 'border-collapse: collapse', 'background-color: rgb(255, 0, 0)', '<caption>', '<h5>', 'border="1"'] as $kept) {
+            $this->assertStringContainsString($kept, $clean);
+        }
+        $this->assertStringNotContainsString('position', $clean);
+        $this->assertStringNotContainsString('url(', $clean);
+    }
+
     public function test_empty_input_gives_empty_string(): void
     {
         $this->assertSame('', HtmlSanitizer::clean(null));

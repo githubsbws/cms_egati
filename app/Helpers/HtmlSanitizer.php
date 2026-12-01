@@ -30,14 +30,20 @@ class HtmlSanitizer
         }
 
         $config = new HtmlSanitizerConfig;
-        foreach (['p', 'br', 'hr', 'strong', 'b', 'em', 'i', 'u', 's', 'sub', 'sup', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'blockquote', 'pre', 'code', 'figure', 'figcaption', 'table', 'thead', 'tbody', 'tr'] as $tag) {
+        foreach (['p', 'br', 'hr', 'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'del', 'ins', 'mark', 'small', 'sub', 'sup', 'span', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'blockquote', 'pre', 'code', 'figure', 'figcaption', 'table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'colgroup'] as $tag) {
             $config = $config->allowElement($tag);
         }
+        $cell = ['colspan', 'rowspan', 'scope', 'width', 'height', 'align', 'valign'];
         $config = $config
-            ->allowElement('th', ['colspan', 'rowspan'])
-            ->allowElement('td', ['colspan', 'rowspan'])
-            ->allowElement('a', ['href', 'title', 'target'])
-            ->allowElement('img', ['src', 'alt', 'title', 'width', 'height'])
+            ->allowElement('th', $cell)
+            ->allowElement('td', $cell)
+            ->allowElement('col', ['span', 'width'])
+            ->allowElement('table', ['border', 'cellpadding', 'cellspacing', 'width', 'align'])
+            ->allowElement('ol', ['start', 'type'])
+            ->allowElement('a', ['href', 'title', 'target', 'name'])
+            ->allowElement('img', ['src', 'alt', 'title', 'width', 'height', 'align'])
+            ->allowAttribute('style', '*')
+            ->withAttributeSanitizer(new HtmlStyleSanitizer)
             ->allowLinkSchemes(['http', 'https', 'mailto', 'tel'])
             ->allowMediaSchemes(['http', 'https'])
             ->allowRelativeLinks()

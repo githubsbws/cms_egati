@@ -124,6 +124,10 @@ class NewsController extends Controller
 
     /**
      * Cover (replace/remove). The old file is deleted from disk. Other images go inside the rich text.
+     *
+     * Storage: files shipped with the design stay in public/web-assets/ (read-only, never deleted). Files uploaded
+     * here go to the public disk, storage/app/public/news/Y/m, served at /storage/news/Y/m. The saved path tells
+     * them apart, and web_file_url() resolves both.
      */
     protected function saveCover(SaveNewsRequest $request, Post $post): void
     {
@@ -132,7 +136,7 @@ class NewsController extends Controller
             $post->cover_image = null;
         }
         if ($request->hasFile('cover')) {
-            $post->cover_image = UploadHelper::store($request->file('cover'), 'news'); // ตรงนี้ผิด สรปุจะให้เก็บไฟล์ยังไง ตอนนี้ cover และ gallery เก็บที่ web-asset หมด แต่เราลองสร้างและบันทึกใหม่มันเก็บที่public/news/y/m
+            $post->cover_image = UploadHelper::store($request->file('cover'), 'news');
         }
     }
 

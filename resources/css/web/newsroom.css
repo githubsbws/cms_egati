@@ -87,3 +87,41 @@ header nav .nr-nav-item{position:relative;display:flex;align-items:center;gap:3p
   .nr-card--side .nr-card-meta .nr-category{font-size:11px;padding:4px 7px;max-width:42%}
 }
 @media(max-width:450px){.nr-card-meta{gap:7px}.nr-card-meta .nr-category{max-width:42%}}
+
+/* Rich text from the back office (TinyMCE): every tag the sanitizer allows must show its own formatting. */
+.nr-page .nr-prose :is(em,i){font-style:italic;color:inherit}
+.nr-prose :is(strong,b){font-weight:700}
+.nr-prose u{text-decoration:underline}
+.nr-prose s{text-decoration:line-through}
+.nr-prose sub{vertical-align:sub;font-size:.75em}
+.nr-prose sup{vertical-align:super;font-size:.75em}
+.nr-prose :is(h2,h3,h4){color:#16456c;font-weight:600;line-height:1.5;margin:32px 0 14px}
+.nr-prose h2{font-size:28px}
+.nr-prose h3{font-size:24px}
+.nr-prose h4{font-size:20px}
+.nr-prose :is(ul,ol){margin:0 0 23px;padding-left:1.6em}
+.nr-prose ul{list-style:disc}
+.nr-prose ol{list-style:decimal}
+.nr-prose li{margin-bottom:6px;line-height:2}
+.nr-prose a{color:#0754a0;text-decoration:underline;text-underline-offset:3px;border-bottom:0;padding-bottom:0}
+.nr-prose blockquote{margin:0 0 23px;padding:6px 0 6px 20px;border-left:4px solid #b9d3e6;color:#486579}
+.nr-prose hr{border:0;border-top:1px solid #d5e1ea;margin:30px 0}
+.nr-prose :is(pre,code){font-family:ui-monospace,Consolas,monospace;background:#f1f6fa;border-radius:6px}
+.nr-prose code{padding:2px 6px;font-size:.9em}
+.nr-prose pre{padding:14px 16px;margin:0 0 23px;overflow-x:auto;white-space:pre-wrap}
+.nr-prose pre code{padding:0;background:none}
+.nr-prose figure{margin:0 0 23px}
+.nr-prose figcaption{font-size:15px;color:#6a8396;margin-top:8px}
+.nr-prose img{display:block;width:auto;height:auto;max-width:100%;min-height:0;object-fit:contain;margin:0 0 23px;border-radius:8px}
+.nr-prose table{width:100%;border-collapse:collapse;margin:0 0 23px;font-size:16px}
+.nr-prose :is(th,td){border:1px solid #d5e1ea;padding:9px 12px;vertical-align:top;text-align:left}
+.nr-prose th{background:#f1f6fa;font-weight:600}
+.nr-prose :is(h1,h5,h6){color:#16456c;font-weight:600;line-height:1.5;margin:32px 0 14px}
+.nr-prose h1{font-size:32px}
+.nr-prose :is(h5,h6){font-size:18px}
+.nr-prose mark{background:#fff1a8;color:inherit;padding:0 2px}
+.nr-prose del{text-decoration:line-through}
+.nr-prose ins{text-decoration:underline}
+.nr-prose dt{font-weight:600}
+.nr-prose dd{margin:0 0 10px 1.6em}
+.nr-prose caption{caption-side:bottom;font-size:15px;color:#6a8396;padding:8px 0}
