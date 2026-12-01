@@ -16,6 +16,39 @@
 @section('content')
     @include('admin.layouts.partials.alerts')
 
+    @if ($exportKind)
+        {{-- Excel report of this menu (not for the Procurement Act announcements) --}}
+        <div class="card mb-3">
+            <div class="card-body">
+                <form method="GET" action="{{ $route('export') }}" class="row g-2 align-items-end">
+                    <div class="col-lg-5">
+                        <div class="fw-semibold"><i class="bi bi-file-earmark-excel text-success me-1"></i> {{ __('admin/procurement.export_excel') }}</div>
+                        <div class="text-muted small">{{ __('admin/procurement.export_hint_'.$exportKind) }}</div>
+                    </div>
+                    <div class="col-6 col-lg-2">
+                        <label class="form-label small mb-0" for="export-year">{{ __('admin/procurement.export_year') }}</label>
+                        <select id="export-year" name="year" class="form-select" @disabled($exportYears->isEmpty())>
+                            @foreach ($exportYears as $exportYear)
+                                <option value="{{ $exportYear }}">{{ $exportYear }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <label class="form-label small mb-0" for="export-quarter">{{ __('admin/procurement.export_period') }}</label>
+                        <select id="export-quarter" name="quarter" class="form-select">
+                            <option value="">{{ __('admin/procurement.export_whole_year') }}</option>
+                            @foreach ([1, 2, 3, 4] as $q)
+                                <option value="{{ $q }}">{{ __('admin/procurement.export_quarter', ['q' => $q]) }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-lg-2 d-grid">
+                        <button type="submit" class="btn btn-success" @disabled($exportYears->isEmpty())><i class="bi bi-download me-1"></i> {{ __('admin/procurement.export_button') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
     <div class="card">
         <div class="card-body">
             {{-- Toolbar: add + filters --}}
@@ -67,7 +100,8 @@
                             @if ($show('agency'))<th style="width: 110px;">{{ __('admin/procurement.col_agency') }}</th>@endif
                             @if ($show('method'))<th style="width: 150px;">{{ __('admin/procurement.col_method') }}</th>@endif
                             @if ($show('amount'))<th class="text-end" style="width: 130px;">{{ __('admin/procurement.col_amount') }}</th>@endif
-                            @if ($show('date'))<th style="width: 110px;">{{ __('admin/procurement.col_date') }}</th>@endif
+                            @if ($show('reason'))<th style="width: 130px;">{{ __('admin/procurement.field_reason') }}</th>@endif
+                    @if ($show('date'))<th style="width: 110px;">{{ __('admin/procurement.col_date') }}</th>@endif
                             <th style="width: 60px;">{{ __('admin/procurement.col_files') }}</th>
                             <th style="width: 110px;">{{ __('admin/procurement.col_status') }}</th>
                             <th style="width: 100px;">{{ __('admin/common.manage') }}</th>
@@ -82,7 +116,8 @@
                                 @if ($show('agency'))<td>{{ $record->agency?->name ?? '-' }}</td>@endif
                                 @if ($show('method'))<td>{{ $record->method?->name ?? '-' }}</td>@endif
                                 @if ($show('amount'))<td class="text-end">{{ $record->amount !== null ? number_format((float) $record->amount, 2) : '-' }}</td>@endif
-                                @if ($show('date'))<td>{{ $record->published_on?->format('d/m/Y') ?? '-' }}</td>@endif
+                                @if ($show('reason'))<td>{{ $record->reason ?? '-' }}</td>@endif
+                    @if ($show('date'))<td>{{ $record->published_on?->format('d/m/Y') ?? '-' }}</td>@endif
                                 <td>{{ $record->attachments->count() }}</td>
                                 <td>
                                     @if ($record->status === 'published')

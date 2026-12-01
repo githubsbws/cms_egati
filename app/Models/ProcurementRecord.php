@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,6 +41,32 @@ class ProcurementRecord extends Model
     }
 
     /**
+     * The administrator group (id 1) and superusers see everything. Anyone else sees the award notices of the
+     * requesting units (winner_out) only when they created them; every other type is open to all.
+     *
+     * @param  Builder<ProcurementRecord>  $query
+     * @return Builder<ProcurementRecord>
+     */
+    public function scopeVisibleTo(Builder $query, ?Authenticatable $user): Builder
+    {
+        if (self::userSeesAll($user)) {
+            return $query;
+        }
+
+        return $query->where(fn (Builder $q) => $q->where('type', '!=', 'winner_out')->orWhere('created_by', $user?->getAuthIdentifier()));
+    }
+
+    public static function userSeesAll(?Authenticatable $user): bool
+    {
+        return $user !== null && ((int) ($user->superuser ?? 0) === 1 || (int) ($user->group_id ?? 0) === 1);
+    }
+
+    public function isVisibleTo(?Authenticatable $user): bool
+    {
+        return self::userSeesAll($user) || $this->type !== 'winner_out' || ($user !== null && (int) $this->created_by === (int) $user->getAuthIdentifier());
+    }
+
+    /**
      * Which optional fields each type uses in the back office form.
      *
      * @var array<string, list<string>>
@@ -53,17 +80,24 @@ class ProcurementRecord extends Model
     ];
 
     /**
-     * Attachment slots of each type: one file or one link per kind.
+     * Document groups of each type (a group can hold several files, the newest is shown first).
      *
      * @var array<string, list<string>>
      */
     public const ATTACHMENT_KINDS = [
-        'plan' => ['attachment', 'link'],
-        'price' => ['attachment'],
-        'notice' => ['middle_price', 'draft_announcement', 'announcement'],
-        'winner_in' => ['attachment'],
-        'winner_out' => ['attachment'],
+        'plan' => ['plan', 'amendment', 'cancellation'],
+        'price' => ['price'],
+        'notice' => ['focal', 'draft', 'announcement'],
+        'winner_in' => ['general'],
+        'winner_out' => ['general'],
     ];
+
+    /**
+     * Groups that take one file only: a new file or link replaces the old one.
+     *
+     * @var list<string>
+     */
+    public const SINGLE_FILE_KINDS = ['price'];
 
     /**
      * @return BelongsTo<ProcurementVendor, $this>
@@ -102,6 +136,6 @@ class ProcurementRecord extends Model
      */
     public function attachments(): HasMany
     {
-        return $this->hasMany(ProcurementAttachment::class, 'record_id')->orderBy('sort_order');
+        return $this->hasMany(ProcurementAttachment::class, 'record_id')->orderByDesc('id');
     }
 }

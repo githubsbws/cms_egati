@@ -45,6 +45,28 @@ class WebProcurementTest extends TestCase
         $this->get('/th/procurement?category=bogus&sort=x&year=abc&size=999&method[]=1')->assertOk();
     }
 
+    public function test_four_category_tiles_and_the_winner_tile_covers_both_award_types(): void
+    {
+        $response = $this->get('/th/procurement')->assertOk();
+        $this->assertSame(4, substr_count($response->getContent(), 'class="proc-category-tile'));
+
+        $both = ProcurementRecord::published()->whereIn('type', ['winner_in', 'winner_out'])->count();
+        $this->get('/th/procurement?category=winner_out&size=50')->assertOk()->assertSee(number_format($both));
+    }
+
+    public function test_the_detail_dialog_groups_documents_by_type_with_the_newest_file_first(): void
+    {
+        $record = ProcurementRecord::create(['type' => 'plan', 'fiscal_year' => 2026, 'title' => 'Grouped plan 5521', 'status' => 'published']);
+        $record->attachments()->create(['kind' => 'plan', 'external_url' => 'https://example.com/old.pdf', 'original_name' => 'older-file.pdf']);
+        $record->attachments()->create(['kind' => 'plan', 'external_url' => 'https://example.com/new.pdf', 'original_name' => 'newer-file.pdf']);
+        $record->attachments()->create(['kind' => 'cancellation', 'external_url' => 'https://example.com/c.pdf', 'original_name' => 'cancel.pdf']);
+
+        $html = $this->get('/en/procurement?q=5521')->assertOk()->assertSee('Procurement Plan Announcement')->assertSee('Procurement Plan Cancellation')->getContent();
+        $this->assertLessThan(strpos($html, 'older-file.pdf'), strpos($html, 'newer-file.pdf'));
+        $this->assertSame(3, substr_count($html, 'class="proc-document-group '));
+        $this->assertStringContainsString('proc-change-tag', $html);
+    }
+
     public function test_drafts_are_hidden(): void
     {
         $method = ProcurementMethod::firstOrFail();

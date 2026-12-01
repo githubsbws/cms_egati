@@ -14,13 +14,14 @@ use Illuminate\Http\Request;
  */
 class ProcurementController extends Controller
 {
-    private const CATEGORIES = ['plan', 'price', 'notice', 'winner_in', 'winner_out'];
+    /** Tiles on the page. The last one covers both award types (Procurement Division and requesting units). */
+    private const CATEGORIES = ['plan', 'price', 'notice', 'winner_out'];
 
     public function index(Request $request): View
     {
         // Invalid values are ignored (public page): they fall back to the defaults
         $input = validator($request->query(), [
-            'category' => ['nullable', 'in:all,'.implode(',', self::CATEGORIES)],
+            'category' => ['nullable', 'in:all,winner_in,'.implode(',', self::CATEGORIES)],
             'q' => ['nullable', 'string', 'max:100'],
             'year' => ['nullable', 'integer'],
             'method' => ['nullable', 'integer'],
@@ -30,7 +31,7 @@ class ProcurementController extends Controller
         ])->valid();
 
         $filters = [
-            'category' => $input['category'] ?? 'plan',
+            'category' => ($input['category'] ?? 'plan') === 'winner_in' ? 'winner_out' : ($input['category'] ?? 'plan'),
             'q' => trim((string) ($input['q'] ?? '')),
             'year' => $input['year'] ?? null,
             'method' => $input['method'] ?? null,
@@ -41,7 +42,7 @@ class ProcurementController extends Controller
 
         $query = ProcurementRecord::query()->published()
             ->with(['vendor', 'agency', 'workType', 'method', 'attachments'])
-            ->when($filters['category'] !== 'all', fn ($q) => $q->where('type', $filters['category']))
+            ->when($filters['category'] !== 'all', fn ($q) => $q->whereIn('type', $filters['category'] === 'winner_out' ? ['winner_in', 'winner_out'] : [$filters['category']]))
             ->when($filters['year'], fn ($q, $year) => $q->where('fiscal_year', $year))
             ->when($filters['method'], fn ($q, $id) => $q->where('method_id', $id))
             ->when($filters['files'], fn ($q) => $q->whereHas('attachments'));
@@ -69,7 +70,8 @@ class ProcurementController extends Controller
             'filters' => $filters,
             'records' => $records,
             'total' => ProcurementRecord::published()->count(),
-            'counts' => ProcurementRecord::published()->selectRaw('type, count(*) as c')->groupBy('type')->pluck('c', 'type'),
+            'counts' => ProcurementRecord::published()->selectRaw('type, count(*) as c')->groupBy('type')->pluck('c', 'type')->pipe(fn ($counts) => $counts->put('winner_out', (int) $counts->get('winner_in', 0) + (int) $counts->get('winner_out', 0)))->all(),
+            'snapshot' => ProcurementRecord::published()->max('updated_at'),
             'years' => ProcurementRecord::published()->distinct()->orderByDesc('fiscal_year')->pluck('fiscal_year'),
             'methods' => ProcurementMethod::whereHas('records', fn ($q) => $q->published())->orderBy('name')->get(),
             'categories' => self::CATEGORIES,

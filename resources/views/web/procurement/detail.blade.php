@@ -1,6 +1,8 @@
 @php
     $type = $record->type;
     $docs = $record->attachments->filter(fn ($a) => $a->url);
+    // Groups of the type in order; the newest file of a group comes first (the relation is ordered by id, newest first)
+    $groups = collect(\App\Models\ProcurementRecord::ATTACHMENT_KINDS[$type])->map(fn ($kind) => ['kind' => $kind, 'files' => $docs->where('kind', $kind)->values()]);
     $rows = match ($type) {
         'plan' => [['proc.field_budget', $amountText]],
         'price' => [['proc.field_method', $record->method?->labelFor(app()->getLocale())], ['proc.field_price_date', $record->published_on ? \App\Helpers\WebDate::plain($record->published_on) : null]],
@@ -17,7 +19,7 @@
 @endphp
 <dialog class="proc-detail-dialog" data-proc-category="{{ \Illuminate\Support\Str::camel($type) }}" id="proc-detail-{{ $record->id }}" aria-labelledby="proc-detail-{{ $record->id }}-title">
     <div class="proc-dialog-top">
-        <span class="proc-type-tag proc-type-{{ \Illuminate\Support\Str::camel($type) }}">{{ __web("proc.cat_{$type}_short") }}</span>
+        <span class="proc-type-tag proc-type-{{ \Illuminate\Support\Str::camel($type) }}">{{ __web("proc.cat_{$type}_name") }}</span>
         <button type="button" class="proc-dialog-close" data-proc-close aria-label="{{ __web('proc.close_details') }}">×</button>
     </div>
     <h2 id="proc-detail-{{ $record->id }}-title">{{ $record->title }}</h2>
@@ -30,16 +32,33 @@
         @endforeach
     </dl>
     <div class="proc-documents">
-        <h3>{{ __web('proc.attached_documents') }} <span>{{ $docs->count() }}</span></h3>
-        @forelse ($docs as $doc)
-            <a class="proc-document-link" href="{{ $doc->url }}" target="_blank" rel="noopener noreferrer">
-                @include('web.procurement.icon', ['name' => 'file'])
-                <span><strong>{{ __web("proc.kind_{$doc->kind}") }}</strong><small lang="th">{{ urldecode(basename(parse_url($doc->url, PHP_URL_PATH) ?: $doc->url)) }}</small></span>
-                <span aria-hidden="true">↗</span>
-            </a>
-        @empty
-            <p>{{ __web('proc.the_source_lists_no_attachment') }}</p>
-        @endforelse
-    </div>
-    <div class="proc-dialog-footer"><p>{{ __web('proc.documents_open_directly_from_the') }}</p></div>
+        <div class="proc-documents-title">
+            <div><span>{{ __web('proc.document_categories') }}</span><h3>{{ __web('proc.documents_by_category') }}</h3></div>
+            <b>{{ $docs->count() }}</b>
+        </div>
+        <div class="proc-document-groups">
+            @foreach ($groups as $group)
+                <section class="proc-document-group {{ $group['files']->isNotEmpty() ? 'has-files' : 'is-empty' }}">
+                    <div class="proc-document-group-head">
+                        <span>{{ sprintf('%02d', $loop->iteration) }}</span>
+                        <div>
+                            <strong>{{ __web('proc.group_'.$group['kind']) }}</strong>
+                            <small>{{ $group['files']->isNotEmpty() ? __web('proc.attachment_count', null, ['count' => $group['files']->count()]) : __web('proc.no_document_in_the_current_data') }}</small>
+                        </div>
+                    </div>
+                    <div class="proc-document-group-body">
+                        @forelse ($group['files'] as $doc)
+                            <a class="proc-document-link" href="{{ $doc->url }}" target="_blank" rel="noopener noreferrer">
+                                @include('web.procurement.icon', ['name' => 'file'])
+                                <span><strong>{{ __web('proc.kind_attachment') }}</strong><small lang="th">{{ $doc->display_name }}</small></span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                        @empty
+                            <div class="proc-document-placeholder">@include('web.procurement.icon', ['name' => 'file'])<span>{{ __web('proc.no_attachment_available') }}</span></div>
+                        @endforelse
+                    </div>
+                </section>
+            @endforeach
+        </div>
+    </div>    <div class="proc-dialog-footer"><p>{{ __web('proc.documents_open_directly_from_the') }}</p></div>
 </dialog>

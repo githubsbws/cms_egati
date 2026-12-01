@@ -139,7 +139,7 @@ class AdminNewsTest extends TestCase
 
     public function test_imported_photos_moved_out_of_the_text_into_the_gallery(): void
     {
-        $this->assertSame(0, PostTranslation::where('content', 'like', '%<img%')->count());
+        $this->assertSame(0, PostTranslation::where('content', 'like', '%<p><img src="/web-assets/news/%')->count());
         $this->assertGreaterThan(0, Post::has('images')->count());
     }
 

@@ -35,7 +35,7 @@ class SaveProcurementRecordRequest extends FormRequest
         $type = (string) $this->route('type');
         $fields = ProcurementRecord::FIELDS[$type] ?? [];
         $uses = fn (string $field): bool => in_array($field, $fields, true);
-        $file = ['file', 'mimes:pdf,doc,docx,xls,xlsx,zip', 'max:20480'];
+        $file = ['file', 'mimes:pdf', 'max:20480'];
 
         return [
             'fiscal_year' => ['required', 'integer', 'min:2000', 'max:2200'],
@@ -47,15 +47,16 @@ class SaveProcurementRecordRequest extends FormRequest
             'amount' => $uses('amount') ? ['nullable', 'numeric', 'min:0', 'max:9999999999999'] : ['prohibited'],
             'published_on' => $uses('date') ? ['required', 'date'] : ['prohibited'],
             'vendor_name' => $uses('vendor') ? ['required', 'string', 'max:255'] : ['prohibited'],
-            'vendor_tax_id' => $uses('vendor') ? ['nullable', 'string', 'max:50'] : ['prohibited'],
             'reference_no' => $uses('reference') ? ['nullable', 'string', 'max:255'] : ['prohibited'],
             'reason' => $uses('reason') ? ['nullable', 'string', 'max:255'] : ['prohibited'],
+            // files[group][] : several files per group; urls[group] : one link to add; remove_attachments[] : ids to delete
             'files' => ['nullable', 'array'],
-            'files.*' => $file,
+            'files.*' => ['nullable', 'array'],
+            'files.*.*' => $file,
             'urls' => ['nullable', 'array'],
             'urls.*' => ['nullable', 'url', 'max:1000'],
-            'remove' => ['nullable', 'array'],
-            'remove.*' => ['boolean'],
+            'remove_attachments' => ['nullable', 'array'],
+            'remove_attachments.*' => ['integer'],
         ];
     }
 }

@@ -30,7 +30,12 @@
                 <h1>{{ __web('proc.procurement') }}<span>{{ __web('proc.clear_information_open_access') }}</span></h1>
                 <p>{!! __web('proc.information_for_partners_and_interested') !!}</p>
             </div>
-        </div>
+            <div class="proc-source-card">
+                <div class="proc-verified">@include('web.procurement.icon', ['name' => 'check'])<span>{{ __web('proc.sourced_from_egati_procurement') }}</span></div>
+                <a href="https://procure.egati.co.th/" target="_blank" rel="noopener">procure.egati.co.th <span>↗</span></a>
+                <div class="proc-source-meta"><span>{{ __web('proc.data_snapshot') }}</span><strong>{{ $snapshot ? \App\Helpers\WebDate::plain(\Illuminate\Support\Carbon::parse($snapshot)) : '-' }}</strong></div>
+                <p>{{ __web('proc.check_the_source_for_current') }}</p>
+            </div>        </div>
     </section>
 
     <section class="procurement-workspace">
@@ -131,13 +136,13 @@
                     $type = $record->type;
                     $amountValue = $record->amount !== null ? (float) $record->amount : null;
                     $amountText = $amountValue === null ? null : number_format($amountValue, floor($amountValue) == $amountValue ? 0 : 2);
-                    $hasChange = $type === 'plan' && $record->attachments->contains('kind', 'link');
+                    $hasChange = $type === 'plan' && $record->attachments->whereIn('kind', ['amendment', 'cancellation'])->isNotEmpty();
                 @endphp
                 <article class="proc-announcement" data-proc-category="{{ $cat($type) }}">
                     <div class="proc-record-icon">@include('web.procurement.icon', ['name' => $icons[$type]])</div>
                     <div class="proc-record-main">
                         <div class="proc-record-tags">
-                            <span class="proc-type-tag proc-type-{{ $cat($type) }}">{{ __web("proc.cat_{$type}_short") }}</span>
+                            <span class="proc-type-tag proc-type-{{ $cat($type) }}">{{ __web("proc.cat_{$type}_name") }}</span>
                             @if ($record->method)
                                 <span class="proc-method-tag">{{ $record->method->labelFor($locale) }}</span>
                             @endif

@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\OrgChartController;
 use App\Http\Controllers\Admin\OrgGroupController;
 use App\Http\Controllers\Admin\OrgMemberController;
 use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\ProcurementExportController;
 use App\Http\Controllers\Admin\ProcurementLookupController;
 use App\Http\Controllers\Admin\ProcurementRecordController;
 use App\Http\Controllers\Admin\PublicationController;
@@ -136,6 +137,9 @@ Route::prefix('admin')->middleware('auth')->group(function () {
             Route::prefix($segment)->name("{$type}.")->group(function () use ($type) {
                 $r = fn (Illuminate\Routing\Route $route) => $route->defaults('type', $type);
                 $r(Route::get('/', [ProcurementRecordController::class, 'index'])->name('index'));
+                if ($type !== 'notice') {
+                    $r(Route::get('/export', ProcurementExportController::class)->name('export'));
+                }
                 $r(Route::get('/create', [ProcurementRecordController::class, 'create'])->name('create'));
                 $r(Route::post('/', [ProcurementRecordController::class, 'store'])->name('store'));
                 $r(Route::get('/{record}/edit', [ProcurementRecordController::class, 'edit'])->name('edit'));

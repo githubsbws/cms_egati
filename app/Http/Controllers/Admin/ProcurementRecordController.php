@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\ProcurementReport;
 use App\Helpers\UploadHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveProcurementRecordRequest;
 use App\Models\ProcurementAgency;
+use App\Models\ProcurementAttachment;
 use App\Models\ProcurementMethod;
 use App\Models\ProcurementRecord;
 use App\Models\ProcurementVendor;
@@ -13,7 +15,9 @@ use App\Models\ProcurementWorkType;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Procurement records of one type (plan, price, notice, winner_in, winner_out). The type comes from the route,
@@ -33,6 +37,7 @@ class ProcurementRecordController extends Controller
 
         $records = ProcurementRecord::query()
             ->where('type', $type)
+            ->visibleTo($request->user())
             ->with(['agency', 'method', 'workType', 'vendor', 'attachments'])
             ->when($filters['year'] ?? null, fn ($query, $year) => $query->where('fiscal_year', $year))
             ->when($filters['agency'] ?? null, fn ($query, $id) => $query->where('agency_id', $id))
@@ -42,7 +47,7 @@ class ProcurementRecordController extends Controller
                 $like = '%'.addcslashes($term, '%_\\').'%';
                 $query->where(fn ($q) => $q->where('title', 'ilike', $like)
                     ->orWhere('reference_no', 'ilike', $like)
-                    ->orWhereHas('vendor', fn ($v) => $v->where('name', 'ilike', $like)->orWhere('tax_id', 'ilike', $like)));
+                    ->orWhereHas('vendor', fn ($v) => $v->where('name', 'ilike', $like)));
             })
             ->orderByDesc('fiscal_year')
             ->orderByDesc('published_on')
@@ -53,10 +58,12 @@ class ProcurementRecordController extends Controller
         return view('admin.procurement.records.index', [
             'type' => $type,
             'records' => $records,
-            'years' => ProcurementRecord::where('type', $type)->distinct()->orderByDesc('fiscal_year')->pluck('fiscal_year'),
+            'years' => ProcurementRecord::where('type', $type)->visibleTo($request->user())->distinct()->orderByDesc('fiscal_year')->pluck('fiscal_year'),
             'agencies' => ProcurementAgency::orderBy('name')->get(),
             'methods' => ProcurementMethod::orderBy('name')->get(),
             'fields' => ProcurementRecord::FIELDS[$type],
+            'exportKind' => ProcurementReport::kindOf($type),
+            'exportYears' => ProcurementReport::kindOf($type) ? ProcurementReport::years(ProcurementReport::kindOf($type), $request->user()) : collect(),
         ]);
     }
 
@@ -76,14 +83,14 @@ class ProcurementRecordController extends Controller
 
     public function edit(ProcurementRecord $record, string $type): View
     {
-        abort_unless($record->type === $type, 404);
+        abort_unless($record->type === $type && $record->isVisibleTo(auth()->user()), 404);
 
         return $this->form($type, $record->load(['vendor', 'attachments']));
     }
 
     public function update(SaveProcurementRecordRequest $request, ProcurementRecord $record, string $type): RedirectResponse
     {
-        abort_unless($record->type === $type, 404);
+        abort_unless($record->type === $type && $record->isVisibleTo(auth()->user()), 404);
         DB::transaction(fn () => $this->save($request, $record, $type));
 
         return redirect()->route("admin.procurement.{$type}.index")->with('success', __('admin/procurement.saved'));
@@ -94,7 +101,7 @@ class ProcurementRecordController extends Controller
      */
     public function destroy(ProcurementRecord $record, string $type): RedirectResponse
     {
-        abort_unless($record->type === $type, 404);
+        abort_unless($record->type === $type && $record->isVisibleTo(auth()->user()), 404);
         $record->delete();
 
         return redirect()->route("admin.procurement.{$type}.index")->with('success', __('admin/procurement.deleted'));
@@ -134,7 +141,7 @@ class ProcurementRecordController extends Controller
             $record->created_by = $request->user()->id;
         }
         $record->vendor_id = isset($data['vendor_name'])
-            ? ProcurementVendor::findOrCreateByName($data['vendor_name'], $data['vendor_tax_id'] ?? null)->id
+            ? ProcurementVendor::findOrCreateByName($data['vendor_name'])->id
             : null;
         $record->save();
 
@@ -142,28 +149,48 @@ class ProcurementRecordController extends Controller
     }
 
     /**
-     * One file or link per slot (kind). A new upload or link replaces the old one; the tick box removes it.
+     * Documents are grouped by kind. A group takes several files (the newest shows first); the ticked ones are removed.
+     * A group in SINGLE_FILE_KINDS holds one file or link: a new one replaces the old.
      */
     protected function saveAttachments(SaveProcurementRecordRequest $request, ProcurementRecord $record, string $type): void
     {
-        foreach (ProcurementRecord::ATTACHMENT_KINDS[$type] as $order => $kind) {
-            $current = $record->attachments()->where('kind', $kind)->first();
-            $file = $request->file("files.{$kind}");
-            $url = $this->text($request->input("urls.{$kind}"));
+        $kinds = ProcurementRecord::ATTACHMENT_KINDS[$type];
 
-            if ($file || $url || $request->boolean("remove.{$kind}")) {
-                if ($current && ($file || $request->boolean("remove.{$kind}") || $url !== $current->external_url)) {
-                    UploadHelper::delete($current->file_path);
-                    $current->delete();
-                    $current = null;
+        foreach ($record->attachments()->whereIn('kind', $kinds)->whereIn('id', (array) $request->input('remove_attachments', []))->get() as $attachment) {
+            $this->deleteAttachment($attachment);
+        }
+
+        foreach ($kinds as $order => $kind) {
+            $files = array_values(array_filter(Arr::wrap($request->file("files.{$kind}"))));
+            $url = $this->text($request->input("urls.{$kind}"));
+            $single = in_array($kind, ProcurementRecord::SINGLE_FILE_KINDS, true);
+
+            if ($single && ($files || $url)) {
+                foreach ($record->attachments()->where('kind', $kind)->get() as $attachment) {
+                    $this->deleteAttachment($attachment);
                 }
-                if ($file) {
-                    $record->attachments()->create(['kind' => $kind, 'file_path' => UploadHelper::store($file, "procurement/{$type}"), 'sort_order' => $order]);
-                } elseif ($url && ! $request->boolean("remove.{$kind}") && ! $current) {
-                    $record->attachments()->create(['kind' => $kind, 'external_url' => $url, 'sort_order' => $order]);
-                }
+                $files = array_slice($files, 0, 1);
+                $url = $files ? null : $url;
+            }
+
+            foreach ($files as $file) {
+                $record->attachments()->create([
+                    'kind' => $kind,
+                    'file_path' => UploadHelper::store($file, "procurement/{$type}"),
+                    'original_name' => Str::limit(basename(strip_tags($file->getClientOriginalName())), 255, ''),
+                    'sort_order' => $order,
+                ]);
+            }
+            if ($url) {
+                $record->attachments()->create(['kind' => $kind, 'external_url' => $url, 'sort_order' => $order]);
             }
         }
+    }
+
+    private function deleteAttachment(ProcurementAttachment $attachment): void
+    {
+        UploadHelper::delete($attachment->file_path);
+        $attachment->delete();
     }
 
     private function text(?string $value): ?string

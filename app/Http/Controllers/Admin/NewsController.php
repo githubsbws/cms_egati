@@ -132,7 +132,7 @@ class NewsController extends Controller
             $post->cover_image = null;
         }
         if ($request->hasFile('cover')) {
-            $post->cover_image = UploadHelper::store($request->file('cover'), 'news');
+            $post->cover_image = UploadHelper::store($request->file('cover'), 'news'); // ตรงนี้ผิด สรปุจะให้เก็บไฟล์ยังไง ตอนนี้ cover และ gallery เก็บที่ web-asset หมด แต่เราลองสร้างและบันทึกใหม่มันเก็บที่public/news/y/m
         }
     }
 

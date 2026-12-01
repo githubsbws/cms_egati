@@ -162,14 +162,14 @@ class ImportProcurementLegacy extends Command
         $this->importType($tables, 'plan', 'plan', 'yplan', fn (array $r): array => [
             'title' => $r['projectName'],
             'amount' => $r['price'],
-            'attachments' => [['attachment', $r['file']], ['link', $r['changlink']]],
+            'attachments' => [['plan', $r['file']], [$this->planChangeKind((string) $r['changlink']), $r['changlink']]],
         ]);
         $this->importType($tables, 'midprice', 'price', 'ymidprice', fn (array $r): array => [
             'title' => $r['name'],
             'agency' => $r['agency_id'],
             'method' => $r['supply_id'],
             'date' => $r['date'],
-            'attachments' => [['attachment', $r['file']]],
+            'attachments' => [['price', $r['file']]],
         ]);
         $this->importType($tables, 'anounceprocure', 'notice', 'yanounceprocure', fn (array $r): array => [
             'title' => $r['projectName'],
@@ -178,20 +178,19 @@ class ImportProcurementLegacy extends Command
             'method' => $r['methodSupply_id'],
             'date' => $r['date'],
             'amount' => $r['price'],
-            'attachments' => [['middle_price', $r['file']], ['draft_announcement', $r['draftano']], ['announcement', $r['file2']]],
+            'attachments' => [['focal', $r['file']], ['draft', $r['draftano']], ['announcement', $r['file2']]],
         ]);
         foreach (['winnerprocure' => ['winner_in', 'ywinnerprocure'], 'winneruser' => ['winner_out', 'ywinneruser']] as $table => [$type, $years]) {
             $this->importType($tables, $table, $type, $years, fn (array $r): array => [
                 'title' => $r['listname'],
                 'vendor' => $r['name'],
-                'tax_id' => $r['codeId'],
                 'agency' => $r['agency_id'],
                 'method' => $r['methodSupply_id'],
                 'date' => $r['date'],
                 'amount' => $r['price'],
                 'reference' => $r['refnumber'],
                 'reason' => $r['reason'],
-                'attachments' => [['attachment', $r['file']]],
+                'attachments' => [['general', $r['file']]],
             ]);
         }
     }
@@ -219,7 +218,7 @@ class ImportProcurementLegacy extends Command
             $record->fill([
                 'fiscal_year' => $year,
                 'title' => trim((string) $d['title']),
-                'vendor_id' => $this->clean($d['vendor'] ?? null) ? ProcurementVendor::findOrCreateByName($d['vendor'], $d['tax_id'] ?? null)->id : null,
+                'vendor_id' => $this->clean($d['vendor'] ?? null) ? ProcurementVendor::findOrCreateByName($d['vendor'])->id : null,
                 'agency_id' => $this->ids['methodagency'][(int) ($d['agency'] ?? 0)] ?? null,
                 'work_type_id' => $this->ids['methodprocure'][(int) ($d['work_type'] ?? 0)] ?? null,
                 'method_id' => $this->ids['methodsupply'][(int) ($d['method'] ?? 0)] ?? null,
@@ -249,6 +248,14 @@ class ImportProcurementLegacy extends Command
         if ($bad > 0) {
             $this->stats[$type.' (amount not a number, left empty)'] = $bad;
         }
+    }
+
+    /**
+     * The old "change / cancel" link of a plan: a file name with "ยกเลิก" is a cancellation, anything else an amendment.
+     */
+    private function planChangeKind(string $value): string
+    {
+        return str_contains(rawurldecode($value), "\u{0E22}\u{0E01}\u{0E40}\u{0E25}\u{0E34}\u{0E01}") ? 'cancellation' : 'amendment';
     }
 
     /**

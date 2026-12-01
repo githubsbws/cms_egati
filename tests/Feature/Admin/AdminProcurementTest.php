@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Helpers\PermissionHelper;
 use App\Models\ProcurementAgency;
 use App\Models\ProcurementMethod;
 use App\Models\ProcurementRecord;
@@ -42,16 +43,15 @@ class AdminProcurementTest extends TestCase
     {
         $payload = [
             'fiscal_year' => 2026, 'title' => 'Test purchase', 'status' => 'published',
-            'vendor_name' => '  Test   Vendor Co.,Ltd. ', 'vendor_tax_id' => '0105 5000 1',
+            'vendor_name' => '  Test   Vendor Co.,Ltd. ',
             'amount' => '1,250,000.50', 'published_on' => '2026-05-01', 'reference_no' => 'PO 1/2026', 'reason' => '1',
-            'files' => ['attachment' => UploadedFile::fake()->create('award.pdf', 50, 'application/pdf')],
+            'files' => ['general' => [UploadedFile::fake()->create('award.pdf', 50, 'application/pdf')]],
         ];
 
         $this->post(route('admin.procurement.winner_in.store'), $payload)->assertRedirect(route('admin.procurement.winner_in.index'));
         $this->post(route('admin.procurement.winner_in.store'), array_replace($payload, ['title' => 'Second purchase', 'files' => []]))->assertRedirect();
 
         $vendor = ProcurementVendor::where('name', 'Test Vendor Co.,Ltd.')->sole();
-        $this->assertSame('010550001', $vendor->tax_id);
         $record = ProcurementRecord::where('title', 'Test purchase')->sole();
         $this->assertSame($vendor->id, $record->vendor_id);
         $this->assertSame('1250000.50', $record->amount);
@@ -67,40 +67,91 @@ class AdminProcurementTest extends TestCase
             ->assertSessionHasErrors('vendor_name');
     }
 
-    public function test_a_plan_keeps_one_file_and_one_link_and_they_can_be_replaced_or_removed(): void
+    public function test_a_plan_takes_several_files_per_group_newest_first_and_they_can_be_removed(): void
     {
+        $pdf = fn (string $name) => UploadedFile::fake()->create($name, 20, 'application/pdf');
         $this->post(route('admin.procurement.plan.store'), [
             'fiscal_year' => 2026, 'title' => 'Plan A', 'status' => 'draft', 'amount' => '6,642,000.00',
-            'files' => ['attachment' => UploadedFile::fake()->create('plan.pdf', 20, 'application/pdf')],
-            'urls' => ['link' => 'https://drive.example.com/file/1'],
+            'files' => ['plan' => [$pdf('plan-1.pdf'), $pdf('plan-2.pdf')]],
+            'urls' => ['amendment' => 'https://drive.example.com/file/1'],
         ])->assertRedirect();
         $record = ProcurementRecord::where('title', 'Plan A')->sole();
-        $this->assertSame(2, $record->attachments()->count());
+        $this->assertSame(3, $record->attachments()->count());
         $this->assertSame('draft', $record->status);
+        $this->assertSame(['plan-2.pdf', 'plan-1.pdf'], $record->attachments->where('kind', 'plan')->pluck('original_name')->values()->all());
 
+        // a later upload goes on top of the group
         $this->put(route('admin.procurement.plan.update', $record), [
             'fiscal_year' => 2026, 'title' => 'Plan A', 'status' => 'published',
-            'urls' => ['link' => 'https://drive.example.com/file/2'],
-            'remove' => ['attachment' => 1],
+            'files' => ['plan' => [$pdf('plan-3.pdf')], 'cancellation' => [$pdf('cancel.pdf')]],
         ])->assertRedirect();
-
         $record->refresh()->load('attachments');
-        $this->assertSame(1, $record->attachments->count());
-        $this->assertSame('https://drive.example.com/file/2', $record->attachments->sole()->external_url);
+        $this->assertSame('plan-3.pdf', $record->attachments->where('kind', 'plan')->first()->original_name);
+        $this->assertSame(1, $record->attachments->where('kind', 'cancellation')->count());
+
+        $remove = $record->attachments->where('kind', 'plan')->pluck('id')->take(2)->all();
+        $this->put(route('admin.procurement.plan.update', $record), [
+            'fiscal_year' => 2026, 'title' => 'Plan A', 'status' => 'published', 'remove_attachments' => $remove,
+        ])->assertRedirect();
+        $this->assertSame(3, $record->attachments()->count());
+        $this->assertSame(0, $record->attachments()->whereIn('id', $remove)->count());
     }
 
-    public function test_a_notice_takes_three_files_and_an_unsafe_upload_is_refused(): void
+    public function test_the_commercial_reference_price_keeps_a_single_file_that_a_new_one_replaces(): void
+    {
+        $pdf = fn (string $name) => UploadedFile::fake()->create($name, 20, 'application/pdf');
+        $this->post(route('admin.procurement.price.store'), [
+            'fiscal_year' => 2026, 'title' => 'Price', 'status' => 'published', 'published_on' => '2026-02-02',
+            'files' => ['price' => [$pdf('one.pdf'), $pdf('two.pdf')]],
+        ])->assertRedirect();
+        $record = ProcurementRecord::where('title', 'Price')->sole();
+        $this->assertSame(['one.pdf'], $record->attachments->pluck('original_name')->all());
+        Storage::disk('public')->assertExists($record->attachments->sole()->file_path);
+        $first = $record->attachments->sole()->file_path;
+
+        $this->put(route('admin.procurement.price.update', $record), [
+            'fiscal_year' => 2026, 'title' => 'Price', 'status' => 'published', 'published_on' => '2026-02-02',
+            'urls' => ['price' => 'https://drive.example.com/price'],
+        ])->assertRedirect();
+        $record->refresh()->load('attachments');
+        $this->assertSame('https://drive.example.com/price', $record->attachments->sole()->external_url);
+        Storage::disk('public')->assertMissing($first);
+    }
+
+    public function test_a_notice_takes_files_in_its_three_groups_and_an_unsafe_upload_is_refused(): void
     {
         $this->post(route('admin.procurement.notice.store'), [
             'fiscal_year' => 2026, 'title' => 'Notice', 'status' => 'published', 'published_on' => '2026-02-02',
-            'files' => ['middle_price' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf'), 'announcement' => UploadedFile::fake()->create('b.docx', 10)],
+            'files' => ['focal' => [UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')], 'announcement' => [UploadedFile::fake()->create('b.pdf', 10, 'application/pdf'), UploadedFile::fake()->create('c.pdf', 10, 'application/pdf')]],
         ])->assertRedirect();
-        $this->assertSame(2, ProcurementRecord::where('title', 'Notice')->sole()->attachments()->count());
+        $record = ProcurementRecord::where('title', 'Notice')->sole();
+        $this->assertSame(3, $record->attachments()->count());
+        $this->assertSame(2, $record->attachments()->where('kind', 'announcement')->count());
 
         $this->post(route('admin.procurement.notice.store'), [
             'fiscal_year' => 2026, 'title' => 'Bad', 'status' => 'published', 'published_on' => '2026-02-02',
-            'files' => ['announcement' => UploadedFile::fake()->create('evil.php', 1)],
-        ])->assertSessionHasErrors('files.announcement');
+            'files' => ['announcement' => [UploadedFile::fake()->create('evil.php', 1)]],
+        ])->assertSessionHasErrors('files.announcement.0');
+    }
+
+    public function test_each_menu_form_shows_its_document_groups_and_only_pdf_is_accepted(): void
+    {
+        $groups = ['plan' => ['plan', 'amendment', 'cancellation'], 'price' => ['price'], 'notice' => ['focal', 'draft', 'announcement'], 'winner_in' => ['general'], 'winner_out' => ['general']];
+        foreach ($groups as $type => $kinds) {
+            $page = $this->get(route("admin.procurement.{$type}.create"))->assertOk();
+            foreach ($kinds as $kind) {
+                $page->assertSee("name=\"files[{$kind}][]\"", false)->assertSee("name=\"urls[{$kind}]\"", false);
+            }
+            $page->assertSee('application/pdf', false);
+        }
+        $this->get(route('admin.procurement.winner_in.create'))->assertSee(__('admin/procurement.tax_id_note'));
+
+        foreach (['b.docx', 'b.xlsx', 'b.zip'] as $name) {
+            $this->post(route('admin.procurement.notice.store'), [
+                'fiscal_year' => 2026, 'title' => 'Not a pdf', 'status' => 'published', 'published_on' => '2026-02-02',
+                'files' => ['announcement' => [UploadedFile::fake()->create($name, 10)]],
+            ])->assertSessionHasErrors('files.announcement.0');
+        }
     }
 
     public function test_delete_is_soft_and_a_record_cannot_be_opened_under_another_type(): void
@@ -148,10 +199,26 @@ class AdminProcurementTest extends TestCase
 
     public function test_the_same_vendor_name_is_stored_once(): void
     {
-        $first = ProcurementVendor::findOrCreateByName('  Same   Co. ', '0105 1');
-        $second = ProcurementVendor::findOrCreateByName('same co.', '01051');
+        $first = ProcurementVendor::findOrCreateByName('  Same   Co. ');
+        $second = ProcurementVendor::findOrCreateByName('same co.');
 
         $this->assertSame($first->id, $second->id);
         $this->assertSame('Same Co.', $first->name);
+    }
+
+    public function test_winner_out_is_visible_only_to_its_creator_and_the_admin(): void
+    {
+        $mine = ProcurementRecord::create(['type' => 'winner_out', 'fiscal_year' => 2031, 'title' => 'Mine', 'status' => 'published', 'created_by' => 999999, 'reason' => 'R-mine']);
+        $other = ProcurementRecord::create(['type' => 'winner_out', 'fiscal_year' => 2031, 'title' => 'Other', 'status' => 'published', 'created_by' => 888888]);
+        $user = (new Users)->forceFill(['id' => 999999, 'superuser' => 0, 'group_id' => 2, '_token' => Users::where('superuser', 1)->firstOrFail()->_token]);
+        (new \ReflectionProperty(PermissionHelper::class, 'allowedMenuIds'))->setValue(null, [7]);
+
+        $this->actingAs($user)->get(route('admin.procurement.winner_out.index'))->assertSee('Mine')->assertSee('R-mine')->assertDontSee('Other');
+        $this->actingAs($user)->get(route('admin.procurement.winner_out.edit', $other))->assertNotFound();
+
+        (new \ReflectionProperty(PermissionHelper::class, 'allowedMenuIds'))->setValue(null, null);
+        $admin = Users::where('superuser', 1)->firstOrFail();
+        $this->actingAs($admin)->get(route('admin.procurement.winner_out.index'))->assertSee('Mine')->assertSee('Other');
+        $this->get(route('admin.procurement.winner_out.create'))->assertDontSee('vendor_tax_id');
     }
 }

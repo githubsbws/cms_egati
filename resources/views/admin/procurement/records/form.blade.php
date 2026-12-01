@@ -37,7 +37,7 @@
 
                         @if ($show('vendor'))
                             <div class="row">
-                                <div class="col-md-8 mb-3">
+                                <div class="col-12 mb-3">
                                     <label class="form-label" for="vendor_name">{{ __('admin/procurement.field_vendor') }} <span class="text-danger">*</span></label>
                                     <input type="text" id="vendor_name" name="vendor_name" list="vendor-list" maxlength="255" class="form-control @error('vendor_name') is-invalid @enderror" value="{{ old('vendor_name', $record->vendor?->name) }}">
                                     <datalist id="vendor-list">
@@ -47,11 +47,6 @@
                                     </datalist>
                                     <div class="form-text">{{ __('admin/procurement.vendor_hint') }}</div>
                                     @error('vendor_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label" for="vendor_tax_id">{{ __('admin/procurement.field_tax') }}</label>
-                                    <input type="text" id="vendor_tax_id" name="vendor_tax_id" maxlength="50" class="form-control @error('vendor_tax_id') is-invalid @enderror" value="{{ old('vendor_tax_id', $record->vendor?->tax_id) }}">
-                                    @error('vendor_tax_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                             </div>
                         @endif
@@ -149,26 +144,40 @@
                 <div class="card">
                     <div class="card-header">{{ __('admin/procurement.section_files') }}</div>
                     <div class="card-body">
+                        @if (in_array($type, ['winner_in', 'winner_out'], true))
+                            <div class="alert alert-warning py-2 small"><i class="bi bi-exclamation-triangle me-1"></i> {{ __('admin/procurement.tax_id_note') }}</div>
+                        @endif
                         @foreach ($kinds as $kind)
-                            @php $attachment = $record->attachments->firstWhere('kind', $kind); @endphp
-                            <div class="{{ $loop->last ? '' : 'mb-4' }}">
-                                <label class="form-label fw-semibold" for="file-{{ $kind }}">{{ __('admin/procurement.kind_'.$kind) }}</label>
-                                @if ($attachment)
-                                    <div class="small mb-2">
-                                        {{ __('admin/procurement.current_file') }}
-                                        <a href="{{ $attachment->url }}" target="_blank" rel="noopener">{{ __('admin/procurement.open') }} <i class="bi bi-box-arrow-up-right"></i></a>
-                                        <div class="form-check mt-1">
-                                            <input class="form-check-input" type="checkbox" name="remove[{{ $kind }}]" value="1" id="remove-{{ $kind }}">
-                                            <label class="form-check-label" for="remove-{{ $kind }}">{{ __('admin/procurement.remove_file') }}</label>
-                                        </div>
-                                    </div>
+                            @php
+                                $single = in_array($kind, \App\Models\ProcurementRecord::SINGLE_FILE_KINDS, true);
+                                $attachments = $record->attachments->where('kind', $kind);
+                                $label = __($kind === 'general' ? "admin/procurement.kind_general_{$type}" : "admin/procurement.kind_{$kind}");
+                            @endphp
+                            <div class="{{ $loop->last ? '' : 'mb-4 pb-4 border-bottom' }}">
+                                <label class="form-label fw-semibold" for="file-{{ $kind }}">{{ $label }}</label>
+                                @if ($attachments->isNotEmpty())
+                                    @unless ($single)
+                                        <div class="form-text mt-0 mb-1">{{ __('admin/procurement.files_newest_first') }}</div>
+                                    @endunless
+                                    <ul class="list-group mb-2">
+                                        @foreach ($attachments as $attachment)
+                                            <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-2 small">
+                                                <a href="{{ $attachment->url }}" target="_blank" rel="noopener" class="text-break">{{ $attachment->display_name }} <i class="bi bi-box-arrow-up-right"></i></a>
+                                                <span class="form-check mb-0 text-nowrap">
+                                                    <input class="form-check-input" type="checkbox" name="remove_attachments[]" value="{{ $attachment->id }}" id="remove-{{ $attachment->id }}">
+                                                    <label class="form-check-label" for="remove-{{ $attachment->id }}">{{ __('admin/procurement.remove_this') }}</label>
+                                                </span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @else
+                                    <div class="text-muted small mb-2">{{ __('admin/procurement.no_files_yet') }}</div>
                                 @endif
-                                @if ($kind !== 'link')
-                                    <input type="file" id="file-{{ $kind }}" name="files[{{ $kind }}]" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip" class="form-control form-control-sm mb-2 @error("files.$kind") is-invalid @enderror">
-                                    @error("files.$kind")<div class="invalid-feedback">{{ $message }}</div>@enderror
-                                    <div class="form-text mb-2">{{ __('admin/procurement.file_hint') }}</div>
-                                @endif
-                                <input type="url" name="urls[{{ $kind }}]" maxlength="1000" placeholder="{{ $kind === 'link' ? 'https://' : __('admin/procurement.or_link') }}" class="form-control form-control-sm @error("urls.$kind") is-invalid @enderror" value="{{ old("urls.$kind", $attachment?->external_url) }}">
+                                <input type="file" id="file-{{ $kind }}" name="files[{{ $kind }}][]" @unless ($single) multiple @endunless accept="application/pdf,.pdf" class="form-control form-control-sm mb-1 @error("files.$kind") is-invalid @enderror @error("files.$kind.*") is-invalid @enderror">
+                                <div class="form-text mb-2">{{ $single ? __('admin/procurement.single_file_hint') : __('admin/procurement.add_files') }} · {{ __('admin/procurement.file_hint') }}</div>
+                                @error("files.$kind")<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                                @error("files.$kind.*")<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                                <input type="url" name="urls[{{ $kind }}]" maxlength="1000" placeholder="{{ __('admin/procurement.add_link') }} (https://)" class="form-control form-control-sm @error("urls.$kind") is-invalid @enderror" value="{{ old("urls.$kind") }}">
                                 @error("urls.$kind")<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                         @endforeach
