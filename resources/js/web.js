@@ -1,17 +1,23 @@
 // resources/js/web.js
 // Front office entry. Plain JS ported from the design draft (no Bootstrap, no jQuery).
 import { initAbout } from './web/about';
+import { initBusiness } from './web/business';
+import { initContact } from './web/contact';
 import { initHeader } from './web/header';
 import { initHome } from './web/home';
 import { initNews } from './web/news';
 import { initProcurement } from './web/procurement';
+import { initResponsibility } from './web/responsibility';
 
 const ready = () => {
     initHeader();
     initHome();
     initNews();
     initAbout();
+    initBusiness();
+    initContact();
     initProcurement();
+    initResponsibility();
 };
 
 if (document.readyState === 'loading') {

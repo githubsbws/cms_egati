@@ -108,6 +108,173 @@ return [
             ],
         ],
 
+        // About the company (admin_menus id 11). Blocks have no media; the defaults are the about.ov_* web strings.
+        'about_background' => [
+            'route' => 'admin.about.background',
+            'menu_group' => 'about_sub',
+            'menu_key' => 'about_background',
+            'blocks' => [
+                'about_bg' => [
+                    'texts' => [
+                        'paragraph_1' => ['key' => 'about.ov_background_p1', 'type' => 'text', 'long' => true],
+                        'paragraph_2' => ['key' => 'about.ov_background_p2', 'type' => 'text', 'long' => true],
+                    ],
+                ],
+            ],
+        ],
+
+        'about_journey' => [
+            'route' => 'admin.about.journey',
+            'menu_group' => 'about_sub',
+            'menu_key' => 'about_journey',
+            'blocks' => [
+                'about_ms1' => ['texts' => [
+                    'badge' => ['key' => 'about.ov_ms1_badge', 'type' => 'text'],
+                    'date' => ['key' => 'about.ov_ms1_date', 'type' => 'text'],
+                    'title' => ['key' => 'about.ov_ms1_title', 'type' => 'text'],
+                    'text' => ['key' => 'about.ov_ms1_text', 'type' => 'text', 'long' => true],
+                ]],
+                'about_ms2' => ['texts' => [
+                    'badge' => ['key' => 'about.ov_ms2_badge', 'type' => 'text'],
+                    'date' => ['key' => 'about.ov_ms2_date', 'type' => 'text'],
+                    'title' => ['key' => 'about.ov_ms2_title', 'type' => 'text'],
+                    'text' => ['key' => 'about.ov_ms2_text', 'type' => 'text', 'long' => true],
+                ]],
+                'about_ms3' => ['texts' => [
+                    'badge' => ['key' => 'about.ov_ms3_badge', 'type' => 'text'],
+                    'date' => ['key' => 'about.ov_ms3_date', 'type' => 'text'],
+                    'title' => ['key' => 'about.ov_ms3_title', 'type' => 'text'],
+                    'text' => ['key' => 'about.ov_ms3_text', 'type' => 'text', 'long' => true],
+                ]],
+            ],
+        ],
+
+        'about_purpose' => [
+            'route' => 'admin.about.purpose',
+            'menu_group' => 'about_sub',
+            'menu_key' => 'about_purpose',
+            'blocks' => [
+                'about_vision' => ['texts' => [
+                    'text' => ['key' => 'about.ov_vision_text', 'type' => 'text', 'long' => true],
+                ]],
+                'about_mission' => ['texts' => [
+                    'text' => ['key' => 'about.ov_mission_text', 'type' => 'text', 'long' => true],
+                    'tag_1' => ['key' => 'about.ov_mission_tag1', 'type' => 'text'],
+                    'tag_2' => ['key' => 'about.ov_mission_tag2', 'type' => 'text'],
+                    'tag_3' => ['key' => 'about.ov_mission_tag3', 'type' => 'text'],
+                ]],
+            ],
+        ],
+
+        'about_values' => [
+            'route' => 'admin.about.values',
+            'menu_group' => 'about_sub',
+            'menu_key' => 'about_values',
+            'blocks' => [
+                'about_value1' => ['texts' => [
+                    'name' => ['key' => 'about.ov_value1_name', 'type' => 'text'],
+                    'tagline' => ['key' => 'about.ov_value1_tagline', 'type' => 'text'],
+                    'text' => ['key' => 'about.ov_value1_text', 'type' => 'text', 'long' => true],
+                ]],
+                'about_value2' => ['texts' => [
+                    'name' => ['key' => 'about.ov_value2_name', 'type' => 'text'],
+                    'tagline' => ['key' => 'about.ov_value2_tagline', 'type' => 'text'],
+                    'text' => ['key' => 'about.ov_value2_text', 'type' => 'text', 'long' => true],
+                ]],
+                'about_value3' => ['texts' => [
+                    'name' => ['key' => 'about.ov_value3_name', 'type' => 'text'],
+                    'tagline' => ['key' => 'about.ov_value3_tagline', 'type' => 'text'],
+                    'text' => ['key' => 'about.ov_value3_text', 'type' => 'text', 'long' => true],
+                ]],
+                'about_value4' => ['texts' => [
+                    'name' => ['key' => 'about.ov_value4_name', 'type' => 'text'],
+                    'tagline' => ['key' => 'about.ov_value4_tagline', 'type' => 'text'],
+                    'text' => ['key' => 'about.ov_value4_text', 'type' => 'text', 'long' => true],
+                ]],
+                'about_value5' => ['texts' => [
+                    'name' => ['key' => 'about.ov_value5_name', 'type' => 'text'],
+                    'tagline' => ['key' => 'about.ov_value5_tagline', 'type' => 'text'],
+                    'text' => ['key' => 'about.ov_value5_text', 'type' => 'text', 'long' => true],
+                ]],
+            ],
+        ],
+
+        // Contact page (admin_menus id 9): company, address, phone and map link
+        'contact_info' => [
+            'route' => 'admin.contact.info',
+            'menu_group' => 'contact_sub',
+            'menu_key' => 'contact_info',
+            'blocks' => [
+                'contact' => [
+                    'texts' => [
+                        'company' => ['key' => 'contact.company', 'type' => 'text'],
+                        'address' => ['key' => 'contact.address', 'type' => 'rich', 'long' => true],
+                        'find_short' => ['key' => 'contact.find_short', 'type' => 'text'],
+                        'find_sub' => ['key' => 'contact.find_sub', 'type' => 'text'],
+                    ],
+                    'plain' => [
+                        'phone' => ['default' => '02-436-6905', 'type' => 'phone'],
+                        'maps_url' => ['default' => 'https://www.google.com/maps/search/?api=1&query=EGAT+International+Bang+Kruai', 'type' => 'url'],
+                    ],
+                ],
+            ],
+        ],
+
+        // Governance policy page (admin_menus id 11)
+        'about_governance' => [
+            'route' => 'admin.about.governance',
+            'menu_group' => 'about_sub',
+            'menu_key' => 'about_governance',
+            'blocks' => [
+                'gov_intro' => ['texts' => [
+                    'intro' => ['key' => 'about.gov_intro', 'type' => 'text', 'long' => true],
+                    'repeal' => ['key' => 'about.gov_repeal', 'type' => 'text', 'long' => true],
+                    'policy_lead' => ['key' => 'about.gov_policy_lead', 'type' => 'text', 'long' => true],
+                ]],
+                'gov_principles' => ['texts' => [
+                    'principle_1' => ['key' => 'about.gov_principle_1', 'type' => 'text'],
+                    'principle_2' => ['key' => 'about.gov_principle_2', 'type' => 'text'],
+                    'principle_3' => ['key' => 'about.gov_principle_3', 'type' => 'text'],
+                    'principle_4' => ['key' => 'about.gov_principle_4', 'type' => 'text'],
+                    'principle_5' => ['key' => 'about.gov_principle_5', 'type' => 'text'],
+                    'principle_6' => ['key' => 'about.gov_principle_6', 'type' => 'text'],
+                ]],
+                'gov_policies' => ['texts' => [
+                    'policy_1' => ['key' => 'about.gov_policy_1', 'type' => 'text', 'long' => true],
+                    'policy_2' => ['key' => 'about.gov_policy_2', 'type' => 'text', 'long' => true],
+                    'policy_3' => ['key' => 'about.gov_policy_3', 'type' => 'text', 'long' => true],
+                    'policy_4' => ['key' => 'about.gov_policy_4', 'type' => 'text', 'long' => true],
+                    'policy_5' => ['key' => 'about.gov_policy_5', 'type' => 'text', 'long' => true],
+                    'policy_6' => ['key' => 'about.gov_policy_6', 'type' => 'text', 'long' => true],
+                    'policy_7' => ['key' => 'about.gov_policy_7', 'type' => 'text', 'long' => true],
+                    'policy_8' => ['key' => 'about.gov_policy_8', 'type' => 'text', 'long' => true],
+                    'policy_9' => ['key' => 'about.gov_policy_9', 'type' => 'text', 'long' => true],
+                ]],
+            ],
+        ],
+
+        // Social, community and environmental responsibility page (admin_menus id 11)
+        'about_csr' => [
+            'route' => 'admin.about.csr',
+            'menu_group' => 'about_sub',
+            'menu_key' => 'about_csr',
+            'blocks' => [
+                'csr_intro' => ['texts' => ['intro' => ['key' => 'about.csr_intro', 'type' => 'text', 'long' => true]]],
+                'csr_social' => ['texts' => [
+                    'social_1' => ['key' => 'about.csr_social_1', 'type' => 'text', 'long' => true],
+                    'social_2' => ['key' => 'about.csr_social_2', 'type' => 'text', 'long' => true],
+                    'social_3' => ['key' => 'about.csr_social_3', 'type' => 'text', 'long' => true],
+                ]],
+                'csr_environment' => ['texts' => ['environment' => ['key' => 'about.csr_environment', 'type' => 'text', 'long' => true]]],
+                'csr_closing' => ['texts' => ['closing' => ['key' => 'about.csr_closing', 'type' => 'text', 'long' => true]]],
+                'csr_photo1' => ['poster' => 'responsibility/csr-scholarship-2025.jpg', 'texts' => [
+                    'caption' => ['key' => 'about.csr_caption', 'type' => 'text'],
+                    'alt' => ['key' => 'about.csr_alt_1', 'type' => 'text'],
+                ]],
+                'csr_photo2' => ['poster' => 'responsibility/csr-crab-release-01.jpg', 'texts' => ['alt' => ['key' => 'about.csr_alt_2', 'type' => 'text']]],
+                'csr_photo3' => ['poster' => 'responsibility/csr-crab-release-02.jpg', 'texts' => ['alt' => ['key' => 'about.csr_alt_3', 'type' => 'text']]],
+            ],
+        ],
     ],
 
 ];

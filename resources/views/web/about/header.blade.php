@@ -4,8 +4,10 @@
         <a href="{{ web_url('') }}">{{ __web('about.home') }}</a>
         <span>/</span>
         <a href="{{ web_url('about') }}">{{ __web('about.about_egati_2') }}</a>
-        <span>/</span>
-        <span>{{ $title }}</span>
+        @unless ($overview ?? false)
+            <span>/</span>
+            <span>{{ $title }}</span>
+        @endunless
     </div>
     <div class="ac-title-row">
         <div>

@@ -82,6 +82,10 @@ return [
         'key' => 'contact_us',
         'icon' => 'bi-send',
         'route' => null,
+        'children' => [
+            ['key' => 'contact_info', 'route' => 'admin.contact.info.edit', 'active' => ['admin.contact.info.*']],
+            ['key' => 'contact_messages', 'route' => 'admin.contact.messages.index', 'active' => ['admin.contact.messages.*']],
+        ],
     ],
 
     [
@@ -100,13 +104,21 @@ return [
         'key' => 'about_us',
         'icon' => 'bi-info-circle',
         'route' => null,
+        'children' => [
+            ['key' => 'about_background', 'route' => 'admin.about.background.edit', 'active' => ['admin.about.background.*']],
+            ['key' => 'about_journey', 'route' => 'admin.about.journey.edit', 'active' => ['admin.about.journey.*']],
+            ['key' => 'about_purpose', 'route' => 'admin.about.purpose.edit', 'active' => ['admin.about.purpose.*']],
+            ['key' => 'about_values', 'route' => 'admin.about.values.edit', 'active' => ['admin.about.values.*']],
+            ['key' => 'about_governance', 'route' => 'admin.about.governance.edit', 'active' => ['admin.about.governance.*']],
+            ['key' => 'about_csr', 'route' => 'admin.about.csr.edit', 'active' => ['admin.about.csr.*']],
+        ],
     ],
 
     [
         'id' => 12,
         'key' => 'business',
         'icon' => 'bi-graph-up',
-        'route' => null,
+        'route' => 'admin.business.index',
     ],
 
     [

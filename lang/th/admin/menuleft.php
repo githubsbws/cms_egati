@@ -10,12 +10,20 @@ return [
     ],
     'about_sub' => [
         'about_us' => 'เกี่ยวกับบริษัท',
+        'about_background' => 'ความเป็นมา',
+        'about_journey' => 'เส้นทางของ EGATi',
+        'about_purpose' => 'วิสัยทัศน์และพันธกิจ',
+        'about_values' => 'ค่านิยมองค์กร',
+        'about_governance' => 'การกำกับดูแลกิจการที่ดี',
+        'about_csr' => 'ความรับผิดชอบต่อสังคม',
     ],
     'business_sub' => [
         'business' => 'ธุรกิจของเรา',
     ],
     'contact_sub' => [
         'contact_us' => 'ติดต่อเรา',
+        'contact_info' => 'ข้อมูลติดต่อ',
+        'contact_messages' => 'ข้อความจากผู้ติดต่อ',
     ],
     'content_sub' => [
         'content' => 'ระบบเนื้อหาหลัก',

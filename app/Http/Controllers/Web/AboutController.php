@@ -17,6 +17,21 @@ use Illuminate\Support\Collection;
  */
 class AboutController extends Controller
 {
+    public function index(): View
+    {
+        return view('web.about.index');
+    }
+
+    public function governance(): View
+    {
+        return view('web.about.governance');
+    }
+
+    public function csr(): View
+    {
+        return view('web.about.csr');
+    }
+
     public function board(Request $request, string $locale): View
     {
         $groups = $this->activeGroups('board');

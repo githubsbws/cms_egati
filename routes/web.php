@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\BusinessController;
 use App\Http\Controllers\Admin\CareerCategoryController;
 use App\Http\Controllers\Admin\CareerDocumentController;
 use App\Http\Controllers\Admin\CareerJobController;
+use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\EditorImageController;
 use App\Http\Controllers\Admin\HomeAgencyController;
 use App\Http\Controllers\Admin\HomeBlockController;
@@ -21,7 +23,9 @@ use App\Http\Controllers\Admin\ProcurementRecordController;
 use App\Http\Controllers\Admin\PublicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Web\AboutController;
+use App\Http\Controllers\Web\BusinessController as WebBusinessController;
 use App\Http\Controllers\Web\CareersController;
+use App\Http\Controllers\Web\ContactController;
 use App\Http\Controllers\Web\DocumentsController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\NewsController;
@@ -108,6 +112,34 @@ Route::prefix('admin')->middleware('auth')->group(function () {
             Route::patch('/{agency}/toggle', [HomeAgencyController::class, 'toggle'])->name('toggle');
             Route::post('/{agency}/move', [HomeAgencyController::class, 'move'])->name('move');
         });
+    });
+    // About the company (admin_menus id 11): the texts of the /about page, edited with the same blocks engine as the home content
+    Route::prefix('about')->name('admin.about.')->middleware('menu.permission:11')->group(function () {
+        foreach (['background', 'journey', 'purpose', 'values', 'governance', 'csr'] as $page) {
+            Route::prefix($page)->name("{$page}.")->group(function () use ($page) {
+                Route::get('/', [HomeBlockController::class, 'edit'])->defaults('section', "about_{$page}")->name('edit');
+                Route::put('/', [HomeBlockController::class, 'update'])->defaults('section', "about_{$page}")->name('update');
+            });
+        }
+    });
+    // Our business (admin_menus id 12)
+    Route::prefix('business')->name('admin.business.')->middleware('menu.permission:12')->group(function () {
+        Route::get('/', [BusinessController::class, 'index'])->name('index');
+        Route::get('/create', [BusinessController::class, 'create'])->name('create');
+        Route::post('/', [BusinessController::class, 'store'])->name('store');
+        Route::get('/{business}/edit', [BusinessController::class, 'edit'])->name('edit');
+        Route::put('/{business}', [BusinessController::class, 'update'])->name('update');
+        Route::delete('/{business}', [BusinessController::class, 'destroy'])->name('destroy');
+        Route::patch('/{business}/toggle', [BusinessController::class, 'toggle'])->name('toggle');
+        Route::post('/{business}/move', [BusinessController::class, 'move'])->name('move');
+    });
+    // Contact (admin_menus id 9): the company details of the contact page and the messages sent from its form
+    Route::prefix('contact')->name('admin.contact.')->middleware('menu.permission:9')->group(function () {
+        Route::get('/info', [HomeBlockController::class, 'edit'])->defaults('section', 'contact_info')->name('info.edit');
+        Route::put('/info', [HomeBlockController::class, 'update'])->defaults('section', 'contact_info')->name('info.update');
+        Route::get('/messages', [ContactMessageController::class, 'index'])->name('messages.index');
+        Route::get('/messages/{message}', [ContactMessageController::class, 'show'])->name('messages.show');
+        Route::delete('/messages/{message}', [ContactMessageController::class, 'destroy'])->name('messages.destroy');
     });
     // Organization: board + committees, management team, structure chart (admin_menus id 15)
     Route::prefix('organization')->name('admin.organization.')->middleware('menu.permission:15')->group(function () {
@@ -202,9 +234,16 @@ Route::prefix('{locale}')
     ->middleware('web.locale')
     ->group(function () {
         Route::get('/', [HomeController::class, 'index'])->name('web.home');
+        Route::get('/about', [AboutController::class, 'index'])->name('web.about');
+        Route::get('/about/governance', [AboutController::class, 'governance'])->name('web.about.governance');
+        Route::get('/about/csr', [AboutController::class, 'csr'])->name('web.about.csr');
         Route::get('/about/board', [AboutController::class, 'board'])->name('web.about.board');
         Route::get('/about/management', [AboutController::class, 'management'])->name('web.about.management');
         Route::get('/about/structure', [AboutController::class, 'structure'])->name('web.about.structure');
+        Route::get('/business', [WebBusinessController::class, 'index'])->name('web.business');
+        Route::get('/business/{slug}', [WebBusinessController::class, 'show'])->name('web.business.show');
+        Route::get('/contact', [ContactController::class, 'index'])->name('web.contact');
+        Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('web.contact.store');
         Route::get('/procurement', [ProcurementController::class, 'index'])->name('web.procurement');
         Route::get('/documents', [DocumentsController::class, 'index'])->name('web.documents');
         Route::get('/documents/{type}', [DocumentsController::class, 'show'])->whereIn('type', ['credit', 'finance', 'annual'])->name('web.documents.show');

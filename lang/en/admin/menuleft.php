@@ -10,12 +10,20 @@ return [
     ],
     'about_sub' => [
         'about_us' => 'About Us',
+        'about_background' => 'Background',
+        'about_journey' => 'Our journey',
+        'about_purpose' => 'Vision and mission',
+        'about_values' => 'Core values',
+        'about_governance' => 'Good governance',
+        'about_csr' => 'Social responsibility',
     ],
     'business_sub' => [
         'business' => 'Business',
     ],
     'contact_sub' => [
         'contact_us' => 'Contact Us',
+        'contact_info' => 'Contact details',
+        'contact_messages' => 'Messages',
     ],
     'content_sub' => [
         'content' => 'Content Management',

@@ -1,8 +1,9 @@
 @extends('admin.layouts.mainlayout')
 
 @use('App\Helpers\HomeContent')
+@use('Illuminate\Support\Facades\Lang')
 @php
-    $pageTitle = __('admin/menuleft.content_sub.'.$menuKey);
+    $pageTitle = __('admin/menuleft.'.$menuGroup.'.'.$menuKey);
     $multiple = count($blocks) > 1;
 @endphp
 
@@ -10,14 +11,14 @@
 
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('admin.home') }}">{{ __('admin/menuleft.home') }}</a></li>
-    <li class="breadcrumb-item">{{ __('admin/menuleft.content_sub.content') }}</li>
+    <li class="breadcrumb-item">{{ __('admin/menuleft.'.$menuGroup.'.'.($menuGroup === 'content_sub' ? 'content' : 'about_us')) }}</li>
     <li class="breadcrumb-item active" aria-current="page">{{ $pageTitle }}</li>
 @endsection
 
 @section('content')
     @include('admin.layouts.partials.alerts')
 
-    <form method="POST" action="{{ route("admin.content.{$section}.update") }}" enctype="multipart/form-data">
+    <form method="POST" action="{{ route($routeName.'.update') }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -25,15 +26,16 @@
             @php
                 $block = $saved->get($code);
                 $index = $loop->iteration;
+                $hasSide = isset($definition['video']) || isset($definition['poster']) || collect($definition['plain'] ?? [])->contains(fn ($meta) => ($meta['admin'] ?? true) !== false);
             @endphp
             <div class="card mb-3">
                 @if ($multiple)
-                    <div class="card-header"><strong>{{ __('admin/home_content.slide', ['n' => $index]) }}</strong></div>
+                    <div class="card-header"><strong>{{ Lang::has("admin/home_content.blocks.{$code}") ? __("admin/home_content.blocks.{$code}") : __('admin/home_content.slide', ['n' => $index]) }}</strong></div>
                 @endif
                 <div class="card-body">
                     <div class="row g-4">
                         {{-- Text per language --}}
-                        <div class="col-lg-7">
+                        <div class="{{ $hasSide ? 'col-lg-7' : 'col-12' }}">
                             <ul class="nav nav-tabs" role="tablist">
                                 @foreach ($languages as $language)
                                     @php
@@ -78,8 +80,9 @@
                         </div>
 
                         {{-- Files and links --}}
+                        @if ($hasSide)
                         <div class="col-lg-5">
-                            @foreach (['video', 'poster'] as $kind)
+                            @foreach (collect(['video', 'poster'])->filter(fn ($kind) => isset($definition[$kind])) as $kind)
                                 @php $hasSaved = HomeContent::hasSavedMedia($code, $kind); @endphp
                                 <div class="mb-3">
                                     <label class="form-label" for="{{ $code }}-{{ $kind }}">{{ __("admin/home_content.{$kind}") }}</label>
@@ -110,13 +113,14 @@
                                     <label class="form-label" for="{{ $code }}-plain-{{ $field }}">{{ __("admin/home_content.fields.{$field}") }}</label>
                                     <input type="text" id="{{ $code }}-plain-{{ $field }}" name="blocks[{{ $code }}][plain][{{ $field }}]" maxlength="500" value="{{ $value }}"
                                            class="form-control @error($name) is-invalid @enderror">
-                                    <div class="form-text">{{ $meta['type'] === 'duration' ? __('admin/home_content.duration_hint') : __('admin/home_content.link_hint') }}</div>
+                                    <div class="form-text">{{ match ($meta['type']) { 'duration' => __('admin/home_content.duration_hint'), 'phone' => __('admin/home_content.phone_hint'), default => __('admin/home_content.link_hint') } }}</div>
                                     @error($name)
                                         <div class="invalid-feedback d-block">{{ $message }}</div>
                                     @enderror
                                 </div>
                             @endforeach
                         </div>
+                        @endif
                     </div>
                 </div>
             </div>

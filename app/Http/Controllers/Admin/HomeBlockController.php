@@ -26,6 +26,8 @@ class HomeBlockController extends Controller
         return view('admin.content.blocks', [
             'section' => $section,
             'menuKey' => $definition['menu_key'],
+            'menuGroup' => $definition['menu_group'] ?? 'content_sub',
+            'routeName' => $definition['route'] ?? "admin.content.{$section}",
             'blocks' => $definition['blocks'],
             'saved' => HomeBlock::query()->with('texts')->whereIn('code', array_keys($definition['blocks']))->get()->keyBy('code'),
             'languages' => Language::active()->orderBy('sort_order')->get(),
@@ -45,7 +47,7 @@ class HomeBlockController extends Controller
         });
         HomeContent::flush();
 
-        return redirect()->route("admin.content.{$section}.edit")->with('success', __('admin/home_content.saved'));
+        return redirect()->route(($definition['route'] ?? "admin.content.{$section}").'.edit')->with('success', __('admin/home_content.saved'));
     }
 
     /**
@@ -57,7 +59,7 @@ class HomeBlockController extends Controller
         $block = HomeBlock::firstOrNew(['code' => $code]);
 
         foreach (['video', 'poster'] as $kind) {
-            if ($request->hasFile("blocks.{$code}.{$kind}")) {
+            if (isset($definition[$kind]) && $request->hasFile("blocks.{$code}.{$kind}")) {
                 UploadHelper::delete($block->{$kind.'_path'});
                 $block->{$kind.'_path'} = UploadHelper::store($request->file("blocks.{$code}.{$kind}"), 'home');
             }
