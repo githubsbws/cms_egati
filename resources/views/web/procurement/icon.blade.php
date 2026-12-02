@@ -9,7 +9,7 @@
         'search' => '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
         'file' => '<path d="M5 3h9l5 5v13H5zM14 3v6h5M8 14h8M8 17h5"/>',
         'arrow' => '<path d="M5 12h14M13 6l6 6-6 6"/>',
-+        'check' => '<path d="m5 12 4 4L19 6"/>',
+        'check' => '<path d="m5 12 4 4L19 6"/>',
     ];
 @endphp
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $shapes[$name] ?? $shapes['file'] !!}</svg>
