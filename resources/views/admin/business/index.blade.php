@@ -12,7 +12,7 @@
 @section('content')
     @include('admin.layouts.partials.alerts')
 
-    <div class="d-flex justify-content-end mb-3">
+    <div class="d-flex justify-content-start mb-3">
         <a href="{{ route('admin.business.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> {{ __('admin/business.add') }}</a>
     </div>
     <div class="card">

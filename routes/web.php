@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CareerDocumentController;
 use App\Http\Controllers\Admin\CareerJobController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\EditorImageController;
+use App\Http\Controllers\Admin\EventBannerController;
 use App\Http\Controllers\Admin\HomeAgencyController;
 use App\Http\Controllers\Admin\HomeBlockController;
 use App\Http\Controllers\Admin\LanguageController;
@@ -48,6 +49,11 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     // Image upload used by the rich text editor in any admin form
     Route::post('/editor/image', EditorImageController::class)->middleware('throttle:60,1')->name('admin.editor.image');
 
+    // Event banner of the home page (admin_menus id 5)
+    Route::prefix('settings/event-banner')->name('admin.settings.event_banner.')->middleware('menu.permission:5')->group(function () {
+        Route::get('/', [EventBannerController::class, 'edit'])->name('edit');
+        Route::put('/', [EventBannerController::class, 'update'])->name('update');
+    });
     // Website languages: only users who can see the settings menu (admin_menus id 5)
     Route::prefix('settings/language')->name('admin.settings.language.')->middleware('menu.permission:5')->where(['language' => '[a-z]{2,3}'])->group(function () {
         Route::get('/', [LanguageController::class, 'index'])->name('index');

@@ -747,6 +747,9 @@
         "about.csr_social_heading": "Society and community",
         "about.csr_topic_edu": "EDUCATIONAL OPPORTUNITY",
         "about.csr_caption": "Scholarship program for young people in Indonesia",
-        "about.csr_env_heading": "Environment"
+        "about.csr_env_heading": "Environment",
+        "banner.label": "Announcement",
+        "banner.alt": "EGATi announcement",
+        "banner.enter": "Enter Site"
     }
 }

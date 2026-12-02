@@ -4,4 +4,5 @@
 
 @section('content')
 @include('web.home.content')
+@include('web.partials.event-banner')
 @endsection

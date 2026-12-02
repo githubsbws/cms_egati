@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * The full-screen announcement shown on the home page (admin: Settings > Event banner). One row: an image and the
+ * time it is shown from and until. Times are typed in Thai time and stored in UTC like every other timestamp.
+ */
+class EventBanner extends Model
+{
+    public const TIMEZONE = 'Asia/Bangkok';
+
+    protected $fillable = ['image_path', 'show_from', 'show_until', 'updated_by'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['show_from' => 'datetime', 'show_until' => 'datetime'];
+    }
+
+    /**
+     * @param  Builder<EventBanner>  $query
+     * @return Builder<EventBanner>
+     */
+    public function scopeShowing(Builder $query): Builder
+    {
+        return $query->whereNotNull('image_path')
+            ->where(fn (Builder $q) => $q->whereNull('show_from')->orWhere('show_from', '<=', now()))
+            ->where(fn (Builder $q) => $q->whereNull('show_until')->orWhere('show_until', '>', now()));
+    }
+
+    /**
+     * The banner to show now, or null.
+     */
+    public static function current(): ?self
+    {
+        return self::query()->showing()->latest('id')->first();
+    }
+
+    /**
+     * Where the banner stands now: none (no image), upcoming, showing or ended.
+     */
+    public function status(): string
+    {
+        return match (true) {
+            $this->image_path === null => 'none',
+            $this->show_from !== null && $this->show_from->isFuture() => 'upcoming',
+            $this->show_until !== null && ! $this->show_until->isFuture() => 'ended',
+            default => 'showing',
+        };
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return web_file_url($this->image_path);
+    }
+
+    /**
+     * Time typed in a form (Thai time, "Y-m-d\TH:i") as a UTC time, or null.
+     */
+    public static function fromInput(?string $value): ?Carbon
+    {
+        return $value ? Carbon::parse($value, self::TIMEZONE)->utc() : null;
+    }
+
+    /**
+     * Stored time in the format of a datetime-local input, in Thai time.
+     */
+    public static function toInput(?Carbon $time): string
+    {
+        return $time ? $time->copy()->setTimezone(self::TIMEZONE)->format('Y-m-d\TH:i') : '';
+    }
+}

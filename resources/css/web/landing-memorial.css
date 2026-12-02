@@ -11,3 +11,6 @@ html.memorial-landing-open,html.memorial-landing-open body{overflow:hidden}
 @media(max-width:640px){.memorial-landing__image{object-position:50% center}.memorial-landing::after{height:30%}.memorial-landing__actions{bottom:max(16px,env(safe-area-inset-bottom));gap:9px;width:calc(100% - 28px)}.memorial-landing__button{min-width:0;flex:1;min-height:48px;padding:11px 12px;font-size:16px;gap:10px}}
 @media(max-height:620px){.memorial-landing__actions{bottom:12px}.memorial-landing__button{min-height:44px;padding-block:9px}}
 @media(prefers-reduced-motion:reduce){.memorial-landing__button{transition:none}}
+.memorial-landing[hidden]{display:none}
+.memorial-landing__button{text-decoration:none}
+html.event-banner-seen .memorial-landing{display:none}

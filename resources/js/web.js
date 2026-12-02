@@ -2,6 +2,7 @@
 // Front office entry. Plain JS ported from the design draft (no Bootstrap, no jQuery).
 import { initAbout } from './web/about';
 import { initBusiness } from './web/business';
+import { initEventBanner } from './web/banner';
 import { initContact } from './web/contact';
 import { initHeader } from './web/header';
 import { initHome } from './web/home';
@@ -15,6 +16,7 @@ const ready = () => {
     initNews();
     initAbout();
     initBusiness();
+    initEventBanner();
     initContact();
     initProcurement();
     initResponsibility();

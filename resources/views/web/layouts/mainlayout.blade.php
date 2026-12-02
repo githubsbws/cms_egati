@@ -11,8 +11,10 @@
         <link rel="alternate" hreflang="{{ $language->code }}" href="{{ web_locale_url($language->code) }}">
     @endforeach
     @vite(['resources/css/web.css', 'resources/js/web.js'])
+    @stack('head')
 </head>
 <body class="@yield('body_class')">
+    @stack('banner')
     <a class="skip" href="#main">{{ __web('site.skip') }}</a>
 
     @include('web.layouts.partials.header')

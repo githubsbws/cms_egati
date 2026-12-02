@@ -747,6 +747,9 @@
         "about.csr_social_heading": "ด้านสังคมและชุมชน",
         "about.csr_topic_edu": "โอกาสทางการศึกษา",
         "about.csr_caption": "โครงการทุนการศึกษาเพื่อเยาวชนในประเทศอินโดนีเซีย",
-        "about.csr_env_heading": "ด้านสิ่งแวดล้อม"
+        "about.csr_env_heading": "ด้านสิ่งแวดล้อม",
+        "banner.label": "ประกาศ",
+        "banner.alt": "ภาพประกาศของ EGATi",
+        "banner.enter": "เข้าสู่เว็บไซต์"
     }
 }
