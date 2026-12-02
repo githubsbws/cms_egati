@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Language extends Model
 {
+    use Audited;
+
     protected $table = 'languages';
 
     protected $primaryKey = 'code';
@@ -39,5 +42,10 @@ class Language extends Model
     public function getIsDefaultBoolAttribute(): bool
     {
         return $this->is_default === 'y';
+    }
+
+    public function auditMenu(): string
+    {
+        return 'settings';
     }
 }

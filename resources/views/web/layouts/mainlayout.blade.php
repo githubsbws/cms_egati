@@ -14,6 +14,7 @@
     @stack('head')
 </head>
 <body class="@yield('body_class')">
+    @include('web.partials.cookie-consent')
     @stack('banner')
     <a class="skip" href="#main">{{ __web('site.skip') }}</a>
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Publication extends Model
 {
+    use Audited;
     use SoftDeletes;
 
     public const TYPES = ['credit', 'finance', 'annual'];
@@ -69,5 +71,10 @@ class Publication extends Model
     public function getCoverUrlAttribute(): ?string
     {
         return web_file_url($this->cover_image);
+    }
+
+    public function auditMenu(): string
+    {
+        return 'documents';
     }
 }

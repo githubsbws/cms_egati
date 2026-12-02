@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class CareerJob extends Model
 {
+    use Audited;
     use SoftDeletes;
 
     public const STAGES = ['application', 'assessment', 'results'];
@@ -106,5 +108,10 @@ class CareerJob extends Model
     public function noticeDocument(): ?CareerJobDocument
     {
         return $this->documents->firstWhere('is_notice', true) ?? $this->documents->first();
+    }
+
+    public function auditMenu(): string
+    {
+        return 'careers';
     }
 }

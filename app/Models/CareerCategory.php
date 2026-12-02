@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class CareerCategory extends Model
 {
+    use Audited;
+
     protected $fillable = ['name', 'name_en', 'sort_order', 'is_active'];
 
     /**
@@ -44,5 +47,10 @@ class CareerCategory extends Model
     public function labelFor(string $locale): string
     {
         return $locale === 'th' || blank($this->name_en) ? $this->name : $this->name_en;
+    }
+
+    public function auditMenu(): string
+    {
+        return 'careers';
     }
 }

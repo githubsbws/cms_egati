@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProcurementWorkType extends Model
 {
+    use Audited;
+
     protected $fillable = ['name', 'name_en', 'sort_order', 'is_active'];
 
     /**
@@ -35,5 +38,10 @@ class ProcurementWorkType extends Model
     public function labelFor(string $locale): string
     {
         return $locale === 'en' && filled($this->name_en) ? $this->name_en : $this->name;
+    }
+
+    public function auditMenu(): string
+    {
+        return 'procurement';
     }
 }

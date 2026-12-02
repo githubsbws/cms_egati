@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ProcurementRecord extends Model
 {
+    use Audited;
     use SoftDeletes;
 
     public const TYPES = ['plan', 'price', 'notice', 'winner_in', 'winner_out'];
@@ -137,5 +139,10 @@ class ProcurementRecord extends Model
     public function attachments(): HasMany
     {
         return $this->hasMany(ProcurementAttachment::class, 'record_id')->orderByDesc('id');
+    }
+
+    public function auditMenu(): string
+    {
+        return 'procurement';
     }
 }

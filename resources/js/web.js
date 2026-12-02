@@ -4,6 +4,7 @@ import { initAbout } from './web/about';
 import { initBusiness } from './web/business';
 import { initEventBanner } from './web/banner';
 import { initContact } from './web/contact';
+import { initCookieConsent } from './web/cookie';
 import { initHeader } from './web/header';
 import { initHome } from './web/home';
 import { initNews } from './web/news';
@@ -18,6 +19,7 @@ const ready = () => {
     initBusiness();
     initEventBanner();
     initContact();
+    initCookieConsent();
     initProcurement();
     initResponsibility();
 };

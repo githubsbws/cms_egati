@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class OrgMember extends Model
 {
+    use Audited;
     use SoftDeletes;
 
     protected $fillable = ['group_id', 'photo_path', 'is_active'];
@@ -48,5 +50,10 @@ class OrgMember extends Model
     public function getPhotoUrlAttribute(): ?string
     {
         return web_file_url($this->photo_path);
+    }
+
+    public function auditMenu(): string
+    {
+        return 'organization';
     }
 }

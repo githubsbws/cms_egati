@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,6 +11,8 @@ use Illuminate\Notifications\Notifiable;
 
 class Users extends Authenticatable
 {
+    use Audited;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -50,5 +53,18 @@ class Users extends Authenticatable
     public function profile()
     {
         return $this->hasOne(Profiles::class, 'user_id', 'id');
+    }
+
+    public function auditMenu(): string
+    {
+        return 'permission';
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function auditIgnore(): array
+    {
+        return ['_token', 'remember_token', 'last_activity', 'lastvisit_at'];
     }
 }

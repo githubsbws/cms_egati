@@ -11,12 +11,16 @@
 
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('admin.home') }}">{{ __('admin/menuleft.home') }}</a></li>
-    <li class="breadcrumb-item">{{ __('admin/menuleft.'.$menuGroup.'.'.($menuGroup === 'content_sub' ? 'content' : 'about_us')) }}</li>
+    <li class="breadcrumb-item">{{ __('admin/menuleft.'.$menuGroup.'.'.['content_sub' => 'content', 'about_sub' => 'about_us', 'contact_sub' => 'contact_us', 'set_sub' => 'settings'][$menuGroup]) }}</li>
     <li class="breadcrumb-item active" aria-current="page">{{ $pageTitle }}</li>
 @endsection
 
 @section('content')
     @include('admin.layouts.partials.alerts')
+
+    @if ($section === 'cookie_consent')
+        <div class="alert alert-info small"><i class="bi bi-info-circle me-1"></i> {{ __('admin/home_content.cookie_note') }}</div>
+    @endif
 
     <form method="POST" action="{{ route($routeName.'.update') }}" enctype="multipart/form-data">
         @csrf
@@ -74,6 +78,30 @@
                                                 @enderror
                                             </div>
                                         @endforeach
+                                        @foreach ($definition['files'] ?? [] as $field => $meta)
+                                            @php
+                                                $fileName = "blocks.{$code}.files.{$locale}.{$field}";
+                                                $savedFile = $savedFields[$field] ?? null;
+                                            @endphp
+                                            <div class="mb-3">
+                                                <label class="form-label" for="{{ $code }}-{{ $locale }}-{{ $field }}-file">{{ __("admin/home_content.fields.{$field}") }}</label>
+                                                @if ($savedFile)
+                                                    <div class="mb-2 small">
+                                                        <i class="bi bi-file-earmark-pdf text-danger me-1"></i><a href="{{ web_file_url($savedFile) }}" target="_blank" rel="noopener">{{ __('admin/home_content.file_current') }}</a>
+                                                        <span class="form-check d-inline-block ms-3">
+                                                            <input class="form-check-input" type="checkbox" name="blocks[{{ $code }}][remove_files][{{ $locale }}][{{ $field }}]" value="1" id="{{ $code }}-{{ $locale }}-{{ $field }}-remove">
+                                                            <label class="form-check-label" for="{{ $code }}-{{ $locale }}-{{ $field }}-remove">{{ __('admin/home_content.remove_file') }}</label>
+                                                        </span>
+                                                    </div>
+                                                @endif
+                                                <input type="file" id="{{ $code }}-{{ $locale }}-{{ $field }}-file" name="blocks[{{ $code }}][files][{{ $locale }}][{{ $field }}]" accept="application/pdf"
+                                                       class="form-control @error($fileName) is-invalid @enderror">
+                                                <div class="form-text">{{ __('admin/home_content.file_hint', ['size' => (int) (config('home_content.max_pdf_kb') / 1024)]) }}</div>
+                                                @error($fileName)
+                                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                        @endforeach
                                     </div>
                                 @endforeach
                             </div>
@@ -111,9 +139,16 @@
                                 @endphp
                                 <div class="mb-3">
                                     <label class="form-label" for="{{ $code }}-plain-{{ $field }}">{{ __("admin/home_content.fields.{$field}") }}</label>
-                                    <input type="text" id="{{ $code }}-plain-{{ $field }}" name="blocks[{{ $code }}][plain][{{ $field }}]" maxlength="500" value="{{ $value }}"
-                                           class="form-control @error($name) is-invalid @enderror">
-                                    <div class="form-text">{{ match ($meta['type']) { 'duration' => __('admin/home_content.duration_hint'), 'phone' => __('admin/home_content.phone_hint'), default => __('admin/home_content.link_hint') } }}</div>
+                                    @if ($meta['type'] === 'toggle')
+                                        <select id="{{ $code }}-plain-{{ $field }}" name="blocks[{{ $code }}][plain][{{ $field }}]" class="form-select @error($name) is-invalid @enderror">
+                                            <option value="1" @selected((string) $value === '1')>{{ __('admin/home_content.toggle_on') }}</option>
+                                            <option value="0" @selected((string) $value === '0')>{{ __('admin/home_content.toggle_off') }}</option>
+                                        </select>
+                                    @else
+                                        <input type="text" id="{{ $code }}-plain-{{ $field }}" name="blocks[{{ $code }}][plain][{{ $field }}]" maxlength="500" value="{{ $value }}"
+                                               class="form-control @error($name) is-invalid @enderror">
+                                        <div class="form-text">{{ match ($meta['type']) { 'duration' => __('admin/home_content.duration_hint'), 'phone' => __('admin/home_content.phone_hint'), default => __('admin/home_content.link_hint') } }}</div>
+                                    @endif
                                     @error($name)
                                         <div class="invalid-feedback d-block">{{ $message }}</div>
                                     @enderror

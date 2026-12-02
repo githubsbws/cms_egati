@@ -12,6 +12,7 @@ return [
     'max_video_kb' => 102400,
     'max_image_kb' => 5120,
     'max_logo_kb' => 2048,
+    'max_pdf_kb' => 10240,
 
     'sections' => [
 
@@ -273,6 +274,30 @@ return [
                 ]],
                 'csr_photo2' => ['poster' => 'responsibility/csr-crab-release-01.jpg', 'texts' => ['alt' => ['key' => 'about.csr_alt_2', 'type' => 'text']]],
                 'csr_photo3' => ['poster' => 'responsibility/csr-crab-release-02.jpg', 'texts' => ['alt' => ['key' => 'about.csr_alt_3', 'type' => 'text']]],
+            ],
+        ],
+
+        // Cookie consent banner (admin_menus id 5, Settings)
+        'cookie_consent' => [
+            'route' => 'admin.settings.cookie',
+            'menu_group' => 'set_sub',
+            'menu_key' => 'cookie_consent',
+            'blocks' => [
+                'cookie' => [
+                    'texts' => [
+                        'message' => ['key' => 'cookie.message', 'type' => 'text', 'long' => true],
+                        'accept' => ['key' => 'cookie.accept', 'type' => 'text'],
+                        'reject' => ['key' => 'cookie.reject', 'type' => 'text'],
+                        'policy_label' => ['key' => 'cookie.policy_label', 'type' => 'text'],
+                    ],
+                    'files' => [
+                        'policy_file' => ['type' => 'pdf'],
+                    ],
+                    'plain' => [
+                        'enabled' => ['default' => '1', 'type' => 'toggle'],
+                        'policy_url' => ['default' => '', 'type' => 'url'],
+                    ],
+                ],
             ],
         ],
     ],

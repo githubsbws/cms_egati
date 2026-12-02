@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class HomeAgency extends Model
 {
+    use Audited;
     use SoftDeletes;
 
     protected $fillable = ['logo_path', 'url', 'sort_order', 'is_active'];
@@ -60,5 +62,10 @@ class HomeAgency extends Model
     public function getLogoUrlAttribute(): ?string
     {
         return web_file_url($this->logo_path);
+    }
+
+    public function auditMenu(): string
+    {
+        return 'content';
     }
 }

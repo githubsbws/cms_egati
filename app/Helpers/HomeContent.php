@@ -4,6 +4,7 @@ namespace App\Helpers;
 
 use App\Models\HomeAgency;
 use App\Models\HomeBlock;
+use App\Models\Language;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -115,6 +116,31 @@ class HomeContent
         $value = self::plain($code, $field);
 
         return preg_match('#^https?://#i', $value) ? $value : web_url(ltrim($value, '/'));
+    }
+
+    /**
+     * When a block was last saved in the back office (0 if never): a number that changes with each save.
+     */
+    public static function version(string $code): int
+    {
+        return (int) self::block($code)?->updated_at?->timestamp;
+    }
+
+    /**
+     * URL of an uploaded file (such as a PDF) of a block for a language, else the default language's file, else null.
+     */
+    public static function fileUrl(string $code, string $field, ?string $locale = null): ?string
+    {
+        $default = (string) Language::where('is_default', 'y')->value('code');
+
+        foreach (array_unique([$locale ?? app()->getLocale(), $default]) as $candidate) {
+            $path = self::block($code)?->texts->firstWhere('locale', $candidate)?->fields[$field] ?? null;
+            if ($path && Storage::disk('public')->exists($path)) {
+                return web_file_url($path);
+            }
+        }
+
+        return null;
     }
 
     public static function video(string $code): string

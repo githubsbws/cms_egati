@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Post extends Model
 {
+    use Audited;
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
@@ -89,5 +91,10 @@ class Post extends Model
     public function getCoverUrlAttribute(): string
     {
         return web_file_url($this->cover_image) ?? web_media('news.default_cover', 'presentation-poster.png');
+    }
+
+    public function auditMenu(): string
+    {
+        return 'news';
     }
 }

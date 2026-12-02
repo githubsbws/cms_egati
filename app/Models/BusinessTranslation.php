@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class BusinessTranslation extends Model
 {
+    use Audited;
+
     protected $fillable = ['business_id', 'locale', 'country', 'type', 'name', 'unit', 'copy', 'facts'];
 
     /**
@@ -26,5 +29,10 @@ class BusinessTranslation extends Model
     public function business(): BelongsTo
     {
         return $this->belongsTo(Business::class);
+    }
+
+    public function auditSubject(): ?Model
+    {
+        return Business::query()->withTrashed()->find($this->business_id);
     }
 }

@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
+    use Audited;
     use HasFactory;
 
     protected $fillable = ['code', 'accent_color', 'sort_order'];
@@ -35,5 +37,10 @@ class Category extends Model
         return $translations->firstWhere('locale', $locale)?->name
             ?? $translations->first()?->name
             ?? $this->code;
+    }
+
+    public function auditMenu(): string
+    {
+        return 'news';
     }
 }

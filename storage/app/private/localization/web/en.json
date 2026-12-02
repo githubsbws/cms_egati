@@ -750,6 +750,11 @@
         "about.csr_env_heading": "Environment",
         "banner.label": "Announcement",
         "banner.alt": "EGATi announcement",
-        "banner.enter": "Enter Site"
+        "banner.enter": "Enter Site",
+        "cookie.title": "This website uses cookies",
+        "cookie.message": "Your privacy is important to us. We need your data just for the important process of services. Please allow if you accept the term of privacy comply with PDPA.",
+        "cookie.accept": "Allow",
+        "cookie.reject": "Not Allow",
+        "cookie.policy_label": "Read term and privacy policy"
     }
 }

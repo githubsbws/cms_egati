@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 
 class OrgChart extends Model
 {
+    use Audited;
+
     protected $primaryKey = 'locale';
 
     public $incrementing = false;
@@ -23,5 +26,10 @@ class OrgChart extends Model
         $path = static::whereIn('locale', array_unique([$locale, (string) $default]))->pluck('image_path', 'locale');
 
         return web_file_url($path[$locale] ?? $path[$default] ?? null);
+    }
+
+    public function auditMenu(): string
+    {
+        return 'organization';
     }
 }

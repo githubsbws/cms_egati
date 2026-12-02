@@ -78,6 +78,13 @@ return [
         'social_1' => 'Text 1',
         'social_2' => 'Text 2',
         'social_3' => 'Text 3',
+        'message' => 'Message to visitors',
+        'accept' => 'Accept button',
+        'reject' => 'Reject button',
+        'policy_label' => 'Cookie policy link text',
+        'enabled' => 'Cookie consent bar',
+        'policy_url' => 'Policy link (used when there is no PDF)',
+        'policy_file' => 'Privacy policy file (PDF)',
     ],
     'blocks' => [
         'about_bg' => 'Company background',
@@ -102,9 +109,18 @@ return [
         'csr_photo1' => 'Photo 1 (scholarship)',
         'csr_photo2' => 'Photo 2 (crab release)',
         'csr_photo3' => 'Photo 3 (crab release)',
+        'cookie' => 'Cookie bar',
     ],
 
     'phone_hint' => 'Digits and the signs + - ( ) only, e.g. 02-436-6905',
+
+    'toggle_on' => 'Show',
+    'toggle_off' => 'Do not show',
+    'cookie_note' => 'After saving, visitors who chose before will see the cookie bar again. If the policy link is empty, no link is shown.',
+
+    'file_current' => 'Open the current file',
+    'remove_file' => 'Remove the file',
+    'file_hint' => 'PDF, up to :size MB. It opens in a new tab from the link on the cookie bar. A language without a file uses the default language file.',
 
     'agency' => [
         'add' => 'Add agency',

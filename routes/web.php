@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BusinessController;
 use App\Http\Controllers\Admin\CareerCategoryController;
 use App\Http\Controllers\Admin\CareerDocumentController;
@@ -49,6 +50,11 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     // Image upload used by the rich text editor in any admin form
     Route::post('/editor/image', EditorImageController::class)->middleware('throttle:60,1')->name('admin.editor.image');
 
+    // Cookie consent banner (admin_menus id 5)
+    Route::prefix('settings/cookie-consent')->name('admin.settings.cookie.')->middleware('menu.permission:5')->group(function () {
+        Route::get('/', [HomeBlockController::class, 'edit'])->defaults('section', 'cookie_consent')->name('edit');
+        Route::put('/', [HomeBlockController::class, 'update'])->defaults('section', 'cookie_consent')->name('update');
+    });
     // Event banner of the home page (admin_menus id 5)
     Route::prefix('settings/event-banner')->name('admin.settings.event_banner.')->middleware('menu.permission:5')->group(function () {
         Route::get('/', [EventBannerController::class, 'edit'])->name('edit');
@@ -127,6 +133,11 @@ Route::prefix('admin')->middleware('auth')->group(function () {
                 Route::put('/', [HomeBlockController::class, 'update'])->defaults('section', "about_{$page}")->name('update');
             });
         }
+    });
+    // Audit log (admin_menus id 6): read only
+    Route::prefix('audit')->name('admin.audit.')->middleware('menu.permission:6')->group(function () {
+        Route::get('/', [AuditLogController::class, 'index'])->name('index');
+        Route::get('/{log}', [AuditLogController::class, 'show'])->whereNumber('log')->name('show');
     });
     // Our business (admin_menus id 12)
     Route::prefix('business')->name('admin.business.')->middleware('menu.permission:12')->group(function () {

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class PostImage extends Model
 {
+    use Audited;
+
     protected $fillable = ['post_id', 'path', 'sort_order'];
 
     /**
@@ -23,5 +26,10 @@ class PostImage extends Model
     public function getUrlAttribute(): ?string
     {
         return web_file_url($this->path);
+    }
+
+    public function auditSubject(): ?Model
+    {
+        return Post::query()->withTrashed()->find($this->post_id);
     }
 }

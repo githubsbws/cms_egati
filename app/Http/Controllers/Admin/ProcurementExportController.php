@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\Audit;
 use App\Helpers\ProcurementReport;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -24,6 +25,7 @@ class ProcurementExportController extends Controller
         $year = (int) $data['year'];
         $quarter = ($data['quarter'] ?? '') === '' ? null : (int) $data['quarter'];
 
+        Audit::log('export', 'procurement', ProcurementReport::filename($kind, $year, $quarter));
         $path = tempnam(sys_get_temp_dir(), 'xlsx');
         ProcurementReport::build($kind, $year, $quarter, $request->user())->save($path);
 

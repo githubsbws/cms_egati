@@ -36,7 +36,7 @@ return [
         'children' => [
             ['key' => 'language', 'route' => 'admin.settings.language.index', 'active' => ['admin.settings.language.*']],
             ['key' => 'event_banner', 'route' => 'admin.settings.event_banner.edit', 'active' => ['admin.settings.event_banner.*']],
-            ['key' => 'cookie_consent', 'route' => null],
+            ['key' => 'cookie_consent', 'route' => 'admin.settings.cookie.edit', 'active' => ['admin.settings.cookie.*']],
             // ['key' => 'seo_setting', 'route' => null],
         ],
     ],
@@ -45,7 +45,7 @@ return [
         'id' => 6,
         'key' => 'audit_log',
         'icon' => 'bi-clock-history',
-        'route' => null,
+        'route' => 'admin.audit.index',
     ],
 
     [

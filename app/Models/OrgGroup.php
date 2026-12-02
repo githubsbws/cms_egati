@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class OrgGroup extends Model
 {
+    use Audited;
+
     protected $fillable = ['code', 'type', 'document_path', 'sort_order', 'is_active'];
 
     /**
@@ -54,5 +57,10 @@ class OrgGroup extends Model
             ?? ($fallback ? $this->translations->firstWhere('locale', $fallback)?->name : null)
             ?? $this->translations->first()?->name
             ?? $this->code;
+    }
+
+    public function auditMenu(): string
+    {
+        return 'organization';
     }
 }

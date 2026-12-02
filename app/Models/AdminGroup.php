@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 
 class AdminGroup extends Model
 {
+    use Audited;
+
     protected $table = 'admin_group';
 
     protected $fillable = [
@@ -17,4 +20,9 @@ class AdminGroup extends Model
     protected $casts = [
         'active' => 'string',
     ];
+
+    public function auditMenu(): string
+    {
+        return 'permission';
+    }
 }

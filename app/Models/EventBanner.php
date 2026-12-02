@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -12,6 +13,8 @@ use Illuminate\Support\Carbon;
  */
 class EventBanner extends Model
 {
+    use Audited;
+
     public const TIMEZONE = 'Asia/Bangkok';
 
     protected $fillable = ['image_path', 'show_from', 'show_until', 'updated_by'];
@@ -75,5 +78,10 @@ class EventBanner extends Model
     public static function toInput(?Carbon $time): string
     {
         return $time ? $time->copy()->setTimezone(self::TIMEZONE)->format('Y-m-d\TH:i') : '';
+    }
+
+    public function auditMenu(): string
+    {
+        return 'settings';
     }
 }

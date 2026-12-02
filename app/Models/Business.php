@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Business extends Model
 {
+    use Audited;
     use SoftDeletes;
 
     /** Card colour theme, also the filter on the business page. */
@@ -71,5 +73,10 @@ class Business extends Model
     public function getImageUrlAttribute(): ?string
     {
         return web_file_url($this->image_path);
+    }
+
+    public function auditMenu(): string
+    {
+        return 'business';
     }
 }

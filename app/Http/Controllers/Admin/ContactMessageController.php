@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\Audit;
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
 use Illuminate\Contracts\View\View;
@@ -44,11 +45,14 @@ class ContactMessageController extends Controller
             $message->forceFill(['read_at' => now()])->save();
         }
 
+        Audit::log('view', 'contact', $message->name, $message);
+
         return view('admin.contact.show', ['message' => $message]);
     }
 
     public function destroy(ContactMessage $message): RedirectResponse
     {
+        Audit::log('delete', 'contact', $message->name, $message);
         $message->delete();
 
         return redirect()->route('admin.contact.messages.index')->with('success', __('admin/contact.deleted'));

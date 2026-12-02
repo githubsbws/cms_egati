@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class CareerJobDocument extends Model
 {
+    use Audited;
+
     protected $fillable = ['job_id', 'labels', 'file_path', 'external_url', 'size_bytes', 'is_notice', 'sort_order'];
 
     /**
@@ -46,5 +49,10 @@ class CareerJobDocument extends Model
     public function getSizeMbAttribute(): ?string
     {
         return $this->size_bytes ? number_format($this->size_bytes / 1024 / 1024, 1) : null;
+    }
+
+    public function auditSubject(): ?Model
+    {
+        return CareerJob::query()->withTrashed()->find($this->job_id);
     }
 }

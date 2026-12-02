@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProcurementAttachment extends Model
 {
+    use Audited;
+
     protected $fillable = ['record_id', 'kind', 'file_path', 'external_url', 'original_name', 'sort_order'];
 
     /**
@@ -36,5 +39,10 @@ class ProcurementAttachment extends Model
         $source = (string) ($this->file_path ?: $this->external_url);
 
         return rawurldecode(basename((string) (parse_url($source, PHP_URL_PATH) ?: $source)));
+    }
+
+    public function auditSubject(): ?Model
+    {
+        return ProcurementRecord::query()->withTrashed()->find($this->record_id);
     }
 }

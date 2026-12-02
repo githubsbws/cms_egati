@@ -78,6 +78,7 @@ class HomeBlockController extends Controller
         $block->plain = $plain;
         $block->updated_by = Auth::id();
         $block->save();
+        $block->touch(); // every save counts as a change, even when only the texts of a language changed
 
         foreach ($locales as $locale) {
             $fields = [];
@@ -89,6 +90,18 @@ class HomeBlockController extends Controller
                 $value = trim(strip_tags($value));
                 if ($value !== '') {
                     $fields[$field] = $value;
+                }
+            }
+            $existing = $block->texts->firstWhere('locale', $locale)?->fields ?? [];
+            foreach (array_keys($definition['files'] ?? []) as $field) {
+                $path = $existing[$field] ?? null;
+                $upload = $request->file("blocks.{$code}.files.{$locale}.{$field}");
+                if ($upload || $request->boolean("blocks.{$code}.remove_files.{$locale}.{$field}")) {
+                    UploadHelper::delete($path);
+                    $path = $upload ? UploadHelper::store($upload, "home/{$code}") : null;
+                }
+                if ($path) {
+                    $fields[$field] = $path;
                 }
             }
             if ($fields === []) {
