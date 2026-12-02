@@ -48,4 +48,12 @@ class WebAboutTest extends TestCase
         $audit->update(['is_active' => false]);
         $this->get('/th/about/board?committee=audit')->assertOk()->assertDontSee('value="audit"', false);
     }
+
+    public function test_the_back_to_top_link_goes_to_the_top_of_the_page(): void
+    {
+        // The header is position:fixed, so a link to it does not scroll; #top does
+        foreach (['/th', '/en/about'] as $path) {
+            $this->get($path)->assertOk()->assertSee('<a href="#top">', false)->assertDontSee('href="#site-header"', false);
+        }
+    }
 }

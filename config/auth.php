@@ -114,4 +114,17 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Remember me (back office sign in)
+    |--------------------------------------------------------------------------
+    |
+    | Off by default: the "remember me" box is hidden and ignored. Set AUTH_REMEMBER_ME=true to offer it.
+    | A remembered browser can sign in again for 30 days, while it is still the latest sign in of the user
+    | (see App\Http\Middleware\EnsureSingleSession).
+    |
+    */
+
+    'remember_me' => (bool) env('AUTH_REMEMBER_ME', false),
+
 ];

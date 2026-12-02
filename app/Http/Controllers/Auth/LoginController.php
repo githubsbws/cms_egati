@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureSingleSession;
 use App\Http\Requests\LoginRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -44,7 +46,10 @@ class LoginController extends Controller
             ),
         ];
 
-        if (! Auth::attempt($credentials)) {
+        $remember = config('auth.remember_me') && $request->boolean('remember');
+        Auth::guard('web')->setRememberDuration(EnsureSingleSession::REMEMBER_MINUTES);
+
+        if (! Auth::attempt($credentials, $remember)) {
             RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
 
             return back()
@@ -54,7 +59,7 @@ class LoginController extends Controller
 
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
-        $this->startSingleSession($request);
+        $this->startSingleSession($request, $remember);
 
         return redirect()->intended('/admin');
     }
@@ -64,6 +69,7 @@ class LoginController extends Controller
         $request->user()?->forceFill(['_token' => null])->save();
 
         Auth::logout();
+        Cookie::queue(Cookie::forget(EnsureSingleSession::RESUME_COOKIE));
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -75,7 +81,7 @@ class LoginController extends Controller
      * Store a fresh token on the user and in this session. EnsureSingleSession compares
      * the two, so signing in on another device replaces the token and ends this session.
      */
-    private function startSingleSession(Request $request): void
+    private function startSingleSession(Request $request, bool $remember): void
     {
         $sessionToken = Str::random(60);
 
@@ -88,6 +94,11 @@ class LoginController extends Controller
 
         $request->session()->put('session_token', $sessionToken);
         $request->session()->put('last_activity', time());
+
+        // "Remember me": the token goes into a cookie too, so a new session can be started later without the password
+        Cookie::queue($remember
+            ? Cookie::make(EnsureSingleSession::RESUME_COOKIE, $sessionToken, EnsureSingleSession::REMEMBER_MINUTES)
+            : Cookie::forget(EnsureSingleSession::RESUME_COOKIE));
     }
 
     private function throttleKey(string $email, string $ip): string

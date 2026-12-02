@@ -19,6 +19,7 @@
   </div>
   <small>
     © 2026 EGAT International Co., Ltd.
-    <a href="#site-header">{{ __web('footer.back_to_top') }}</a>
+    {{-- #top scrolls to the top of the page; the header is position:fixed, so linking to it does nothing --}}
+    <a href="#top">{{ __web('footer.back_to_top') }}</a>
   </small>
 </footer>
