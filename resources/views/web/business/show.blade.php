@@ -7,6 +7,8 @@
 @endphp
 
 @section('title', $title.' | '.__web('site.title'))
+@section('description', \Illuminate\Support\Str::limit((string) $text?->copy, 160))
+@section('og_image', $business->image_url ?? '')
 @section('body_class', 'about-document')
 
 @section('content')

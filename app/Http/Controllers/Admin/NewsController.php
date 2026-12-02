@@ -106,6 +106,7 @@ class NewsController extends Controller
         $post->fill([
             'category_id' => $data['category_id'] ?? null,
             'status' => $data['status'],
+            'content_type' => $data['content_type'] ?? $post->content_type ?? 'text',
             'published_at' => $data['published_at'] ?? null ?: ($data['status'] === 'published' ? now() : null),
             'updated_by' => $request->user()->id,
         ]);
@@ -114,7 +115,7 @@ class NewsController extends Controller
         }
         $post->save();
         // Translations first: a slug error must not leave uploaded files behind.
-        $this->saveTranslations($post, $data['translations']);
+        $this->saveTranslations($post, $data['translations'], $request);
         $this->saveCover($request, $post);
         $this->saveGallery($request, $post);
         $post->save();
@@ -157,11 +158,25 @@ class NewsController extends Controller
     }
 
     /**
+     * The PDF of an article in one language: kept, replaced by an upload (the old file is deleted) or removed.
+     */
+    protected function savePdf(SaveNewsRequest $request, string $locale, ?string $path): ?string
+    {
+        $upload = $request->file("translations.{$locale}.pdf");
+        if ($upload || $request->boolean("translations.{$locale}.remove_pdf")) {
+            UploadHelper::delete($path);
+            $path = $upload ? UploadHelper::store($upload, 'news/pdf') : null;
+        }
+
+        return $path;
+    }
+
+    /**
      * One translation per active language. A language with an empty title is removed.
      *
      * @param  array<string, array<string, mixed>>  $translations
      */
-    protected function saveTranslations(Post $post, array $translations): void
+    protected function saveTranslations(Post $post, array $translations, SaveNewsRequest $request): void
     {
         $existing = $post->translations()->get()->keyBy('locale');
         // Thai titles give no ASCII slug, so a language without one reuses the first readable slug of the others.
@@ -170,19 +185,23 @@ class NewsController extends Controller
         foreach (Language::active()->orderBy('sort_order')->pluck('code') as $locale) {
             $row = $translations[$locale] ?? [];
             $title = trim((string) ($row['title'] ?? ''));
+            $current = $existing->get($locale);
             if ($title === '') {
-                $existing->get($locale)?->delete();
+                if ($current) {
+                    UploadHelper::delete($current->pdf_path);
+                    $current->delete();
+                }
 
                 continue;
             }
-            $content = HtmlSanitizer::clean($row['content'] ?? '');
+            // A PDF article keeps the written text it had (switching back restores it); a written one is cleaned as before
+            $content = $post->content_type === 'pdf' ? (string) $current?->content : HtmlSanitizer::clean($row['content'] ?? '');
             $excerpt = trim((string) ($row['excerpt'] ?? '')) ?: Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($content)))), 200);
-            $current = $existing->get($locale);
             $slug = $this->resolveSlug($locale, $row['slug'] ?? null, $title, $firstSlug, $current);
 
             $post->translations()->updateOrCreate(
                 ['locale' => $locale],
-                ['title' => $title, 'slug' => $slug, 'excerpt' => $excerpt, 'content' => $content],
+                ['title' => $title, 'slug' => $slug, 'excerpt' => $excerpt, 'content' => $content, 'pdf_path' => $this->savePdf($request, $locale, $current?->pdf_path)],
             );
         }
     }

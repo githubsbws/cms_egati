@@ -42,7 +42,7 @@ class HomeBlock extends Model
         return match (true) {
             str_starts_with($this->code, 'about_'), str_starts_with($this->code, 'gov_'), str_starts_with($this->code, 'csr_') => 'about',
             $this->code === 'contact' => 'contact',
-            $this->code === 'cookie' => 'settings',
+            $this->code === 'cookie', str_starts_with($this->code, 'seo') => 'settings',
             default => 'content',
         };
     }

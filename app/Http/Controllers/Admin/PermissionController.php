@@ -19,6 +19,12 @@ use Illuminate\Validation\Rules\Password;
 class PermissionController extends Controller
 {
     /**
+     * The top administrator group. It has no menu rights saved: it passes every menu check through users.superuser,
+     * so a user put in this group must be a superuser too.
+     */
+    private const SUPER_GROUP_ID = 1;
+
+    /**
      * List active admin groups (admin_group).
      */
     public function adminGroup(): View
@@ -174,7 +180,7 @@ class PermissionController extends Controller
                 'email' => Str::lower($validated['email']),
                 'password' => $validated['password'],
                 'group_id' => $validated['group_id'],
-                'superuser' => 0,
+                'superuser' => (int) $validated['group_id'] === self::SUPER_GROUP_ID ? 1 : 0,
                 'del_status' => 0,
             ]);
 
@@ -223,6 +229,13 @@ class PermissionController extends Controller
                 'username' => $validated['username'],
                 'group_id' => $validated['group_id'],
             ];
+
+            // Into the top group: superuser. Out of it: no longer. Other users keep their flag.
+            if ((int) $validated['group_id'] === self::SUPER_GROUP_ID) {
+                $account['superuser'] = 1;
+            } elseif ((int) $user->group_id === self::SUPER_GROUP_ID) {
+                $account['superuser'] = 0;
+            }
 
             if (! empty($validated['password'])) {
                 $account['password'] = $validated['password'];

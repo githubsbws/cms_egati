@@ -13,6 +13,7 @@ return [
     'max_image_kb' => 5120,
     'max_logo_kb' => 2048,
     'max_pdf_kb' => 10240,
+    'max_news_pdf_kb' => 20480,
 
     'sections' => [
 
@@ -298,6 +299,82 @@ return [
                         'policy_url' => ['default' => '', 'type' => 'url'],
                     ],
                 ],
+            ],
+        ],
+
+        // SEO (admin_menus id 5, Settings): site-wide defaults and the title / description of each fixed page
+        'seo' => [
+            'route' => 'admin.settings.seo',
+            'menu_group' => 'set_sub',
+            'menu_key' => 'seo_setting',
+            'blocks' => [
+                'seo' => [
+                    'poster' => 'egati-video-poster.jpg',
+                    'texts' => [
+                        'site_name' => ['key' => 'site.title', 'type' => 'text', 'max' => 80],
+                        'description' => ['key' => 'site.description', 'type' => 'text', 'long' => true, 'max' => 300],
+                    ],
+                    'plain' => [
+                        'indexing' => ['default' => '1', 'type' => 'toggle'],
+                        'google_verification' => ['default' => '', 'type' => 'code'],
+                    ],
+                ],
+                'seo_page_home' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_from' => ['seo', 'site_name']],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_about' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'about.about_egati_2', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_governance' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'about.gov_title', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_csr' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'about.csr_title', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_board' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'about.page_board', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_management' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'about.page_management', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_structure' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'about.page_structure', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_business' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'business.title', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_news' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'news.newsroom', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_videos' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'news.corporate_video', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_procurement' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'proc.procurement', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_documents' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'documents.publications', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_careers' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'nav.careers', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
+                'seo_page_contact' => ['texts' => [
+                    'meta_title' => ['text' => '', 'type' => 'text', 'max' => 70, 'placeholder_key' => 'contact.title', 'placeholder_site' => true],
+                    'meta_description' => ['text' => '', 'type' => 'text', 'long' => true, 'max' => 300, 'placeholder_from' => ['seo', 'description']],
+                ]],
             ],
         ],
     ],

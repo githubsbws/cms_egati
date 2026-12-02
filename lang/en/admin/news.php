@@ -48,4 +48,15 @@ return [
     'category_sort' => 'Order',
     'category_posts' => 'News',
     'category_has_posts' => 'This category still has news. Move or delete that news first.',
-    'confirm_delete_category' => 'Delete this category?', ];
+    'confirm_delete_category' => 'Delete this category?',
+    'content_mode' => 'News content type',
+    'mode_text' => 'Write the article here',
+    'mode_pdf' => 'Use a PDF file as the article',
+    'mode_hint' => 'With a PDF, the article page shows the PDF to read on the page itself (no download). The title, short description and cover image work as before.',
+    'pdf_file' => 'Article PDF file',
+    'pdf_current' => 'Open the current file',
+    'pdf_remove' => 'Remove the file',
+    'pdf_hint' => 'PDF, up to :size MB. A language without its own file uses the default language file.',
+    'pdf_required' => 'A PDF article needs a PDF file in the default language.',
+    'pdf_kept_note' => 'This PDF is still stored. If you no longer need it, tick "Remove the file" and save.',
+];

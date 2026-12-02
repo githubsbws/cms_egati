@@ -19,6 +19,7 @@ class Post extends Model
         'category_id',
         'cover_image',
         'status',
+        'content_type',
         'published_at',
         'created_by',
         'updated_by',
@@ -88,6 +89,26 @@ class Post extends Model
     /**
      * Cover image URL, or the default news cover when none was uploaded.
      */
+    /**
+     * URL of the PDF that is the article, for a language (else the default language's PDF), or null when the article is written text.
+     */
+    public function pdfUrlFor(string $locale, ?string $defaultLocale = null): ?string
+    {
+        if ($this->content_type !== 'pdf') {
+            return null;
+        }
+        $defaultLocale ??= Language::active()->where('is_default', 'y')->value('code');
+
+        foreach (array_unique(array_filter([$locale, $defaultLocale])) as $code) {
+            $path = $this->translation($code)?->pdf_path;
+            if ($path) {
+                return web_file_url($path);
+            }
+        }
+
+        return null;
+    }
+
     public function getCoverUrlAttribute(): string
     {
         return web_file_url($this->cover_image) ?? web_media('news.default_cover', 'presentation-poster.png');

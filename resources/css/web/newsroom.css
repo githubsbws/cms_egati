@@ -125,3 +125,9 @@ header nav .nr-nav-item{position:relative;display:flex;align-items:center;gap:3p
 .nr-prose dt{font-weight:600}
 .nr-prose dd{margin:0 0 10px 1.6em}
 .nr-prose caption{caption-side:bottom;font-size:15px;color:#6a8396;padding:8px 0}
+
+/* News article that is a PDF */
+.nr-pdf{margin:0 0 30px}
+.nr-pdf iframe{display:block;width:100%;height:min(88vh,1200px);min-height:520px;border:1px solid #d5e1ea;border-radius:10px;background:#f1f6fa}
+.nr-pdf-note{margin:12px 0 0;font-size:15px}
+.nr-pdf-note a{color:#0754a0;text-decoration:underline;text-underline-offset:3px}

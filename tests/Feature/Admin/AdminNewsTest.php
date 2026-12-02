@@ -214,4 +214,18 @@ class AdminNewsTest extends TestCase
         $this->post(route('admin.news.category.store'), ['names' => ['th' => 'x'], 'accent_color' => 'red'])
             ->assertSessionHasErrors('accent_color');
     }
+
+    public function test_the_saved_pdf_can_be_removed_from_the_form_while_the_article_is_text(): void
+    {
+        $this->post(route('admin.news.store'), $this->payload([
+            'content_type' => 'pdf',
+            'translations' => ['th' => ['excerpt' => 'สรุป', 'pdf' => UploadedFile::fake()->create('a.pdf', 50, 'application/pdf')]],
+        ]));
+        $post = Post::latest('id')->firstOrFail();
+        $this->put(route('admin.news.update', $post), $this->payload(['content_type' => 'text', 'translations' => ['th' => ['slug' => $post->translation('th')->slug]]]));
+
+        // the remove box is outside the PDF upload box, which is hidden in text mode
+        $this->get(route('admin.news.edit', $post))->assertOk()
+            ->assertSeeInOrder(['name="translations[th][remove_pdf]"', 'data-content-mode="pdf"'], false);
+    }
 }

@@ -2,6 +2,8 @@
 
 @section('title', $translation->title.' | '.__web('site.title'))
 @section('description', \Illuminate\Support\Str::limit($translation->excerpt, 160))
+@section('og_image', $post->cover_url)
+@section('og_type', 'article')
 @section('body_class', 'about-overview-color')
 
 @section('content')
@@ -39,7 +41,16 @@
                 {{-- Body --}}
                 <div class="nr-reading">
                     <div class="nr-reading-rule" aria-hidden="true"></div>
-                    <div class="nr-prose">{!! $translation->content !!}</div>
+                    @php $pdfUrl = $post->pdfUrlFor($locale); @endphp
+                    @if ($pdfUrl)
+                        {{-- The article is a PDF: shown on the page, with a link to open it on its own --}}
+                        <div class="nr-pdf">
+                            <iframe src="{{ $pdfUrl }}#view=FitH" title="{{ $translation->title }}" loading="lazy"></iframe>
+                            <p class="nr-pdf-note"><a href="{{ $pdfUrl }}" target="_blank" rel="noopener">{{ __web('news.open_pdf') }} ↗</a></p>
+                        </div>
+                    @else
+                        <div class="nr-prose">{!! $translation->content !!}</div>
+                    @endif
 
                     {{-- Event photos --}}
                     @if ($post->images->isNotEmpty())

@@ -7,6 +7,7 @@ return [
         'language' => 'ระบบภาษา',
         'event_banner' => 'เหตุการณ์หน้าแรก',
         'cookie_consent' => 'ตั้งค่าcookie',
+        'seo_setting' => 'ตั้งค่า SEO',
     ],
     'about_sub' => [
         'about_us' => 'เกี่ยวกับบริษัท',

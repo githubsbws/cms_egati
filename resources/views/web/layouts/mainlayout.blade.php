@@ -4,8 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#003d78">
-    <meta name="description" content="@yield('description', __web('site.description'))">
-    <title>@yield('title', __web('site.title'))</title>
+    @include('web.layouts.partials.seo')
     <link rel="canonical" href="{{ url()->current() }}">
     @foreach ($webLanguages as $language)
         <link rel="alternate" hreflang="{{ $language->code }}" href="{{ web_locale_url($language->code) }}">

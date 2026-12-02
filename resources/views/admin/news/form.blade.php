@@ -30,7 +30,7 @@
                         <ul class="nav nav-tabs card-header-tabs" role="tablist">
                             @foreach ($languages as $language)
                                 @php
-                                    $tabHasError = collect(['title', 'slug', 'excerpt', 'content'])
+                                    $tabHasError = collect(['title', 'slug', 'excerpt', 'content', 'pdf'])
                                         ->contains(fn ($field) => $errors->has("translations.{$language->code}.{$field}"));
                                 @endphp
                                 <li class="nav-item" role="presentation">
@@ -44,6 +44,19 @@
                                 </li>
                             @endforeach
                         </ul>
+                    </div>
+                    <div class="card-body border-bottom">
+                        @php $mode = old('content_type', $post->content_type ?? 'text'); @endphp
+                        <label class="form-label d-block">{{ __('admin/news.content_mode') }}</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="content_type" id="mode-text" value="text" @checked($mode === 'text')>
+                            <label class="form-check-label" for="mode-text">{{ __('admin/news.mode_text') }}</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="content_type" id="mode-pdf" value="pdf" @checked($mode === 'pdf')>
+                            <label class="form-check-label" for="mode-pdf">{{ __('admin/news.mode_pdf') }}</label>
+                        </div>
+                        <div class="form-text">{{ __('admin/news.mode_hint') }}</div>
                     </div>
                     <div class="card-body tab-content">
                         @foreach ($languages as $language)
@@ -87,13 +100,35 @@
                                     @enderror
                                 </div>
 
-                                <div class="mb-0">
+                                <div class="mb-0" data-content-mode="text">
                                     <label class="form-label" for="content-{{ $code }}">{{ __('admin/news.content') }}</label>
                                     <div class="form-text mb-1">{{ __('admin/news.gallery_note') }}</div>
                                     <textarea id="content-{{ $code }}" name="translations[{{ $code }}][content]" rows="12"
                                               class="form-control rich-editor" data-upload-feature="news">{{ old("translations.$code.content", $translation?->content) }}</textarea>
                                     @error("translations.$code.content")
                                         <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                {{-- The saved PDF: always visible, so it can be removed even when the article is written text --}}
+                                @if ($translation?->pdf_path)
+                                    <div class="mt-3 border rounded bg-body-tertiary p-2 small">
+                                        <i class="bi bi-file-earmark-pdf text-danger me-1"></i><a href="{{ web_file_url($translation->pdf_path) }}" target="_blank" rel="noopener">{{ __('admin/news.pdf_current') }}</a>
+                                        <span class="form-check d-inline-block ms-3">
+                                            <input class="form-check-input" type="checkbox" name="translations[{{ $code }}][remove_pdf]" value="1" id="remove-pdf-{{ $code }}">
+                                            <label class="form-check-label" for="remove-pdf-{{ $code }}">{{ __('admin/news.pdf_remove') }}</label>
+                                        </span>
+                                        <div class="text-muted mt-1" data-content-mode="text">{{ __('admin/news.pdf_kept_note') }}</div>
+                                    </div>
+                                @endif
+
+                                <div class="mb-0 mt-3 d-none" data-content-mode="pdf">
+                                    <label class="form-label" for="pdf-{{ $code }}">{{ __('admin/news.pdf_file') }}</label>
+                                    <input type="file" id="pdf-{{ $code }}" name="translations[{{ $code }}][pdf]" accept="application/pdf"
+                                           class="form-control @error("translations.$code.pdf") is-invalid @enderror">
+                                    <div class="form-text">{{ __('admin/news.pdf_hint', ['size' => (int) (config('home_content.max_news_pdf_kb') / 1024)]) }}</div>
+                                    @error("translations.$code.pdf")
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
                                     @enderror
                                 </div>
                             </div>
@@ -207,4 +242,16 @@
             <a href="{{ route('admin.news.index') }}" class="btn btn-outline-secondary">{{ __('admin/common.back') }}</a>
         </div>
     </form>
+
+    <script>
+        // Show the text editor or the PDF box of every language, by the chosen content type
+        document.addEventListener('DOMContentLoaded', () => {
+            const sync = () => {
+                const mode = document.querySelector('input[name="content_type"]:checked')?.value ?? 'text';
+                document.querySelectorAll('[data-content-mode]').forEach((box) => box.classList.toggle('d-none', box.dataset.contentMode !== mode));
+            };
+            document.querySelectorAll('input[name="content_type"]').forEach((radio) => radio.addEventListener('change', sync));
+            sync();
+        });
+    </script>
 @endsection

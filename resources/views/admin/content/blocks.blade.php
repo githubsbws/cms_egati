@@ -18,8 +18,8 @@
 @section('content')
     @include('admin.layouts.partials.alerts')
 
-    @if ($section === 'cookie_consent')
-        <div class="alert alert-info small"><i class="bi bi-info-circle me-1"></i> {{ __('admin/home_content.cookie_note') }}</div>
+    @if (Lang::has("admin/home_content.note_{$section}"))
+        <div class="alert alert-info small"><i class="bi bi-info-circle me-1"></i> {{ __("admin/home_content.note_{$section}") }}</div>
     @endif
 
     <form method="POST" action="{{ route($routeName.'.update') }}" enctype="multipart/form-data">
@@ -63,14 +63,20 @@
                                                 $name = "blocks.{$code}.texts.{$locale}.{$field}";
                                                 $value = old($name, HomeContent::saved($code, $field, $locale) ?: HomeContent::defaultPlain($code, $field, $locale));
                                                 $inputName = "blocks[{$code}][texts][{$locale}][{$field}]";
+                                                // What the website uses when this field is empty, shown in grey
+                                                $placeholder = match (true) {
+                                                    isset($meta['placeholder_key']) => trim(\App\Helpers\WebTranslator::get($meta['placeholder_key'], $locale).(($meta['placeholder_site'] ?? false) ? ' | '.HomeContent::text('seo', 'site_name', $locale) : '')),
+                                                    isset($meta['placeholder_from']) => HomeContent::text($meta['placeholder_from'][0], $meta['placeholder_from'][1], $locale),
+                                                    default => HomeContent::defaultPlain($code, $field, $locale),
+                                                };
                                             @endphp
                                             <div class="mb-3">
                                                 <label class="form-label" for="{{ $code }}-{{ $locale }}-{{ $field }}">{{ __("admin/home_content.fields.{$field}") }}</label>
                                                 @if ($meta['type'] === 'rich' || ($meta['long'] ?? false))
-                                                    <textarea id="{{ $code }}-{{ $locale }}-{{ $field }}" name="{{ $inputName }}" rows="{{ ($meta['long'] ?? false) ? 4 : 2 }}" maxlength="{{ ($meta['long'] ?? false) ? 2000 : 255 }}"
+                                                    <textarea id="{{ $code }}-{{ $locale }}-{{ $field }}" name="{{ $inputName }}" placeholder="{{ $placeholder }}" rows="{{ ($meta['long'] ?? false) ? 4 : 2 }}" maxlength="{{ $meta['max'] ?? (($meta['long'] ?? false) ? 2000 : 255) }}"
                                                               class="form-control @error($name) is-invalid @enderror">{{ $value }}</textarea>
                                                 @else
-                                                    <input type="text" id="{{ $code }}-{{ $locale }}-{{ $field }}" name="{{ $inputName }}" maxlength="255" value="{{ $value }}"
+                                                    <input type="text" id="{{ $code }}-{{ $locale }}-{{ $field }}" name="{{ $inputName }}" placeholder="{{ $placeholder }}" maxlength="{{ $meta['max'] ?? 255 }}" value="{{ $value }}"
                                                            class="form-control @error($name) is-invalid @enderror">
                                                 @endif
                                                 @error($name)
@@ -141,8 +147,8 @@
                                     <label class="form-label" for="{{ $code }}-plain-{{ $field }}">{{ __("admin/home_content.fields.{$field}") }}</label>
                                     @if ($meta['type'] === 'toggle')
                                         <select id="{{ $code }}-plain-{{ $field }}" name="blocks[{{ $code }}][plain][{{ $field }}]" class="form-select @error($name) is-invalid @enderror">
-                                            <option value="1" @selected((string) $value === '1')>{{ __('admin/home_content.toggle_on') }}</option>
-                                            <option value="0" @selected((string) $value === '0')>{{ __('admin/home_content.toggle_off') }}</option>
+                                            <option value="1" @selected((string) $value === '1')>{{ Lang::has("admin/home_content.toggle_on_{$field}") ? __("admin/home_content.toggle_on_{$field}") : __('admin/home_content.toggle_on') }}</option>
+                                            <option value="0" @selected((string) $value === '0')>{{ Lang::has("admin/home_content.toggle_off_{$field}") ? __("admin/home_content.toggle_off_{$field}") : __('admin/home_content.toggle_off') }}</option>
                                         </select>
                                     @else
                                         <input type="text" id="{{ $code }}-plain-{{ $field }}" name="blocks[{{ $code }}][plain][{{ $field }}]" maxlength="500" value="{{ $value }}"

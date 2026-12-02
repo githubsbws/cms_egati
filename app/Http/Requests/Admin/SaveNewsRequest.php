@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Models\Language;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Create/edit news. Access is already limited by the menu.permission:8 route middleware.
@@ -28,6 +29,7 @@ class SaveNewsRequest extends FormRequest
         return [
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'status' => ['required', Rule::in(['draft', 'published'])],
+            'content_type' => ['nullable', Rule::in(['text', 'pdf'])],
             'published_at' => ['nullable', 'date'],
             'cover' => ['nullable', ...$image],
             'remove_cover' => ['nullable', 'boolean'],
@@ -41,6 +43,28 @@ class SaveNewsRequest extends FormRequest
             'translations.*.slug' => ['nullable', 'string', 'max:150', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
             'translations.*.excerpt' => ['nullable', 'string', 'max:1000'],
             'translations.*.content' => ['nullable', 'string', 'max:200000'],
+            'translations.*.pdf' => ['nullable', 'file', 'mimes:pdf', 'max:'.config('home_content.max_news_pdf_kb')],
+            'translations.*.remove_pdf' => ['nullable', 'boolean'],
+            // A PDF article has no written text for the list card, so the default language needs its short description
+            "translations.{$defaultLocale}.excerpt" => [Rule::requiredIf(fn () => $this->input('content_type') === 'pdf'), 'nullable', 'string', 'max:1000'],
         ];
+    }
+
+    /**
+     * A PDF article needs a PDF in the default language: uploaded now, or already saved and not removed.
+     */
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($this->input('content_type') !== 'pdf') {
+                return;
+            }
+            $default = Language::active()->where('is_default', 'y')->value('code');
+            $saved = $this->route('post')?->translations()->where('locale', $default)->value('pdf_path');
+
+            if (! $this->hasFile("translations.{$default}.pdf") && ! ($saved && ! $this->boolean("translations.{$default}.remove_pdf"))) {
+                $validator->errors()->add("translations.{$default}.pdf", __('admin/news.pdf_required'));
+            }
+        });
     }
 }

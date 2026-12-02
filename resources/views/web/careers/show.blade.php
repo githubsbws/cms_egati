@@ -12,6 +12,7 @@
 @endphp
 
 @section('title', $title.' | '.__web('site.title'))
+@section('description', \Illuminate\Support\Str::limit(trim(($translation?->department ? $translation->department.' - ' : '').$title), 160))
 @section('body_class', 'about-overview-color')
 
 @section('content')

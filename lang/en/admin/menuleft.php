@@ -7,6 +7,7 @@ return [
         'language' => 'Language',
         'event_banner' => 'Event Banner',
         'cookie_consent' => 'Cookie',
+        'seo_setting' => 'SEO settings',
     ],
     'about_sub' => [
         'about_us' => 'About Us',

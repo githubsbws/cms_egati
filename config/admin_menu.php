@@ -37,7 +37,7 @@ return [
             ['key' => 'language', 'route' => 'admin.settings.language.index', 'active' => ['admin.settings.language.*']],
             ['key' => 'event_banner', 'route' => 'admin.settings.event_banner.edit', 'active' => ['admin.settings.event_banner.*']],
             ['key' => 'cookie_consent', 'route' => 'admin.settings.cookie.edit', 'active' => ['admin.settings.cookie.*']],
-            // ['key' => 'seo_setting', 'route' => null],
+            ['key' => 'seo_setting', 'route' => 'admin.settings.seo.edit', 'active' => ['admin.settings.seo.*']],
         ],
     ],
 

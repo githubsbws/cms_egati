@@ -32,6 +32,7 @@ use App\Http\Controllers\Web\DocumentsController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\NewsController;
 use App\Http\Controllers\Web\ProcurementController;
+use App\Http\Controllers\Web\SeoController;
 use App\Http\Middleware\SetAdminLocale;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,11 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     // Image upload used by the rich text editor in any admin form
     Route::post('/editor/image', EditorImageController::class)->middleware('throttle:60,1')->name('admin.editor.image');
 
+    // SEO settings (admin_menus id 5)
+    Route::prefix('settings/seo')->name('admin.settings.seo.')->middleware('menu.permission:5')->group(function () {
+        Route::get('/', [HomeBlockController::class, 'edit'])->defaults('section', 'seo')->name('edit');
+        Route::put('/', [HomeBlockController::class, 'update'])->defaults('section', 'seo')->name('update');
+    });
     // Cookie consent banner (admin_menus id 5)
     Route::prefix('settings/cookie-consent')->name('admin.settings.cookie.')->middleware('menu.permission:5')->group(function () {
         Route::get('/', [HomeBlockController::class, 'edit'])->defaults('section', 'cookie_consent')->name('edit');
@@ -244,6 +250,10 @@ Route::prefix('admin')->middleware('auth')->group(function () {
 });
 
 Route::get('/lang/{locale}', LocaleController::class)->whereIn('locale', SetAdminLocale::SUPPORTED)->middleware('throttle:30,1')->name('lang.switch');
+
+// Search engines: generated from the SEO settings and what is published
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 
 // Front office: keep last so fixed paths (login, admin, lang) win. The locale must be an active language, checked in SetWebLocale.
 Route::prefix('{locale}')

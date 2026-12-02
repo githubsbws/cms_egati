@@ -755,6 +755,7 @@
         "cookie.message": "Your privacy is important to us. We need your data just for the important process of services. Please allow if you accept the term of privacy comply with PDPA.",
         "cookie.accept": "Allow",
         "cookie.reject": "Not Allow",
-        "cookie.policy_label": "Read term and privacy policy"
+        "cookie.policy_label": "Read term and privacy policy",
+        "news.open_pdf": "Open the PDF in a new tab"
     }
 }

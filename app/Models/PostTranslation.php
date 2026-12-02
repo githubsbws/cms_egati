@@ -12,7 +12,7 @@ class PostTranslation extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['post_id', 'locale', 'title', 'slug', 'excerpt', 'content'];
+    protected $fillable = ['post_id', 'locale', 'title', 'slug', 'excerpt', 'content', 'pdf_path'];
 
     /**
      * @return BelongsTo<Post, $this>

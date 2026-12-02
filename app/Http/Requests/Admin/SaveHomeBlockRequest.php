@@ -34,7 +34,7 @@ class SaveHomeBlockRequest extends FormRequest
                 if (($meta['admin'] ?? true) === false) {
                     continue;
                 }
-                $rules["blocks.{$code}.texts.*.{$field}"] = ['nullable', 'string', 'max:'.(($meta['long'] ?? false) ? 2000 : 255)];
+                $rules["blocks.{$code}.texts.*.{$field}"] = ['nullable', 'string', 'max:'.($meta['max'] ?? (($meta['long'] ?? false) ? 2000 : 255))];
             }
             foreach (array_keys($block['files'] ?? []) as $field) {
                 $rules["blocks.{$code}.files.*.{$field}"] = ['nullable', 'file', 'mimes:pdf', 'max:'.config('home_content.max_pdf_kb')];
@@ -48,6 +48,7 @@ class SaveHomeBlockRequest extends FormRequest
                     'duration' => ['nullable', 'regex:/^(\d{1,2}:)?[0-5]?\d:[0-5]\d$/'],
                     'phone' => ['nullable', 'regex:/^[0-9+\-\s().,#]{5,30}$/'],
                     'toggle' => ['nullable', 'in:0,1'],
+                    'code' => ['nullable', 'regex:/^[A-Za-z0-9_\-]{10,100}$/'],
                     default => ['nullable', 'string', 'max:500', 'regex:#^(https?://\S+|/?[A-Za-z0-9][A-Za-z0-9/_\-.\#?=&]*)$#'],
                 };
             }
