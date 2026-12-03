@@ -89,7 +89,7 @@ class AdminAboutContentTest extends TestCase
         ]])->assertRedirect(route('admin.about.csr.edit'));
 
         $path = HomeBlock::findOrFail('csr_photo2')->poster_path;
-        Storage::disk('public')->assertExists($path);
+        $this->publicDisk()->assertExists($path);
         $this->get('/en/about/csr')->assertSee('A new closing line')->assertSee('New crab photo')->assertSee($path, false)->assertSee('csr-scholarship-2025.jpg', false);
 
         $this->put(route('admin.about.csr.update'), ['blocks' => ['csr_photo2' => ['poster' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')]]])->assertSessionHasErrors('blocks.csr_photo2.poster');

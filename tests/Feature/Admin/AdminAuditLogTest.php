@@ -46,7 +46,7 @@ class AdminAuditLogTest extends TestCase
     {
         event(new Login('web', $this->admin, false));
 
-        auth()->forgetGuards(); // a visitor on the sign in page
+        $this->app['auth']->forgetGuards(); // a visitor on the sign in page
         $this->post(route('login.attempt'), ['email' => 'nobody@example.com', 'password' => 'a-wrong-password-1'])->assertSessionHasErrors('email');
 
         $this->withSession(['session_token' => $this->admin->_token])->actingAs($this->admin);

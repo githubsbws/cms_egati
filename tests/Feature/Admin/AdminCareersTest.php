@@ -117,7 +117,7 @@ class AdminCareersTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         [$notice, $form] = $job->documents()->get()->all();
-        Storage::disk('public')->assertExists($notice->file_path);
+        $this->publicDisk()->assertExists($notice->file_path);
         $this->assertGreaterThan(0, $notice->size_bytes);
         $this->assertTrue($notice->is_notice);
         $this->assertSame('https://example.com/form.pdf', $form->url);
@@ -127,7 +127,7 @@ class AdminCareersTest extends TestCase
         $this->assertSame([$form->id, $notice->id], $job->documents()->pluck('id')->all());
 
         $this->delete(route('admin.careers.documents.destroy', $notice));
-        Storage::disk('public')->assertMissing($notice->file_path);
+        $this->publicDisk()->assertMissing($notice->file_path);
         $this->assertSame(1, CareerJobDocument::where('job_id', $job->id)->count());
     }
 

@@ -16,6 +16,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -83,14 +84,14 @@ class ProcurementRecordController extends Controller
 
     public function edit(ProcurementRecord $record, string $type): View
     {
-        abort_unless($record->type === $type && $record->isVisibleTo(auth()->user()), 404);
+        abort_unless($record->type === $type && $record->isVisibleTo(Auth::user()), 404);
 
         return $this->form($type, $record->load(['vendor', 'attachments']));
     }
 
     public function update(SaveProcurementRecordRequest $request, ProcurementRecord $record, string $type): RedirectResponse
     {
-        abort_unless($record->type === $type && $record->isVisibleTo(auth()->user()), 404);
+        abort_unless($record->type === $type && $record->isVisibleTo(Auth::user()), 404);
         DB::transaction(fn () => $this->save($request, $record, $type));
 
         return redirect()->route("admin.procurement.{$type}.index")->with('success', __('admin/procurement.saved'));
@@ -101,7 +102,7 @@ class ProcurementRecordController extends Controller
      */
     public function destroy(ProcurementRecord $record, string $type): RedirectResponse
     {
-        abort_unless($record->type === $type && $record->isVisibleTo(auth()->user()), 404);
+        abort_unless($record->type === $type && $record->isVisibleTo(Auth::user()), 404);
         $record->delete();
 
         return redirect()->route("admin.procurement.{$type}.index")->with('success', __('admin/procurement.deleted'));

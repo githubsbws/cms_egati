@@ -87,14 +87,14 @@ class AdminHomeContentTest extends TestCase
         ]]])->assertSessionHasNoErrors();
 
         $block = HomeBlock::findOrFail('hero');
-        Storage::disk('public')->assertExists([$block->video_path, $block->poster_path]);
+        $this->publicDisk()->assertExists([$block->video_path, $block->poster_path]);
         $oldVideo = $block->video_path;
-        $this->get('/th')->assertSee(Storage::disk('public')->url($block->video_path), false);
+        $this->get('/th')->assertSee($this->publicDisk()->url($block->video_path), false);
 
         $this->put(route('admin.content.hero.update'), ['blocks' => ['hero' => ['video' => UploadedFile::fake()->create('b.webm', 500, 'video/webm')]]]);
-        Storage::disk('public')->assertMissing($oldVideo);
-        Storage::disk('public')->assertExists(HomeBlock::findOrFail('hero')->video_path);
-        Storage::disk('public')->assertExists($block->fresh()->poster_path);
+        $this->publicDisk()->assertMissing($oldVideo);
+        $this->publicDisk()->assertExists(HomeBlock::findOrFail('hero')->video_path);
+        $this->publicDisk()->assertExists($block->fresh()->poster_path);
     }
 
     public function test_a_missing_media_file_falls_back_to_the_default(): void
@@ -156,7 +156,7 @@ class AdminHomeContentTest extends TestCase
 
         $agency = HomeAgency::whereHas('translations', fn ($q) => $q->where('name', 'Test agency EN'))->firstOrFail();
         $this->assertSame($count + 1, HomeAgency::count());
-        Storage::disk('public')->assertExists($agency->logo_path);
+        $this->publicDisk()->assertExists($agency->logo_path);
         $this->get('/en')->assertSee('Test agency EN')->assertSee('https://example.com', false);
         $this->get('/th')->assertSee('Test agency TH');
 

@@ -1,4 +1,6 @@
 /* Business pages: scroll to the list, filter cards, switch Hou Ju project panels, reveal on scroll. Texts come from data attributes. */
+import { revealOnScroll } from './reveal';
+
 export function initBusiness() {
     if (!document.querySelector('.biz-page')) {
         return;
@@ -36,16 +38,5 @@ export function initBusiness() {
         };
     });
 
-    if (!reduced && 'IntersectionObserver' in window) {
-        const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('biz-visible');
-                observer.unobserve(entry.target);
-            }
-        }), { threshold: 0.08 });
-        document.querySelectorAll('.biz-reveal').forEach((el) => {
-            el.classList.add('biz-animate');
-            observer.observe(el);
-        });
-    }
+    revealOnScroll(document.querySelectorAll('.biz-reveal'), 'biz-visible', { prepareClass: 'biz-animate' });
 }

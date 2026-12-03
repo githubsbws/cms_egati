@@ -42,7 +42,7 @@ class AdminEventBannerTest extends TestCase
         ])->assertRedirect(route('admin.settings.event_banner.edit'));
 
         $banner = EventBanner::firstOrFail();
-        Storage::disk('public')->assertExists($banner->image_path);
+        $this->publicDisk()->assertExists($banner->image_path);
         $this->assertSame('2020-01-01 02:00:00', $banner->show_from->format('Y-m-d H:i:s'));
         $this->assertSame('2099-12-31 16:30:00', $banner->show_until->format('Y-m-d H:i:s'));
         $this->assertSame('showing', $banner->status());
@@ -75,12 +75,12 @@ class AdminEventBannerTest extends TestCase
         $this->put(route('admin.settings.event_banner.update'), ['image' => UploadedFile::fake()->image('two.jpg')]);
         $second = EventBanner::firstOrFail()->image_path;
         $this->assertNotSame($first, $second);
-        Storage::disk('public')->assertMissing($first);
+        $this->publicDisk()->assertMissing($first);
         $this->assertSame(1, EventBanner::count());
 
         $this->put(route('admin.settings.event_banner.update'), ['remove_image' => '1']);
         $this->assertNull(EventBanner::firstOrFail()->image_path);
-        Storage::disk('public')->assertMissing($second);
+        $this->publicDisk()->assertMissing($second);
         $this->get('/th')->assertDontSee('data-event-banner', false);
     }
 

@@ -7,6 +7,7 @@ use App\Models\ProcurementMethod;
 use App\Models\ProcurementRecord;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * Public procurement page: category tiles, search + filters, results with details.
@@ -20,7 +21,7 @@ class ProcurementController extends Controller
     public function index(Request $request): View
     {
         // Invalid values are ignored (public page): they fall back to the defaults
-        $input = validator($request->query(), [
+        $input = Validator::make($request->query(), [
             'category' => ['nullable', 'in:all,winner_in,'.implode(',', self::CATEGORIES)],
             'q' => ['nullable', 'string', 'max:100'],
             'year' => ['nullable', 'integer'],

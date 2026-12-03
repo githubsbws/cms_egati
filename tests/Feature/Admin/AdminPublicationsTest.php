@@ -75,7 +75,7 @@ class AdminPublicationsTest extends TestCase
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $item = Publication::ofType('finance')->where('year', 2031)->firstOrFail();
-        Storage::disk('public')->assertExists($item->file_path);
+        $this->publicDisk()->assertExists($item->file_path);
         $this->assertSame('https://example.com/en.pdf', $item->documentUrl('en'));
         $first = $item->file_path;
 
@@ -84,7 +84,7 @@ class AdminPublicationsTest extends TestCase
             'file' => UploadedFile::fake()->create('th2.pdf', 200, 'application/pdf'),
             'external_url_en' => 'https://example.com/en.pdf',
         ])->assertSessionHasNoErrors();
-        Storage::disk('public')->assertMissing($first);
+        $this->publicDisk()->assertMissing($first);
 
         $this->put(route('admin.documents.finance.update', $item), [
             'year' => 2031, 'period' => '2', 'remove_file' => 1, 'external_url' => 'https://example.com/th.pdf',
@@ -107,7 +107,7 @@ class AdminPublicationsTest extends TestCase
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $item = Publication::ofType('annual')->where('year', 2031)->firstOrFail();
-        Storage::disk('public')->assertExists([$item->file_path, $item->cover_image]);
+        $this->publicDisk()->assertExists([$item->file_path, $item->cover_image]);
 
         $this->post(route('admin.documents.annual.store'), ['year' => 2032, 'external_url' => 'https://example.com/a.pdf', 'cover' => UploadedFile::fake()->create('c.gif', 5, 'image/gif')])->assertSessionHasErrors('cover');
 

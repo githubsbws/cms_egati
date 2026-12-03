@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Publication;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * Public publications: an overview and one page each for credit ratings, financial statements and annual reports.
@@ -34,7 +35,7 @@ class DocumentsController extends Controller
         abort_unless(in_array($type, Publication::TYPES, true), 404);
 
         // Invalid values are ignored (public page): they fall back to the defaults
-        $input = validator($request->query(), [
+        $input = Validator::make($request->query(), [
             'q' => ['nullable', 'string', 'max:100'],
             'year' => ['nullable', 'integer'],
             'kind' => ['nullable', 'string', 'max:30'],

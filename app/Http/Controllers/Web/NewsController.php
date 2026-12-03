@@ -9,6 +9,7 @@ use App\Models\Post;
 use App\Models\PostTranslation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class NewsController extends Controller
 {
@@ -25,7 +26,7 @@ class NewsController extends Controller
     public function index(Request $request, string $locale): View
     {
         // Invalid filter values are ignored (public page, no redirect back).
-        $filters = validator($request->query(), [
+        $filters = Validator::make($request->query(), [
             'category' => ['nullable', 'string', 'max:50'],
             'year' => ['nullable', 'integer', 'min:1990', 'max:2200'],
             'q' => ['nullable', 'string', 'max:100'],

@@ -22,9 +22,9 @@ class WebTranslator
             return $strings[$key];
         }
 
-        $default = Language::active()->where('is_default', 'y')->value('code');
+        $default = self::defaultLocale();
 
-        if ($locale !== $default) {
+        if ($default !== null && $locale !== $default) {
             $defaultStrings = self::strings($default);
 
             if (array_key_exists($key, $defaultStrings)) {
@@ -33,6 +33,14 @@ class WebTranslator
         }
 
         return $fallback ?? $key;
+    }
+
+    /**
+     * Code of the default language, looked up once per request (a missing key used to query it every time).
+     */
+    public static function defaultLocale(): ?string
+    {
+        return once(fn (): ?string => Language::active()->where('is_default', 'y')->value('code'));
     }
 
     /**
@@ -85,8 +93,8 @@ class WebTranslator
      */
     public static function group(string $prefix, string $locale): array
     {
-        $default = Language::active()->where('is_default', 'y')->value('code');
-        $merged = array_merge(self::strings($default), self::strings($locale));
+        $default = self::defaultLocale();
+        $merged = array_merge($default !== null ? self::strings($default) : [], self::strings($locale));
         $out = [];
         foreach ($merged as $key => $value) {
             if (str_starts_with($key, $prefix)) {

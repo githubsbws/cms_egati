@@ -83,7 +83,7 @@
                     <div style="position:absolute;left:-9999px;" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
                     @if ($errors->any())
-                        <div class="ct-demo-note" role="alert">{{ __web('contact.err_failed') }}</div>
+                        <div class="ct-form-alert" role="alert">{{ __web('contact.err_failed') }}</div>
                     @endif
 
                     <div class="ct-field-grid">

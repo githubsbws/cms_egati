@@ -9,6 +9,7 @@ use App\Models\Language;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * Public careers pages: the list of recruitment notices with filters, and one notice with its documents.
@@ -21,7 +22,7 @@ class CareersController extends Controller
     public function index(Request $request): View
     {
         // Invalid values are ignored (public page): they fall back to the defaults
-        $input = validator($request->query(), [
+        $input = Validator::make($request->query(), [
             'q' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'integer'],
             'status' => ['nullable', 'in:'.implode(',', self::STATUSES)],

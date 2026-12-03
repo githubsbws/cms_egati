@@ -66,7 +66,7 @@ class AdminSeoTest extends TestCase
         ]])->assertRedirect(route('admin.settings.seo.edit'));
 
         $image = HomeBlock::findOrFail('seo')->poster_path;
-        Storage::disk('public')->assertExists($image);
+        $this->publicDisk()->assertExists($image);
 
         $this->get('/en')->assertSee('<title>Energy beyond borders</title>', false)
             ->assertSee('<meta name="description" content="Home page description">', false)

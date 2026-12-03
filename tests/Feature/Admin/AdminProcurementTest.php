@@ -106,7 +106,7 @@ class AdminProcurementTest extends TestCase
         ])->assertRedirect();
         $record = ProcurementRecord::where('title', 'Price')->sole();
         $this->assertSame(['one.pdf'], $record->attachments->pluck('original_name')->all());
-        Storage::disk('public')->assertExists($record->attachments->sole()->file_path);
+        $this->publicDisk()->assertExists($record->attachments->sole()->file_path);
         $first = $record->attachments->sole()->file_path;
 
         $this->put(route('admin.procurement.price.update', $record), [
@@ -115,7 +115,7 @@ class AdminProcurementTest extends TestCase
         ])->assertRedirect();
         $record->refresh()->load('attachments');
         $this->assertSame('https://drive.example.com/price', $record->attachments->sole()->external_url);
-        Storage::disk('public')->assertMissing($first);
+        $this->publicDisk()->assertMissing($first);
     }
 
     public function test_a_notice_takes_files_in_its_three_groups_and_an_unsafe_upload_is_refused(): void

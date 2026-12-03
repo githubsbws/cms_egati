@@ -102,7 +102,7 @@ class AdminNewsTest extends TestCase
 
         $post = PostTranslation::where('locale', 'en')->where('slug', 'test-news-item')->firstOrFail()->post;
         $this->assertStringStartsWith('news/'.now()->format('Y/m'), $post->cover_image);
-        Storage::disk('public')->assertExists($post->cover_image);
+        $this->publicDisk()->assertExists($post->cover_image);
     }
 
     public function test_event_photos_are_added_shown_on_the_article_and_removed(): void
@@ -114,19 +114,19 @@ class AdminNewsTest extends TestCase
         $post = PostTranslation::where('locale', 'en')->where('slug', 'test-news-item')->firstOrFail()->post;
         $this->assertSame(2, $post->images()->count());
         [$first, $second] = $post->images->all();
-        Storage::disk('public')->assertExists([$first->path, $second->path]);
+        $this->publicDisk()->assertExists([$first->path, $second->path]);
         $this->assertSame([1, 2], $post->images->pluck('sort_order')->all());
 
         $this->get('/en/news/test-news-item')->assertOk()
             ->assertSee('data-nr-image="0"', false)->assertSee('data-nr-image="1"', false)
-            ->assertSee(Storage::disk('public')->url($first->path), false);
+            ->assertSee($this->publicDisk()->url($first->path), false);
 
         $this->put(route('admin.news.update', $post), $this->payload([
             'remove_images' => [$first->id],
             'gallery' => [UploadedFile::fake()->image('c.webp')],
         ]))->assertSessionHasNoErrors();
 
-        Storage::disk('public')->assertMissing($first->path);
+        $this->publicDisk()->assertMissing($first->path);
         $this->assertSame(2, $post->images()->count());
         $this->assertSame(3, $post->images()->max('sort_order'));
     }
@@ -172,7 +172,7 @@ class AdminNewsTest extends TestCase
 
         $location = $response->json('location');
         $this->assertStringStartsWith('/storage/news/'.now()->format('Y/m'), $location);
-        Storage::disk('public')->assertExists(substr($location, strlen('/storage/')));
+        $this->publicDisk()->assertExists(substr($location, strlen('/storage/')));
     }
 
     public function test_editor_image_upload_rejects_unknown_feature_and_non_images(): void

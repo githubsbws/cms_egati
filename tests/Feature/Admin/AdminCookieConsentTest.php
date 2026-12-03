@@ -62,7 +62,7 @@ class AdminCookieConsentTest extends TestCase
         ]]])->assertRedirect(route('admin.settings.cookie.edit'));
 
         $path = HomeBlock::findOrFail('cookie')->texts->firstWhere('locale', 'th')->fields['policy_file'];
-        Storage::disk('public')->assertExists($path);
+        $this->publicDisk()->assertExists($path);
         $this->get('/th')->assertSee($path, false)->assertDontSee('https://example.com/cookies', false);
         // a language without its own file uses the default language file
         $this->get('/en')->assertSee($path, false);
@@ -72,18 +72,18 @@ class AdminCookieConsentTest extends TestCase
         // keeping: a save without a new file leaves it in place
         $this->put(route('admin.settings.cookie.update'), ['blocks' => ['cookie' => ['plain' => ['enabled' => '1']]]]);
         HomeContent::flush();
-        Storage::disk('public')->assertExists($path);
+        $this->publicDisk()->assertExists($path);
         $this->get('/th')->assertSee($path, false);
 
         // replacing deletes the old file
         $this->put(route('admin.settings.cookie.update'), ['blocks' => ['cookie' => ['files' => ['th' => ['policy_file' => UploadedFile::fake()->create('new.pdf', 50, 'application/pdf')]]]]]);
-        Storage::disk('public')->assertMissing($path);
+        $this->publicDisk()->assertMissing($path);
         $new = HomeBlock::findOrFail('cookie')->texts->firstWhere('locale', 'th')->fields['policy_file'];
-        Storage::disk('public')->assertExists($new);
+        $this->publicDisk()->assertExists($new);
 
         // removing
         $this->put(route('admin.settings.cookie.update'), ['blocks' => ['cookie' => ['remove_files' => ['th' => ['policy_file' => '1']], 'plain' => ['policy_url' => 'https://example.com/cookies']]]]);
-        Storage::disk('public')->assertMissing($new);
+        $this->publicDisk()->assertMissing($new);
         HomeContent::flush();
         $this->get('/th')->assertDontSee($new, false)->assertSee('https://example.com/cookies', false);
     }

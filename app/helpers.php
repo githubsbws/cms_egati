@@ -2,6 +2,7 @@
 
 use App\Helpers\WebMediaResolver;
 use App\Helpers\WebTranslator;
+use Illuminate\Support\Facades\View;
 
 if (! function_exists('__web')) {
     /**
@@ -55,7 +56,7 @@ if (! function_exists('web_locale_url')) {
      */
     function web_locale_url(string $locale): string
     {
-        $alternates = view()->shared('alternateUrls', []);
+        $alternates = View::shared('alternateUrls', []);
         if (isset($alternates[$locale])) {
             return $alternates[$locale];
         }

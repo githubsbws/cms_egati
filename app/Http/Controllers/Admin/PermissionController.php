@@ -12,6 +12,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -32,7 +33,7 @@ class PermissionController extends Controller
      */
     private function actorIsSuperuser(): bool
     {
-        return (int) auth()->user()?->superuser === 1;
+        return (int) Auth::user()?->superuser === 1;
     }
 
     /**
@@ -320,7 +321,7 @@ class PermissionController extends Controller
      */
     public function cancelAdminUserPermission(Users $user): RedirectResponse
     {
-        if ($user->is(auth()->user())) {
+        if ($user->is(Auth::user())) {
             return redirect()
                 ->route('admin.permission.user')
                 ->withErrors(['cancel' => __('admin/permission.cannot_cancel_self')]);

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Language;
+use App\Models\Post;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -60,7 +61,8 @@ class SaveNewsRequest extends FormRequest
                 return;
             }
             $default = Language::active()->where('is_default', 'y')->value('code');
-            $saved = $this->route('post')?->translations()->where('locale', $default)->value('pdf_path');
+            $post = $this->route('post');
+            $saved = $post instanceof Post ? $post->translations()->where('locale', $default)->value('pdf_path') : null;
 
             if (! $this->hasFile("translations.{$default}.pdf") && ! ($saved && ! $this->boolean("translations.{$default}.remove_pdf"))) {
                 $validator->errors()->add("translations.{$default}.pdf", __('admin/news.pdf_required'));

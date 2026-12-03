@@ -38,7 +38,7 @@
                 <nav class="rp-crumb" aria-label="{{ __web('about.csr_breadcrumb') }}">
                     <a href="{{ web_url('') }}">{{ __web('about.home') }}</a><span>/</span>
                     <a href="{{ web_url('about') }}">{{ __web('about.about_egati_2') }}</a><span>/</span>
-                    <a href="{{ web_url('about/governance') }}">{{ __web('about.csr_back_gov') }}</a>
+                    <span aria-current="page">{{ __web('nav.social_responsibility') }}</span>
                 </nav>
                 <div class="rp-heading-row">
                     <div>
