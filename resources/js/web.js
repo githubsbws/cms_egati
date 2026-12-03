@@ -10,6 +10,7 @@ import { initHome } from './web/home';
 import { initNews } from './web/news';
 import { initProcurement } from './web/procurement';
 import { initResponsibility } from './web/responsibility';
+import { initSitemap } from './web/sitemap';
 
 const ready = () => {
     initHeader();
@@ -22,6 +23,7 @@ const ready = () => {
     initCookieConsent();
     initProcurement();
     initResponsibility();
+    initSitemap();
 };
 
 if (document.readyState === 'loading') {

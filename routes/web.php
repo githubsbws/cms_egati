@@ -33,6 +33,7 @@ use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\NewsController;
 use App\Http\Controllers\Web\ProcurementController;
 use App\Http\Controllers\Web\SeoController;
+use App\Http\Controllers\Web\SitemapController;
 use App\Http\Middleware\SetAdminLocale;
 use Illuminate\Support\Facades\Route;
 
@@ -276,6 +277,7 @@ Route::prefix('{locale}')
         Route::get('/documents/{type}', [DocumentsController::class, 'show'])->whereIn('type', ['credit', 'finance', 'annual'])->name('web.documents.show');
         Route::get('/careers', [CareersController::class, 'index'])->name('web.careers');
         Route::get('/careers/{slug}', [CareersController::class, 'show'])->name('web.careers.show');
+        Route::get('/sitemap', [SitemapController::class, 'index'])->name('web.sitemap');
         Route::get('/news', [NewsController::class, 'index'])->name('web.news.index');
         Route::get('/news/videos', [NewsController::class, 'videos'])->name('web.news.videos');
         Route::get('/news/{slug}', [NewsController::class, 'show'])->name('web.news.show');
