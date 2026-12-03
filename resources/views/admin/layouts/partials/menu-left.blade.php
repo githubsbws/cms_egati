@@ -6,6 +6,7 @@
         $meta = $menuConfig->get($menu->id);
 
         $menu->icon = $meta['icon'] ?? 'bi-dot';
+        $menu->code = $meta['code'] ?? null;
         $menu->route_name = $meta['route'] ?? null;
         $menu->children = $meta['children'] ?? [];
 
@@ -39,7 +40,7 @@
                            class="nav-link {{ $isOpen || $isCurrent ? 'active' : '' }}">
                             <i class="nav-icon bi {{ $menu->icon }}"></i>
                             <p>
-                                {{ $menu->label }}
+                                @if ($menu->code)<span class="badge text-bg-warning font-monospace me-1">{{ $menu->code }}</span>@endif{{ $menu->label }}
                                 @if ($hasChildren)
                                     <i class="nav-arrow bi bi-chevron-right"></i>
                                 @endif
@@ -53,7 +54,7 @@
                                         <a href="{{ ! empty($child['route']) ? route($child['route']) : '#' }}"
                                            class="nav-link {{ ! empty($child['route']) && request()->routeIs(...($child['active'] ?? [$child['route']])) ? 'active' : '' }}">
                                             {{-- <i class="nav-icon bi bi-circle"></i> --}}
-                                            <p>{{ \App\Helpers\MenuLabel::for($child['key']) }}</p>
+                                            <p>@if (! empty($child['code']))<span class="badge text-bg-info font-monospace me-1">{{ $child['code'] }}</span>@endif{{ \App\Helpers\MenuLabel::for($child['key']) }}</p>
                                         </a>
                                     </li>
                                 @endforeach

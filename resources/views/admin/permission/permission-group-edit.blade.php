@@ -62,7 +62,7 @@
                                             </td>
                                             <td>
                                                 <label for="menu_{{ $adminMenu->id }}" class="form-check-label mb-0">
-                                                    {{ $adminMenu->label }}
+                                                    @if ($code = \App\Helpers\MenuCode::forMenu($adminMenu->id))<span class="badge text-bg-primary font-monospace me-1">{{ $code }}</span>@endif{{ $adminMenu->label }}
                                                 </label>
                                             </td>
                                         </tr>

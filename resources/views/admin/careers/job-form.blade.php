@@ -17,110 +17,105 @@
 @section('content')
     @include('admin.layouts.partials.alerts')
 
-    <form method="POST" action="{{ $editing ? route('admin.careers.jobs.update', $job) : route('admin.careers.jobs.store') }}">
+    <form style="max-width: 960px;" method="POST" action="{{ $editing ? route('admin.careers.jobs.update', $job) : route('admin.careers.jobs.store') }}">
         @csrf
         @if ($editing)
             @method('PUT')
         @endif
 
-        <div class="row g-3">
-            {{-- Text per language --}}
-            <div class="col-lg-7">
-                <div class="card">
-                    <div class="card-header">
-                        <ul class="nav nav-tabs card-header-tabs" role="tablist">
-                            @foreach ($languages as $language)
-                                @php $tabHasError = collect($errors->keys())->contains(fn ($key) => str_starts_with($key, "translations.{$language->code}.")); @endphp
-                                <li class="nav-item" role="presentation">
-                                    <button type="button" class="nav-link {{ $loop->first ? 'active' : '' }} {{ $tabHasError ? 'text-danger' : '' }}" data-bs-toggle="tab" data-bs-target="#lang-{{ $language->code }}" role="tab">
-                                        {{ $language->native_name }}@if ($language->code === $defaultLocale) <span class="text-danger">*</span>@endif
-                                    </button>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                    <div class="card-body tab-content">
-                        @foreach ($languages as $language)
-                            @php
-                                $code = $language->code;
-                                $translation = $job->translation($code);
-                                $qualifications = old("translations.$code.qualifications", implode("\n", $translation?->qualifications ?? []));
-                            @endphp
-                            <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="lang-{{ $code }}" role="tabpanel">
-                                <p class="text-muted small">{{ $code === $defaultLocale ? __('admin/careers.language_required') : __('admin/careers.language_optional') }}</p>
-                                <div class="mb-3">
-                                    <label class="form-label" for="title-{{ $code }}">{{ __('admin/careers.field_title') }}</label>
-                                    <input type="text" id="title-{{ $code }}" name="translations[{{ $code }}][title]" maxlength="255" class="form-control @error("translations.$code.title") is-invalid @enderror" value="{{ old("translations.$code.title", $translation?->title) }}">
-                                    @error("translations.$code.title")
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label" for="department-{{ $code }}">{{ __('admin/careers.field_department') }}</label>
-                                    <input type="text" id="department-{{ $code }}" name="translations[{{ $code }}][department]" maxlength="255" class="form-control" value="{{ old("translations.$code.department", $translation?->department) }}">
-                                </div>
-                                <div class="mb-0">
-                                    <label class="form-label" for="qualifications-{{ $code }}">{{ __('admin/careers.field_qualifications') }}</label>
-                                    <textarea id="qualifications-{{ $code }}" name="translations[{{ $code }}][qualifications]" rows="5" class="form-control @error("translations.$code.qualifications") is-invalid @enderror">{{ $qualifications }}</textarea>
-                                    <div class="form-text">{{ __('admin/careers.qualifications_hint') }}</div>
-                                    @error("translations.$code.qualifications")
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
+        {{-- Text per language --}}
+        <div class="card mb-3">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                    @foreach ($languages as $language)
+                        @php $tabHasError = collect($errors->keys())->contains(fn ($key) => str_starts_with($key, "translations.{$language->code}.")); @endphp
+                        <li class="nav-item" role="presentation">
+                            <button type="button" class="nav-link {{ $loop->first ? 'active' : '' }} {{ $tabHasError ? 'text-danger' : '' }}" data-bs-toggle="tab" data-bs-target="#lang-{{ $language->code }}" role="tab">
+                                {{ $language->native_name }}@if ($language->code === $defaultLocale) <span class="text-danger">*</span>@endif
+                            </button>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
-
-            {{-- Dates, stage, family --}}
-            <div class="col-lg-5">
-                <div class="card">
-                    <div class="card-body">
+            <div class="card-body tab-content">
+                @foreach ($languages as $language)
+                    @php
+                        $code = $language->code;
+                        $translation = $job->translation($code);
+                        $qualifications = old("translations.$code.qualifications", implode("\n", $translation?->qualifications ?? []));
+                    @endphp
+                    <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="lang-{{ $code }}" role="tabpanel">
+                        <p class="text-muted small">{{ $code === $defaultLocale ? __('admin/careers.language_required') : __('admin/careers.language_optional') }}</p>
                         <div class="mb-3">
-                            <label class="form-label" for="category_id">{{ __('admin/careers.field_category') }}</label>
-                            <select id="category_id" name="category_id" class="form-select @error('category_id') is-invalid @enderror">
-                                @foreach ($categories as $category)
-                                    <option value="{{ $category->id }}" @selected((int) old('category_id', $job->category_id) === $category->id)>{{ $category->labelFor(app()->getLocale()) }}</option>
-                                @endforeach
-                            </select>
-                            @error('category_id')
+                            <label class="form-label" for="title-{{ $code }}">{{ __('admin/careers.field_title') }}</label>
+                            <input type="text" id="title-{{ $code }}" name="translations[{{ $code }}][title]" maxlength="255" class="form-control @error("translations.$code.title") is-invalid @enderror" value="{{ old("translations.$code.title", $translation?->title) }}">
+                            @error("translations.$code.title")
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="vacancies">{{ __('admin/careers.field_vacancies') }}</label>
-                            <input type="number" id="vacancies" name="vacancies" min="1" max="999" class="form-control @error('vacancies') is-invalid @enderror" value="{{ old('vacancies', $job->vacancies) }}">
-                            @error('vacancies')
+                            <label class="form-label" for="department-{{ $code }}">{{ __('admin/careers.field_department') }}</label>
+                            <input type="text" id="department-{{ $code }}" name="translations[{{ $code }}][department]" maxlength="255" class="form-control" value="{{ old("translations.$code.department", $translation?->department) }}">
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label" for="qualifications-{{ $code }}">{{ __('admin/careers.field_qualifications') }}</label>
+                            <textarea id="qualifications-{{ $code }}" name="translations[{{ $code }}][qualifications]" rows="5" class="form-control @error("translations.$code.qualifications") is-invalid @enderror">{{ $qualifications }}</textarea>
+                            <div class="form-text">{{ __('admin/careers.qualifications_hint') }}</div>
+                            @error("translations.$code.qualifications")
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                        </div>
-                        @foreach (['start_on' => 'field_start', 'deadline_on' => 'field_deadline', 'updated_on' => 'field_updated'] as $field => $label)
-                            <div class="mb-3">
-                                <label class="form-label" for="{{ $field }}">{{ __("admin/careers.{$label}") }}</label>
-                                <input type="date" id="{{ $field }}" name="{{ $field }}" class="form-control @error($field) is-invalid @enderror" value="{{ old($field, $job->{$field}?->format('Y-m-d')) }}">
-                                @error($field)
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        @endforeach
-                        <div class="mb-3">
-                            <label class="form-label" for="stage">{{ __('admin/careers.field_stage') }}</label>
-                            <select id="stage" name="stage" class="form-select @error('stage') is-invalid @enderror">
-                                @foreach (\App\Models\CareerJob::STAGES as $stage)
-                                    <option value="{{ $stage }}" @selected(old('stage', $job->stage) === $stage)>{{ __("admin/careers.stage_{$stage}") }}</option>
-                                @endforeach
-                            </select>
-                            <div class="form-text">{{ __('admin/careers.stage_hint') }}</div>
-                            @error('stage')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="is_published" value="1" id="is_published" @checked(old('is_published', $editing ? $job->is_published : true))>
-                            <label class="form-check-label" for="is_published">{{ __('admin/careers.field_published') }}</label>
                         </div>
                     </div>
+                @endforeach
+            </div>
+        </div>
+        {{-- Dates, stage, family --}}
+        <div class="card">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="category_id">{{ __('admin/careers.field_category') }}</label>
+                        <select id="category_id" name="category_id" class="form-select @error('category_id') is-invalid @enderror">
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}" @selected((int) old('category_id', $job->category_id) === $category->id)>{{ $category->labelFor(app()->getLocale()) }}</option>
+                            @endforeach
+                        </select>
+                        @error('category_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="vacancies">{{ __('admin/careers.field_vacancies') }}</label>
+                        <input type="number" id="vacancies" name="vacancies" min="1" max="999" class="form-control @error('vacancies') is-invalid @enderror" value="{{ old('vacancies', $job->vacancies) }}">
+                        @error('vacancies')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    @foreach (['start_on' => 'field_start', 'deadline_on' => 'field_deadline', 'updated_on' => 'field_updated'] as $field => $label)
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ $field }}">{{ __("admin/careers.{$label}") }}</label>
+                            <input type="date" id="{{ $field }}" name="{{ $field }}" class="form-control @error($field) is-invalid @enderror" value="{{ old($field, $job->{$field}?->format('Y-m-d')) }}">
+                            @error($field)
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    @endforeach
+                    <div class="col-md-6">
+                        <label class="form-label" for="stage">{{ __('admin/careers.field_stage') }}</label>
+                        <select id="stage" name="stage" class="form-select @error('stage') is-invalid @enderror">
+                            @foreach (\App\Models\CareerJob::STAGES as $stage)
+                                <option value="{{ $stage }}" @selected(old('stage', $job->stage) === $stage)>{{ __("admin/careers.stage_{$stage}") }}</option>
+                            @endforeach
+                        </select>
+                        <div class="form-text">{{ __('admin/careers.stage_hint') }}</div>
+                        @error('stage')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col-12"><div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="is_published" value="1" id="is_published" @checked(old('is_published', $editing ? $job->is_published : true))>
+                        <label class="form-check-label" for="is_published">{{ __('admin/careers.field_published') }}</label>
+                    </div></div>
                 </div>
             </div>
         </div>
@@ -132,7 +127,7 @@
     </form>
 
     {{-- Documents --}}
-    <div class="card mt-4" id="documents">
+    <div class="card mt-4" id="documents" style="max-width: 960px;">
         <div class="card-header"><strong>{{ __('admin/careers.documents') }}</strong></div>
         @if (! $editing)
             <div class="card-body text-muted">{{ __('admin/careers.doc_save_first') }}</div>

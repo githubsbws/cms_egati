@@ -19,7 +19,10 @@
         <main class="app-main">
             <div class="app-content-header">
                 <div class="container-fluid">
-                    <h3 class="mb-0">@yield('title', __('admin/menuleft.home'))</h3>
+                    @php $menuCode = \App\Helpers\MenuCode::current(); @endphp
+                    <h3 class="mb-0">@if ($menuCode)<span class="badge text-bg-primary font-monospace fs-6 me-2 align-middle">{{ $menuCode }}</span>@endif
+                        @yield('title', __('admin/menuleft.home'))
+                    </h3>
                     <ol class="breadcrumb float-sm-end mb-0">
                         @yield('breadcrumb')
                     </ol>
