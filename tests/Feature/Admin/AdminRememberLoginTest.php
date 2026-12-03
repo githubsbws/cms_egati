@@ -26,7 +26,8 @@ class AdminRememberLoginTest extends TestCase
     {
         parent::setUp();
         config(['auth.remember_me' => true]); // off by default, switched on here
-        $this->user = Users::create(['username' => 'remember_user', 'email' => 'remember@example.com', 'password' => self::PASSWORD, 'group_id' => 1, 'superuser' => 1, 'del_status' => 0]);
+        $this->user = Users::create(['username' => 'remember_user', 'email' => 'remember@example.com', 'password' => self::PASSWORD]);
+        $this->user->forceFill(['group_id' => 1, 'superuser' => 1, 'del_status' => 0])->save();
     }
 
     private function signIn(bool $remember): TestResponse

@@ -34,7 +34,7 @@ class CheckIdleTimeout
                 $request->session()->regenerateToken();
 
                 return redirect()->route('login')
-                    ->with('idle_timeout_message', 'ไม่มีการใช้งานนานเกินกำหนด ระบบออกจากระบบให้อัตโนมัติ');
+                    ->with('idle_timeout_message', __('auth.idle_timeout'));
             }
 
             $request->session()->put('last_activity', time());

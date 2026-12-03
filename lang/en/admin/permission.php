@@ -19,4 +19,5 @@ return [
     'modal_add_user_title' => 'Add administrator',
     'search_name_placeholder' => 'Search by full name',
     'select_group' => 'Select a group',
+    'super_group_only' => 'Only a superuser can assign this group.',
 ];

@@ -3,7 +3,6 @@
 return [
     'saved' => 'Saved.',
     'deleted' => 'Deleted.',
-    'svg_unsafe' => 'This SVG contains script and cannot be uploaded.',
     'slide' => 'Slide :n',
     'tab_media' => 'Video and image',
     'tab_text' => 'Text',
@@ -154,7 +153,7 @@ return [
         'url' => 'Website link',
         'logo' => 'Logo',
         'active' => 'Show on the website',
-        'logo_hint' => 'JPG, PNG, WebP or SVG, up to :size MB.',
+        'logo_hint' => 'JPG, PNG or WebP, up to :size MB.',
         'default_required' => 'The default language is required.',
         'col_order' => 'Order',
         'col_logo' => 'Logo',

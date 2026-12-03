@@ -54,7 +54,7 @@ class LoginController extends Controller
 
             return back()
                 ->withInput(['email' => $email])
-                ->withErrors(['email' => 'อีเมลหรือรหัสผ่านไม่ถูกต้อง']);
+                ->withErrors(['email' => __('auth.failed')]);
         }
 
         RateLimiter::clear($throttleKey);
@@ -109,7 +109,7 @@ class LoginController extends Controller
     private function throttledResponse(string $email, int $seconds): Response
     {
         $view = view('admin.auth.login', ['email' => $email])
-            ->withErrors(['email' => 'พยายามเข้าสู่ระบบหลายครั้งเกินไป กรุณาลองใหม่ใน :seconds วินาที', ['seconds' => $seconds]]);
+            ->withErrors(['email' => __('auth.throttle', ['seconds' => $seconds])]);
 
         return response($view, 429);
     }

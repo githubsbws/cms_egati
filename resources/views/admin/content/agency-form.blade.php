@@ -66,7 +66,7 @@
                         @if ($agency->logo_url)
                             <div class="mb-2"><img src="{{ $agency->logo_url }}" alt="" class="img-thumbnail" style="max-height: 120px;"></div>
                         @endif
-                        <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="form-control @error('logo') is-invalid @enderror">
+                        <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/webp" class="form-control @error('logo') is-invalid @enderror">
                         <div class="form-text">{{ __('admin/home_content.agency.logo_hint', ['size' => (int) (config('home_content.max_logo_kb') / 1024)]) }}</div>
                         @error('logo')
                             <div class="invalid-feedback">{{ $message }}</div>

@@ -73,7 +73,7 @@
                         @if (config('auth.remember_me'))
                             <div class="form-check login-remember mb-4">
                                 <input class="form-check-input" type="checkbox" value="1" id="remember" name="remember">
-                                <label class="form-check-label" for="remember">จดจำฉันไว้</label>
+                                <label class="form-check-label" for="remember">{{ __('auth.login.remember') }}</label>
                             </div>
                         @else
                             <div class="mb-4"></div>

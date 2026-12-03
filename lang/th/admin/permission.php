@@ -19,4 +19,5 @@ return [
     'modal_add_user_title' => 'เพิ่มผู้ดูแลระบบ',
     'search_name_placeholder' => 'ค้นหาชื่อ-นามสกุล',
     'select_group' => 'เลือกกลุ่มสิทธิ์',
+    'super_group_only' => 'เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่กำหนดกลุ่มนี้ได้',
 ];

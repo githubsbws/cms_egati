@@ -3,7 +3,6 @@
 return [
     'saved' => 'บันทึกเรียบร้อยแล้ว',
     'deleted' => 'ลบข้อมูลเรียบร้อยแล้ว',
-    'svg_unsafe' => 'ไฟล์ SVG มีสคริปต์ ไม่อนุญาตให้อัปโหลด',
     'slide' => 'สไลด์ที่ :n',
     'tab_media' => 'วิดีโอและรูป',
     'tab_text' => 'ข้อความ',
@@ -154,7 +153,7 @@ return [
         'url' => 'ลิงก์เว็บไซต์',
         'logo' => 'โลโก้',
         'active' => 'แสดงบนหน้าเว็บ',
-        'logo_hint' => 'JPG, PNG, WebP หรือ SVG ไม่เกิน :size MB',
+        'logo_hint' => 'JPG, PNG หรือ WebP ไม่เกิน :size MB',
         'default_required' => 'ต้องกรอกชื่อภาษาหลัก',
         'col_order' => 'ลำดับ',
         'col_logo' => 'โลโก้',

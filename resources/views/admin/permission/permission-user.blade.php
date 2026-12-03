@@ -164,7 +164,7 @@
                                 <label class="form-label">{{ __('admin/permission.group_name') }}<span class="text-danger">*</span></label>
                                 <select name="group_id" class="form-select" required>
                                     <option value="">{{ __('admin/permission.select_group') }}</option>
-                                    @foreach ($adminGroups as $adminGroup)
+                                    @foreach ($assignableGroups as $adminGroup)
                                         <option value="{{ $adminGroup->id }}" {{ (int) old('group_id') === $adminGroup->id ? 'selected' : '' }}>{{ $adminGroup->group_name }}</option>
                                     @endforeach
                                 </select>

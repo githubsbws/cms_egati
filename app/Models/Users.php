@@ -18,11 +18,14 @@ class Users extends Authenticatable
 
     protected $table = 'users';
 
+    /**
+     * Only the account fields. Rights and session fields (group_id, superuser, del_status, _token, remember_token)
+     * are set on purpose with forceFill(), so a request can never change them through mass assignment.
+     */
     protected $fillable = [
         'username',
         'email',
         'password',
-        'remember_token', 'created_at', 'updated_at', '_token', 'group_id', 'superuser', 'del_status', 'last_activity', 'lastvisit_at',
     ];
 
     protected $hidden = [

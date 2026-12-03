@@ -192,10 +192,12 @@ class AdminHomeContentTest extends TestCase
         $this->post(route('admin.content.agencies.store'), array_diff_key($payload, ['logo' => 1]))->assertSessionHasErrors('logo');
         $this->post(route('admin.content.agencies.store'), array_replace($payload, ['logo' => UploadedFile::fake()->create('l.gif', 5, 'image/gif')]))->assertSessionHasErrors('logo');
 
+        // SVG is refused, with or without script: it is served from the site's own domain
         $bad = UploadedFile::fake()->createWithContent('bad.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
         $this->post(route('admin.content.agencies.store'), array_replace($payload, ['logo' => $bad]))->assertSessionHasErrors('logo');
+        $plain = UploadedFile::fake()->createWithContent('ok.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>');
+        $this->post(route('admin.content.agencies.store'), array_replace($payload, ['logo' => $plain]))->assertSessionHasErrors('logo');
 
-        $good = UploadedFile::fake()->createWithContent('ok.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>');
-        $this->post(route('admin.content.agencies.store'), array_replace($payload, ['logo' => $good]))->assertSessionHasNoErrors();
+        $this->post(route('admin.content.agencies.store'), $payload)->assertSessionHasNoErrors();
     }
 }
