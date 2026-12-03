@@ -158,7 +158,7 @@
                                     @endif
                                 </td>
                                 <td class="text-end" style="width: 70px;">
-                                    <form method="POST" action="{{ route('admin.careers.documents.destroy', $document) }}" onsubmit="return confirm(@js(__('admin/careers.confirm_delete_doc')));">
+                                    <form method="POST" action="{{ route('admin.careers.documents.destroy', $document) }}" data-confirm="{{ __('admin/careers.confirm_delete_doc') }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>

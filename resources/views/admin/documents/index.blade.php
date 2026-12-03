@@ -66,7 +66,7 @@
                             <td><span class="badge {{ $item->is_published ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $item->is_published ? __('admin/common.active') : __('admin/common.inactive') }}</span></td>
                             <td class="text-end text-nowrap">
                                 <a href="{{ $route('edit', $item) }}" class="btn btn-sm btn-warning" title="{{ __('admin/common.edit') }}"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ $route('destroy', $item) }}" class="d-inline" onsubmit="return confirm(@js(__('admin/common.confirm_delete_message')));">
+                                <form method="POST" action="{{ $route('destroy', $item) }}" class="d-inline" data-confirm="{{ __('admin/common.confirm_delete_message') }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-danger" title="{{ __('admin/common.delete') }}"><i class="bi bi-trash"></i></button>

@@ -48,7 +48,7 @@ class AdminEventBannerTest extends TestCase
         $this->assertSame('showing', $banner->status());
 
         $this->get(route('admin.settings.event_banner.edit'))->assertSee('2099-12-31T23:30', false);
-        $this->get('/th')->assertOk()->assertSee('data-event-banner', false)->assertSee('event-banner-seen', false)->assertSee($banner->image_path, false)->assertSee('เข้าสู่เว็บไซต์')->assertSee('Enter Site');
+        $this->get('/th')->assertOk()->assertSee('data-event-banner', false)->assertSee('data-banner-key="egati-event-banner-', false)->assertSee($banner->image_path, false)->assertSee('เข้าสู่เว็บไซต์')->assertSee('Enter Site');
         $this->get('/th/about')->assertDontSee('data-event-banner', false);
     }
 

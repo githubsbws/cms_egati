@@ -47,7 +47,7 @@
                                 <td>
                                     <div class="d-flex gap-1">
                                         <a href="{{ route('admin.news.category.edit', $category) }}" class="btn btn-sm btn-warning" title="{{ __('admin/common.edit') }}"><i class="bi bi-pencil"></i></a>
-                                        <form method="POST" action="{{ route('admin.news.category.destroy', $category) }}" onsubmit="return confirm(@js(__('admin/news.confirm_delete_category')));">
+                                        <form method="POST" action="{{ route('admin.news.category.destroy', $category) }}" data-confirm="{{ __('admin/news.confirm_delete_category') }}">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-danger" title="{{ __('admin/common.delete') }}"><i class="bi bi-trash"></i></button>

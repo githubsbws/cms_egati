@@ -129,7 +129,7 @@
                                 <td>
                                     <div class="d-flex gap-1">
                                         <a href="{{ $route('edit', $record) }}" class="btn btn-sm btn-warning" title="{{ __('admin/common.edit') }}"><i class="bi bi-pencil"></i></a>
-                                        <form method="POST" action="{{ $route('destroy', $record) }}" onsubmit="return confirm(@js(__('admin/procurement.confirm_delete')));">
+                                        <form method="POST" action="{{ $route('destroy', $record) }}" data-confirm="{{ __('admin/procurement.confirm_delete') }}">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-danger" title="{{ __('admin/common.delete') }}"><i class="bi bi-trash"></i></button>

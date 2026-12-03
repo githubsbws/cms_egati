@@ -64,7 +64,7 @@
                                 <td>{{ \Illuminate\Support\Str::limit($message->message, 90) }}</td>
                                 <td class="text-end text-nowrap">
                                     <a href="{{ route('admin.contact.messages.show', $message) }}" class="btn btn-sm btn-primary" title="{{ __('admin/contact.open') }}"><i class="bi bi-envelope-open"></i></a>
-                                    <form method="POST" action="{{ route('admin.contact.messages.destroy', $message) }}" class="d-inline" onsubmit="return confirm(@js(__('admin/common.confirm_delete_message')));">
+                                    <form method="POST" action="{{ route('admin.contact.messages.destroy', $message) }}" class="d-inline" data-confirm="{{ __('admin/common.confirm_delete_message') }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-danger" title="{{ __('admin/common.delete') }}"><i class="bi bi-trash"></i></button>

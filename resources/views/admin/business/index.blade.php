@@ -60,7 +60,7 @@
                                     </button>
                                 </form>
                                 <a href="{{ route('admin.business.edit', $business) }}" class="btn btn-sm btn-warning" title="{{ __('admin/common.edit') }}"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('admin.business.destroy', $business) }}" class="d-inline" onsubmit="return confirm(@js(__('admin/business.confirm_delete')));">
+                                <form method="POST" action="{{ route('admin.business.destroy', $business) }}" class="d-inline" data-confirm="{{ __('admin/business.confirm_delete') }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('admin/common.delete') }}"><i class="bi bi-trash"></i></button>

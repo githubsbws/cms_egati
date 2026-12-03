@@ -1,5 +1,6 @@
 // resources/js/web.js
 // Front office entry. Plain JS ported from the design draft (no Bootstrap, no jQuery).
+import './web/i18n'; // first: sets window.WEB_I18N before the other modules run
 import { initAbout } from './web/about';
 import { initBusiness } from './web/business';
 import { initEventBanner } from './web/banner';

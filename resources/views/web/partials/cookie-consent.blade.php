@@ -7,13 +7,7 @@
     $cookiePolicy = HomeContent::fileUrl('cookie', 'policy_file') ?? (trim(HomeContent::plain('cookie', 'policy_url')) !== '' ? HomeContent::url('cookie', 'policy_url') : null);
 @endphp
 @if ($cookieEnabled)
-    <script>
-        try {
-            if (localStorage.getItem(@json($cookieKey))) {
-                document.documentElement.classList.add('cookie-consent-decided');
-            }
-        } catch (e) {}
-    </script>
+    <script src="{{ asset('js/early.js') }}?v={{ filemtime(public_path('js/early.js')) }}" data-cookie-key="{{ $cookieKey }}"></script>
     <aside class="cookie-consent" data-cookie-consent="{{ $cookieKey }}" role="region" aria-label="{{ __web('cookie.title') }}">
         <p class="cookie-consent__text">
             {{ HomeContent::text('cookie', 'message') }}

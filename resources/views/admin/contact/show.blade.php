@@ -36,7 +36,7 @@
         </div>
         <div class="card-footer d-flex justify-content-between">
             <a href="{{ route('admin.contact.messages.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> {{ __('admin/common.back') }}</a>
-            <form method="POST" action="{{ route('admin.contact.messages.destroy', $message) }}" onsubmit="return confirm(@js(__('admin/common.confirm_delete_message')));">
+            <form method="POST" action="{{ route('admin.contact.messages.destroy', $message) }}" data-confirm="{{ __('admin/common.confirm_delete_message') }}">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i> {{ __('admin/common.delete') }}</button>

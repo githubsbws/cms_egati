@@ -39,7 +39,7 @@
                         </form>
 
                         @if ($chart)
-                            <form method="POST" action="{{ route('admin.organization.chart.destroy', $language) }}" onsubmit="return confirm(@js(__('admin/common.confirm_delete_message')));" class="mt-2">
+                            <form method="POST" action="{{ route('admin.organization.chart.destroy', $language) }}" data-confirm="{{ __('admin/common.confirm_delete_message') }}" class="mt-2">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i> {{ __('admin/common.delete') }}</button>

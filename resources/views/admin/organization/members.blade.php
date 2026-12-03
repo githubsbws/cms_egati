@@ -51,7 +51,7 @@
                         <i class="bi bi-gear me-1"></i> {{ __('admin/organization.edit_group') }}
                     </a>
                     @if ($current->type === 'committee')
-                        <form method="POST" action="{{ route("admin.organization.{$section}.groups.destroy", $current) }}" onsubmit="return confirm(@js(__('admin/organization.confirm_delete_group')));">
+                        <form method="POST" action="{{ route("admin.organization.{$section}.groups.destroy", $current) }}" data-confirm="{{ __('admin/organization.confirm_delete_group') }}">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i> {{ __('admin/organization.delete_group') }}</button>
@@ -97,7 +97,7 @@
                                     <td>
                                         <div class="d-flex gap-1">
                                             <a href="{{ route("admin.organization.{$section}.members.edit", $member) }}" class="btn btn-sm btn-warning" title="{{ __('admin/common.edit') }}"><i class="bi bi-pencil"></i></a>
-                                            <form method="POST" action="{{ route("admin.organization.{$section}.members.destroy", $member) }}" onsubmit="return confirm(@js(__('admin/common.confirm_delete_message')));">
+                                            <form method="POST" action="{{ route("admin.organization.{$section}.members.destroy", $member) }}" data-confirm="{{ __('admin/common.confirm_delete_message') }}">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-danger" title="{{ __('admin/common.delete') }}"><i class="bi bi-trash"></i></button>

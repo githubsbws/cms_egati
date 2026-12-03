@@ -60,7 +60,7 @@
                                     </button>
                                 </form>
                                 <a href="{{ route('admin.content.agencies.edit', $agency) }}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('admin.content.agencies.destroy', $agency) }}" class="d-inline" onsubmit="return confirm(@js(__('admin/home_content.agency.confirm_delete')));">
+                                <form method="POST" action="{{ route('admin.content.agencies.destroy', $agency) }}" class="d-inline" data-confirm="{{ __('admin/home_content.agency.confirm_delete') }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>

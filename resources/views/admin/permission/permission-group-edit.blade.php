@@ -97,19 +97,3 @@
 
 @endsection
 
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-    const selectAll = document.getElementById('selectAllMenus');
-    const checkboxes = document.querySelectorAll('.menu-checkbox');
-
-    selectAll.addEventListener('change', function () {
-        checkboxes.forEach(function (checkbox) {
-            checkbox.checked = selectAll.checked;
-        });
-    });
-
-});
-</script>
-@endpush

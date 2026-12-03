@@ -243,15 +243,4 @@
         </div>
     </form>
 
-    <script>
-        // Show the text editor or the PDF box of every language, by the chosen content type
-        document.addEventListener('DOMContentLoaded', () => {
-            const sync = () => {
-                const mode = document.querySelector('input[name="content_type"]:checked')?.value ?? 'text';
-                document.querySelectorAll('[data-content-mode]').forEach((box) => box.classList.toggle('d-none', box.dataset.contentMode !== mode));
-            };
-            document.querySelectorAll('input[name="content_type"]').forEach((radio) => radio.addEventListener('change', sync));
-            sync();
-        });
-    </script>
 @endsection

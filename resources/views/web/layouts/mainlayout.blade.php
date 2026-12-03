@@ -32,7 +32,8 @@
             \App\Helpers\WebTranslator::group('news.', app()->getLocale()),
         );
     @endphp
-    <script>window.WEB_I18N = @json($webStrings);</script>
+    {{-- Data only (not run), read by resources/js/web/i18n.js: allowed under a CSP without inline scripts --}}
+    <script type="application/json" id="web-i18n">@json($webStrings)</script>
     @stack('scripts')
 </body>
 </html>

@@ -76,7 +76,7 @@
                                             <a href="{{ web_url('news/'.$translation->slug, $translation->locale) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary" title="{{ __('admin/news.view_on_site') }}"><i class="bi bi-box-arrow-up-right"></i></a>
                                         @endif
                                         <a href="{{ route('admin.news.edit', $post) }}" class="btn btn-sm btn-warning" title="{{ __('admin/common.edit') }}"><i class="bi bi-pencil"></i></a>
-                                        <form method="POST" action="{{ route('admin.news.destroy', $post) }}" onsubmit="return confirm(@js(__('admin/news.confirm_delete')));">
+                                        <form method="POST" action="{{ route('admin.news.destroy', $post) }}" data-confirm="{{ __('admin/news.confirm_delete') }}">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-danger" title="{{ __('admin/common.delete') }}"><i class="bi bi-trash"></i></button>

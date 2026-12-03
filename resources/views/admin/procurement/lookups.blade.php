@@ -54,7 +54,7 @@
                                     <div class="d-flex gap-1">
                                         <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editItemModal{{ $item->id }}" title="{{ __('admin/common.edit') }}"><i class="bi bi-pencil"></i></button>
                                         @if ($item->records_count === 0)
-                                            <form method="POST" action="{{ $route('destroy', $item->id) }}" onsubmit="return confirm(@js(__('admin/common.confirm_delete_message')));">
+                                            <form method="POST" action="{{ $route('destroy', $item->id) }}" data-confirm="{{ __('admin/common.confirm_delete_message') }}">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-danger" title="{{ __('admin/common.delete') }}"><i class="bi bi-trash"></i></button>

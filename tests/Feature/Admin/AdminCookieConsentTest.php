@@ -32,7 +32,7 @@ class AdminCookieConsentTest extends TestCase
     public function test_the_bar_shows_on_every_page_with_the_default_texts(): void
     {
         foreach (['/th', '/en', '/th/business', '/en/contact'] as $path) {
-            $this->get($path)->assertOk()->assertSee('data-cookie-consent', false)->assertSee('cookie-consent-decided', false);
+            $this->get($path)->assertOk()->assertSee('data-cookie-consent', false)->assertSee('js/early.js', false)->assertSee('data-cookie-key="egati-cookie-consent-', false);
         }
         $this->get('/th')->assertSee('อนุญาต')->assertSee('ไม่อนุญาต');
         $this->get('/en')->assertSee('Your privacy is important to us.')->assertSee('Allow')->assertSee('Not Allow')->assertDontSee('Read term and privacy policy');

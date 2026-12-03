@@ -7,13 +7,7 @@
 @endphp
 @if ($banner)
     @push('head')
-        <script>
-            try {
-                document.documentElement.classList.add(sessionStorage.getItem(@json($bannerKey)) ? 'event-banner-seen' : 'memorial-landing-open');
-            } catch (e) {
-                document.documentElement.classList.add('memorial-landing-open');
-            }
-        </script>
+        <script src="{{ asset('js/early.js') }}?v={{ filemtime(public_path('js/early.js')) }}" data-banner-key="{{ $bannerKey }}"></script>
     @endpush
     @push('banner')
         <section class="memorial-landing" data-event-banner="{{ $bannerKey }}" role="dialog" aria-modal="true" aria-label="{{ __web('banner.label') }}">

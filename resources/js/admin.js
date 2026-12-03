@@ -11,6 +11,33 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => new bootstrap.Tooltip(el));
     document.querySelectorAll('[data-bs-toggle="popover"]').forEach((el) => new bootstrap.Popover(el));
 
+    // Forms with data-confirm="message" (delete buttons) ask before sending. Replaces inline onsubmit, which the CSP blocks.
+    document.addEventListener('submit', (event) => {
+        const message = event.target.dataset?.confirm;
+        if (message && !window.confirm(message)) {
+            event.preventDefault();
+        }
+    });
+
+    // News form: show the text editor or the PDF box of every language, by the chosen content type
+    const contentTypes = document.querySelectorAll('input[name="content_type"]');
+    if (contentTypes.length) {
+        const syncContentMode = () => {
+            const mode = document.querySelector('input[name="content_type"]:checked')?.value ?? 'text';
+            document.querySelectorAll('[data-content-mode]').forEach((box) => box.classList.toggle('d-none', box.dataset.contentMode !== mode));
+        };
+        contentTypes.forEach((radio) => radio.addEventListener('change', syncContentMode));
+        syncContentMode();
+    }
+
+    // Permission group page: the "select all" box ticks every menu
+    const selectAllMenus = document.getElementById('selectAllMenus');
+    selectAllMenus?.addEventListener('change', () => {
+        document.querySelectorAll('.menu-checkbox').forEach((checkbox) => {
+            checkbox.checked = selectAllMenus.checked;
+        });
+    });
+
     // ปุ่มแสดง/ซ่อนรหัสผ่าน (เช่นในหน้า admin.auth.login)
     document.querySelectorAll('[data-password-toggle]').forEach((button) => {
         const input = document.querySelector(button.dataset.passwordToggle);
