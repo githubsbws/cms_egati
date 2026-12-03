@@ -175,6 +175,17 @@ class AdminNewsTest extends TestCase
         $this->publicDisk()->assertExists(substr($location, strlen('/storage/')));
     }
 
+    public function test_editor_image_upload_needs_the_news_menu_permission(): void
+    {
+        $admin = Users::where('superuser', 1)->firstOrFail();
+        $noRights = (new Users)->forceFill(['id' => 999999, 'superuser' => 0, 'group_id' => null, '_token' => $admin->_token]);
+
+        $this->actingAs($noRights)
+            ->postJson(route('admin.editor.image'), ['file' => UploadedFile::fake()->image('a.png'), 'feature' => 'news'])
+            ->assertForbidden();
+        $this->assertSame([], Storage::disk('public')->allFiles('news'));
+    }
+
     public function test_editor_image_upload_rejects_unknown_feature_and_non_images(): void
     {
         $this->postJson(route('admin.editor.image'), ['file' => UploadedFile::fake()->image('a.png'), 'feature' => 'other'])->assertUnprocessable();
