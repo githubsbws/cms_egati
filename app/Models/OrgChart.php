@@ -22,7 +22,7 @@ class OrgChart extends Model
      */
     public static function imageFor(string $locale): ?string
     {
-        $default = Language::where('is_default', 'y')->value('code');
+        $default = Language::defaultCode();
         $path = static::whereIn('locale', array_unique([$locale, (string) $default]))->pluck('image_path', 'locale');
 
         return web_file_url($path[$locale] ?? $path[$default] ?? null);

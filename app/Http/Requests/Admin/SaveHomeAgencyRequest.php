@@ -20,7 +20,7 @@ class SaveHomeAgencyRequest extends FormRequest
      */
     public function rules(): array
     {
-        $default = Language::active()->where('is_default', 'y')->value('code');
+        $default = Language::defaultCode();
 
         return [
             "translations.{$default}.name" => ['required', 'string', 'max:255'],

@@ -17,7 +17,7 @@ class NewsCategoryController extends Controller
     {
         return view('admin.news.category.index', [
             'categories' => Category::with('translations')->withCount('posts')->orderBy('sort_order')->orderBy('id')->get(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
         ]);
     }
 
@@ -63,13 +63,8 @@ class NewsCategoryController extends Controller
         return view('admin.news.category.form', [
             'category' => $category,
             'languages' => Language::active()->orderBy('sort_order')->get(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
         ]);
-    }
-
-    protected function defaultLocale(): ?string
-    {
-        return Language::active()->where('is_default', 'y')->value('code');
     }
 
     /**

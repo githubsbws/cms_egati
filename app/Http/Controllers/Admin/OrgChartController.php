@@ -20,7 +20,7 @@ class OrgChartController extends Controller
         return view('admin.organization.chart', [
             'languages' => Language::active()->orderBy('sort_order')->get(),
             'charts' => OrgChart::all()->keyBy('locale'),
-            'defaultLocale' => Language::active()->where('is_default', 'y')->value('code'),
+            'defaultLocale' => Language::defaultCode(),
         ]);
     }
 

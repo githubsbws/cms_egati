@@ -20,7 +20,7 @@ class SaveNewsCategoryRequest extends FormRequest
      */
     public function rules(): array
     {
-        $defaultLocale = Language::active()->where('is_default', 'y')->value('code');
+        $defaultLocale = Language::defaultCode();
 
         return [
             "names.{$defaultLocale}" => ['required', 'string', 'max:255'],

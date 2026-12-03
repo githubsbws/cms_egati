@@ -79,7 +79,7 @@ class OrgGroupController extends Controller
             'section' => $section,
             'group' => $group,
             'languages' => Language::active()->orderBy('sort_order')->get(),
-            'defaultLocale' => Language::active()->where('is_default', 'y')->value('code'),
+            'defaultLocale' => Language::defaultCode(),
         ]);
     }
 

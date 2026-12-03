@@ -45,7 +45,8 @@ class SeoController extends Controller
         // Every entry: [locale => path after the language], with the last change time
         $entries = $pages->map(fn (string $path): array => ['paths' => $locales->mapWithKeys(fn ($code) => [$code => $path])->all(), 'lastmod' => null]);
 
-        Post::published()->with('translations')->get()->each(function (Post $post) use ($entries, $locales): void {
+        // Only the slugs and the change time are needed, not the article text
+        Post::published()->select('id', 'updated_at')->with('translations:id,post_id,locale,slug')->get()->each(function (Post $post) use ($entries, $locales): void {
             $paths = $post->translations->whereIn('locale', $locales)->mapWithKeys(fn ($t) => [$t->locale => 'news/'.$t->slug])->all();
             if ($paths) {
                 $entries->push(['paths' => $paths, 'lastmod' => $post->updated_at]);

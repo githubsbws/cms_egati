@@ -40,7 +40,7 @@ class WebTranslator
      */
     public static function defaultLocale(): ?string
     {
-        return once(fn (): ?string => Language::active()->where('is_default', 'y')->value('code'));
+        return Language::defaultCode();
     }
 
     /**

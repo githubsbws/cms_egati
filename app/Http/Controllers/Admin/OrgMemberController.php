@@ -29,7 +29,7 @@ class OrgMemberController extends Controller
             'groups' => $groups,
             'current' => $current,
             'members' => $current ? $current->members()->with('translations')->get() : collect(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
         ]);
     }
 
@@ -85,11 +85,6 @@ class OrgMemberController extends Controller
         return OrgGroup::forSection($section)->with('translations')->orderBy('sort_order')->orderBy('id')->get();
     }
 
-    protected function defaultLocale(): ?string
-    {
-        return Language::active()->where('is_default', 'y')->value('code');
-    }
-
     /**
      * @param  Collection<int, OrgGroup>  $groups
      */
@@ -100,7 +95,7 @@ class OrgMemberController extends Controller
             'member' => $member,
             'groups' => $groups,
             'languages' => Language::active()->orderBy('sort_order')->get(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
         ]);
     }
 

@@ -22,7 +22,7 @@ class CareerJobController extends Controller
     {
         return view('admin.careers.jobs', [
             'jobs' => CareerJob::query()->with(['translations', 'category'])->withCount('documents')->orderByDesc('updated_on')->orderByDesc('id')->get(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
         ]);
     }
 
@@ -57,17 +57,12 @@ class CareerJobController extends Controller
         return redirect()->route('admin.careers.jobs.index')->with('success', __('admin/careers.deleted'));
     }
 
-    protected function defaultLocale(): ?string
-    {
-        return Language::active()->where('is_default', 'y')->value('code');
-    }
-
     protected function form(CareerJob $job): View
     {
         return view('admin.careers.job-form', [
             'job' => $job,
             'languages' => Language::active()->orderBy('sort_order')->get(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
             'categories' => CareerCategory::query()->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $job->category_id))->orderBy('sort_order')->orderBy('id')->get(),
         ]);
     }
@@ -75,7 +70,7 @@ class CareerJobController extends Controller
     protected function save(SaveCareerJobRequest $request, CareerJob $job): CareerJob
     {
         $data = $request->validated();
-        $defaultLocale = $this->defaultLocale();
+        $defaultLocale = Language::defaultCode();
         $job->fill([
             'category_id' => $data['category_id'],
             'vacancies' => $data['vacancies'],

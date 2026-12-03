@@ -131,7 +131,7 @@ class HomeContent
      */
     public static function fileUrl(string $code, string $field, ?string $locale = null): ?string
     {
-        $default = (string) Language::where('is_default', 'y')->value('code');
+        $default = (string) Language::defaultCode();
 
         foreach (array_unique([$locale ?? app()->getLocale(), $default]) as $candidate) {
             $path = self::block($code)?->texts->firstWhere('locale', $candidate)?->fields[$field] ?? null;
@@ -167,7 +167,9 @@ class HomeContent
     {
         try {
             return HomeAgency::query()->where('is_active', true)->ordered()->with('translations')->get();
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            report($e);
+
             return collect();
         }
     }
@@ -200,7 +202,8 @@ class HomeContent
         if (self::$blocks === null) {
             try {
                 self::$blocks = HomeBlock::query()->with('texts')->get()->keyBy('code');
-            } catch (Throwable) {
+            } catch (Throwable $e) {
+                report($e);
                 self::$blocks = collect();
             }
         }

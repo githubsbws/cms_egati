@@ -31,7 +31,7 @@ class HomeBlockController extends Controller
             'blocks' => $definition['blocks'],
             'saved' => HomeBlock::query()->with('texts')->whereIn('code', array_keys($definition['blocks']))->get()->keyBy('code'),
             'languages' => Language::active()->orderBy('sort_order')->get(),
-            'defaultLocale' => Language::active()->where('is_default', 'y')->value('code'),
+            'defaultLocale' => Language::defaultCode(),
         ]);
     }
 

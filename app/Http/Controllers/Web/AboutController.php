@@ -78,7 +78,7 @@ class AboutController extends Controller
      */
     protected function people(OrgGroup $group, Collection $otherGroups, string $locale): array
     {
-        $default = (string) Language::where('is_default', 'y')->value('code');
+        $default = (string) Language::defaultCode();
         $pick = fn (OrgMember $member) => $member->translation($locale) ?? $member->translation($default) ?? $member->translations->first();
 
         $others = OrgMember::whereIn('group_id', $otherGroups->pluck('id'))->where('is_active', true)->with('translations')->get()

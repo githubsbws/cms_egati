@@ -25,7 +25,7 @@ class SaveNewsRequest extends FormRequest
     public function rules(): array
     {
         $image = ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
-        $defaultLocale = Language::active()->where('is_default', 'y')->value('code');
+        $defaultLocale = Language::defaultCode();
 
         return [
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
@@ -60,7 +60,7 @@ class SaveNewsRequest extends FormRequest
             if ($this->input('content_type') !== 'pdf') {
                 return;
             }
-            $default = Language::active()->where('is_default', 'y')->value('code');
+            $default = Language::defaultCode();
             $post = $this->route('post');
             $saved = $post instanceof Post ? $post->translations()->where('locale', $default)->value('pdf_path') : null;
 

@@ -21,7 +21,7 @@ class HomeAgencyController extends Controller
     {
         return view('admin.content.agencies', [
             'agencies' => HomeAgency::query()->ordered()->with('translations')->get(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
         ]);
     }
 
@@ -84,17 +84,12 @@ class HomeAgencyController extends Controller
         return redirect()->route('admin.content.agencies.index');
     }
 
-    protected function defaultLocale(): ?string
-    {
-        return Language::active()->where('is_default', 'y')->value('code');
-    }
-
     protected function form(HomeAgency $agency): View
     {
         return view('admin.content.agency-form', [
             'agency' => $agency,
             'languages' => Language::active()->orderBy('sort_order')->get(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
         ]);
     }
 

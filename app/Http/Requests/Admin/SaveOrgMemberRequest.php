@@ -21,7 +21,7 @@ class SaveOrgMemberRequest extends FormRequest
      */
     public function rules(): array
     {
-        $default = Language::active()->where('is_default', 'y')->value('code');
+        $default = Language::defaultCode();
 
         return [
             'group_id' => ['required', 'integer', 'exists:org_groups,id'],

@@ -19,7 +19,7 @@ class BusinessController extends Controller
         return view('web.business.index', [
             'businesses' => $businesses,
             'themes' => $businesses->pluck('theme')->unique()->values(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
         ]);
     }
 
@@ -30,12 +30,7 @@ class BusinessController extends Controller
         return view('web.business.show', [
             'business' => $business,
             'others' => Business::active()->ordered()->with('translations')->whereKeyNot($business->id)->get(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
         ]);
-    }
-
-    private function defaultLocale(): ?string
-    {
-        return Language::active()->where('is_default', 'y')->value('code');
     }
 }

@@ -34,7 +34,7 @@ class CareersController extends Controller
         ];
 
         $locale = app()->getLocale();
-        $defaultLocale = Language::active()->where('is_default', 'y')->value('code');
+        $defaultLocale = Language::defaultCode();
         $now = now('Asia/Bangkok');
 
         /** @var Collection<int, CareerJob> $all */
@@ -76,7 +76,7 @@ class CareersController extends Controller
         return view('web.careers.show', [
             'job' => $job,
             'status' => $job->status(),
-            'defaultLocale' => Language::active()->where('is_default', 'y')->value('code'),
+            'defaultLocale' => Language::defaultCode(),
             'locale' => $locale,
         ]);
     }

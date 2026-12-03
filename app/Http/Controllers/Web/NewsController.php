@@ -47,7 +47,8 @@ class NewsController extends Controller
         if (! empty($filters['q'])) {
             $term = '%'.addcslashes($filters['q'], '%_\\').'%';
             $results->whereHas('translations', fn ($q) => $q->where('locale', $locale)
-                ->where(fn ($w) => $w->where('title', 'ilike', $term)->orWhere('content', 'ilike', $term)));
+                // Content is HTML: search its text only, so a word like "strong" or "img" does not match the tags
+                ->where(fn ($w) => $w->where('title', 'ilike', $term)->orWhereRaw("regexp_replace(content, '<[^>]*>', ' ', 'g') ilike ?", [$term])));
         }
         $total = (clone $results)->count();
 

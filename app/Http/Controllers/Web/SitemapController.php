@@ -16,7 +16,7 @@ class SitemapController extends Controller
     public function index(): View
     {
         $locale = app()->getLocale();
-        $defaultLocale = Language::active()->where('is_default', 'y')->value('code');
+        $defaultLocale = Language::defaultCode();
 
         $about = ['about', 'about/structure'];
         foreach (['board', 'management'] as $section) {

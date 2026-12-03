@@ -46,7 +46,7 @@ class NewsController extends Controller
         return view('admin.news.index', [
             'posts' => $posts,
             'categories' => Category::with('translations')->orderBy('sort_order')->get(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
         ]);
     }
 
@@ -89,14 +89,9 @@ class NewsController extends Controller
         return view('admin.news.form', [
             'post' => $post,
             'languages' => Language::active()->orderBy('sort_order')->get(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
             'categories' => Category::with('translations')->orderBy('sort_order')->get(),
         ]);
-    }
-
-    protected function defaultLocale(): ?string
-    {
-        return Language::active()->where('is_default', 'y')->value('code');
     }
 
     protected function save(SaveNewsRequest $request, Post $post): Post

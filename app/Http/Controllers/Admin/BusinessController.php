@@ -21,7 +21,7 @@ class BusinessController extends Controller
     {
         return view('admin.business.index', [
             'businesses' => Business::query()->ordered()->with('translations')->get(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
         ]);
     }
 
@@ -87,17 +87,12 @@ class BusinessController extends Controller
         return redirect()->route('admin.business.index');
     }
 
-    protected function defaultLocale(): ?string
-    {
-        return Language::active()->where('is_default', 'y')->value('code');
-    }
-
     protected function form(Business $business): View
     {
         return view('admin.business.form', [
             'business' => $business,
             'languages' => Language::active()->orderBy('sort_order')->get(),
-            'defaultLocale' => $this->defaultLocale(),
+            'defaultLocale' => Language::defaultCode(),
             'maxFacts' => SaveBusinessRequest::MAX_FACTS,
         ]);
     }

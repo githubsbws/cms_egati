@@ -21,7 +21,7 @@ class SaveBusinessRequest extends FormRequest
      */
     public function rules(): array
     {
-        $default = Language::active()->where('is_default', 'y')->value('code');
+        $default = Language::defaultCode();
         $business = $this->route('business');
 
         return [

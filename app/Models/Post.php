@@ -97,7 +97,7 @@ class Post extends Model
         if ($this->content_type !== 'pdf') {
             return null;
         }
-        $defaultLocale ??= Language::active()->where('is_default', 'y')->value('code');
+        $defaultLocale ??= Language::defaultCode();
 
         foreach (array_unique(array_filter([$locale, $defaultLocale])) as $code) {
             $path = $this->translation($code)?->pdf_path;

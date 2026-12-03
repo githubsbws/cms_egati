@@ -24,7 +24,7 @@ class HomeController extends Controller
 
     public function redirectToDefault(): RedirectResponse
     {
-        $code = Language::active()->where('is_default', 'y')->value('code');
+        $code = Language::defaultCode();
 
         return redirect('/'.$code);
     }

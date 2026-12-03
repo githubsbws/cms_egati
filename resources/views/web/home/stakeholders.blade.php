@@ -2,7 +2,7 @@
 {{-- Home: related agencies (logo grid). Managed in the back office (menu id 2) --}}
 @php
   $agencies = HomeContent::agencies();
-  $defaultLocale = \App\Models\Language::active()->where('is_default', 'y')->value('code');
+  $defaultLocale = \App\Models\Language::defaultCode();
 @endphp
 @if ($agencies->isNotEmpty())
 <section class="stakeholder-section stakeholder-showcase" id="stakeholders" aria-labelledby="stakeholder-title">

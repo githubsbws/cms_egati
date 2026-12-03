@@ -34,6 +34,14 @@ class Language extends Model
         return $query->where('is_active', 'y');
     }
 
+    /**
+     * Code of the default language, looked up once per request.
+     */
+    public static function defaultCode(): ?string
+    {
+        return once(fn (): ?string => static::active()->where('is_default', 'y')->value('code'));
+    }
+
     public function getIsActiveBoolAttribute(): bool
     {
         return $this->is_active === 'y';
