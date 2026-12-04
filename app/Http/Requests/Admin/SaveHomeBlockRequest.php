@@ -47,6 +47,7 @@ class SaveHomeBlockRequest extends FormRequest
                 $rules["blocks.{$code}.plain.{$field}"] = match ($meta['type']) {
                     'duration' => ['nullable', 'regex:/^(\d{1,2}:)?[0-5]?\d:[0-5]\d$/'],
                     'phone' => ['nullable', 'regex:/^[0-9+\-\s().,#]{5,30}$/'],
+                    'email' => ['nullable', 'email:rfc', 'max:200'],
                     'toggle' => ['nullable', 'in:0,1'],
                     'code' => ['nullable', 'regex:/^[A-Za-z0-9_\-]{10,100}$/'],
                     default => ['nullable', 'string', 'max:500', 'regex:#^(https?://\S+|/?[A-Za-z0-9][A-Za-z0-9/_\-.\#?=&]*)$#'],

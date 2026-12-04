@@ -114,7 +114,8 @@ class AdminAuditLogTest extends TestCase
     public function test_nothing_is_logged_outside_the_back_office(): void
     {
         Business::create(['slug' => 'no-log', 'theme' => 'sun', 'code' => 'XX', 'short' => 'NO LOG', 'value' => '1']);
-        $this->post('/th/contact', ['name' => 'A', 'email' => 'a@example.com', 'topic' => 'general', 'message' => 'Hi'])->assertRedirect();
+        ContactMessage::create(['name' => 'A', 'email' => 'a@example.com', 'topic' => 'general', 'message' => 'Hi']);
+        $this->get('/th/contact')->assertOk();
 
         $this->assertSame(0, AuditLog::count());
     }

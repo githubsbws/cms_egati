@@ -213,10 +213,13 @@ return [
                         'address' => ['key' => 'contact.address', 'type' => 'rich', 'long' => true],
                         'find_short' => ['key' => 'contact.find_short', 'type' => 'text'],
                         'find_sub' => ['key' => 'contact.find_sub', 'type' => 'text'],
+                        'complaint_title' => ['key' => 'contact.complaint_title', 'type' => 'text'],
+                        'complaint_text' => ['key' => 'contact.complaint_text', 'type' => 'text', 'long' => true],
                     ],
                     'plain' => [
                         'phone' => ['default' => '02-436-6905', 'type' => 'phone'],
                         'maps_url' => ['default' => 'https://www.google.com/maps/search/?api=1&query=EGAT+International+Bang+Kruai', 'type' => 'url'],
+                        'complaint_email' => ['default' => 'whistleblowing@egati.co.th', 'type' => 'email'],
                     ],
                 ],
             ],

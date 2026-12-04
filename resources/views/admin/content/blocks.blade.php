@@ -153,7 +153,7 @@
                                     @else
                                         <input type="text" id="{{ $code }}-plain-{{ $field }}" name="blocks[{{ $code }}][plain][{{ $field }}]" maxlength="500" value="{{ $value }}"
                                                class="form-control @error($name) is-invalid @enderror">
-                                        <div class="form-text">{{ match ($meta['type']) { 'duration' => __('admin/home_content.duration_hint'), 'phone' => __('admin/home_content.phone_hint'), default => __('admin/home_content.link_hint') } }}</div>
+                                        <div class="form-text">{{ match ($meta['type']) { 'duration' => __('admin/home_content.duration_hint'), 'phone' => __('admin/home_content.phone_hint'), 'email' => __('admin/home_content.email_hint'), default => __('admin/home_content.link_hint') } }}</div>
                                     @endif
                                     @error($name)
                                         <div class="invalid-feedback d-block">{{ $message }}</div>

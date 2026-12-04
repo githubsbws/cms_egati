@@ -271,7 +271,6 @@ Route::prefix('{locale}')
         Route::get('/business', [WebBusinessController::class, 'index'])->name('web.business');
         Route::get('/business/{slug}', [WebBusinessController::class, 'show'])->name('web.business.show');
         Route::get('/contact', [ContactController::class, 'index'])->name('web.contact');
-        Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('web.contact.store');
         Route::get('/procurement', [ProcurementController::class, 'index'])->name('web.procurement');
         Route::get('/documents', [DocumentsController::class, 'index'])->name('web.documents');
         Route::get('/documents/{type}', [DocumentsController::class, 'show'])->whereIn('type', ['credit', 'finance', 'annual'])->name('web.documents.show');

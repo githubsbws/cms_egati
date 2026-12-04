@@ -94,7 +94,6 @@ body.about-overview-color > #site-header .brand img {
 
 /* Contact. */
 .ct-page .ct-location,
-.ct-page .ct-enquiry,
 .ct-page .ct-channels {
     padding-top: var(--egati-section-top);
     padding-bottom: var(--egati-section-bottom);
@@ -713,7 +712,6 @@ body.about-overview-color > #site-header .brand img {
 .cr-page .cr-learning,
 .cr-page .cr-faq,
 .cr-page .cr-contact,
-.ct-page .ct-enquiry,
 .ct-page .ct-channels {
     padding-top: var(--egati-section-top);
     padding-bottom: var(--egati-section-bottom);

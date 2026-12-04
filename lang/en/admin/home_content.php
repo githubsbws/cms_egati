@@ -52,6 +52,9 @@ return [
         'find_sub' => 'Location (second line)',
         'phone' => 'Phone number',
         'maps_url' => 'Google Maps link',
+        'complaint_title' => 'Complaint heading',
+        'complaint_text' => 'Complaint text',
+        'complaint_email' => 'Complaint email',
         'intro' => 'Introduction',
         'repeal' => 'Repeal of the previous announcement',
         'policy_lead' => 'Policy lead-in',
@@ -133,6 +136,7 @@ return [
     ],
 
     'phone_hint' => 'Digits and the signs + - ( ) only, e.g. 02-436-6905',
+    'email_hint' => 'An email address, e.g. name@egati.co.th',
 
     'toggle_on' => 'Show',
     'toggle_off' => 'Do not show',
