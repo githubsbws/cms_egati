@@ -8,6 +8,7 @@ return [
         'event_banner' => 'Event Banner',
         'cookie_consent' => 'Cookie',
         'seo_setting' => 'SEO settings',
+        'pdpa_term' => 'Privacy terms (PDPA)',
     ],
     'about_sub' => [
         'about_us' => 'About Us',

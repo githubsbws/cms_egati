@@ -294,12 +294,38 @@ return [
                         'reject' => ['key' => 'cookie.reject', 'type' => 'text'],
                         'policy_label' => ['key' => 'cookie.policy_label', 'type' => 'text'],
                     ],
-                    'files' => [
-                        'policy_file' => ['type' => 'pdf'],
-                    ],
                     'plain' => [
                         'enabled' => ['default' => '1', 'type' => 'toggle'],
-                        'policy_url' => ['default' => '', 'type' => 'url'],
+                    ],
+                ],
+            ],
+        ],
+
+        // Privacy terms page (PDPA), shown at /{locale}/pdpa-term and linked from the cookie bar (admin_menus id 5, Settings)
+        'pdpa' => [
+            'route' => 'admin.settings.pdpa',
+            'menu_group' => 'set_sub',
+            'menu_key' => 'pdpa_term',
+            'blocks' => [
+                'pdpa' => [
+                    'texts' => [
+                        'page_title' => ['key' => 'pdpa.title', 'type' => 'text'],
+                        's1_title' => ['key' => 'pdpa.s1_title', 'type' => 'text'],
+                        's1_text' => ['key' => 'pdpa.s1_text', 'type' => 'text', 'long' => true, 'rows' => 8, 'max' => 4000],
+                        's2_title' => ['key' => 'pdpa.s2_title', 'type' => 'text'],
+                        's2_text' => ['key' => 'pdpa.s2_text', 'type' => 'text', 'long' => true, 'rows' => 8, 'max' => 4000],
+                        's3_title' => ['key' => 'pdpa.s3_title', 'type' => 'text'],
+                        's3_text' => ['key' => 'pdpa.s3_text', 'type' => 'text', 'long' => true, 'rows' => 8, 'max' => 4000],
+                        's4_title' => ['key' => 'pdpa.s4_title', 'type' => 'text'],
+                        's4_text' => ['key' => 'pdpa.s4_text', 'type' => 'text', 'long' => true, 'rows' => 8, 'max' => 4000],
+                        's5_title' => ['key' => 'pdpa.s5_title', 'type' => 'text'],
+                        's5_text' => ['key' => 'pdpa.s5_text', 'type' => 'text', 'long' => true, 'rows' => 8, 'max' => 4000],
+                        's6_title' => ['key' => 'pdpa.s6_title', 'type' => 'text'],
+                        's6_text' => ['key' => 'pdpa.s6_text', 'type' => 'text', 'long' => true, 'rows' => 8, 'max' => 4000],
+                        's7_title' => ['key' => 'pdpa.s7_title', 'type' => 'text'],
+                        's7_text' => ['key' => 'pdpa.s7_text', 'type' => 'text', 'long' => true, 'rows' => 8, 'max' => 4000],
+                        's8_title' => ['key' => 'pdpa.s8_title', 'type' => 'text'],
+                        's8_text' => ['key' => 'pdpa.s8_text', 'type' => 'text', 'long' => true, 'rows' => 8, 'max' => 4000],
                     ],
                 ],
             ],

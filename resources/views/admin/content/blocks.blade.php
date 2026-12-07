@@ -73,7 +73,7 @@
                                             <div class="mb-3">
                                                 <label class="form-label" for="{{ $code }}-{{ $locale }}-{{ $field }}">{{ __("admin/home_content.fields.{$field}") }}</label>
                                                 @if ($meta['type'] === 'rich' || ($meta['long'] ?? false))
-                                                    <textarea id="{{ $code }}-{{ $locale }}-{{ $field }}" name="{{ $inputName }}" placeholder="{{ $placeholder }}" rows="{{ ($meta['long'] ?? false) ? 4 : 2 }}" maxlength="{{ $meta['max'] ?? (($meta['long'] ?? false) ? 2000 : 255) }}"
+                                                    <textarea id="{{ $code }}-{{ $locale }}-{{ $field }}" name="{{ $inputName }}" placeholder="{{ $placeholder }}" rows="{{ $meta['rows'] ?? (($meta['long'] ?? false) ? 4 : 2) }}" maxlength="{{ $meta['max'] ?? (($meta['long'] ?? false) ? 2000 : 255) }}"
                                                               class="form-control @error($name) is-invalid @enderror">{{ $value }}</textarea>
                                                 @else
                                                     <input type="text" id="{{ $code }}-{{ $locale }}-{{ $field }}" name="{{ $inputName }}" placeholder="{{ $placeholder }}" maxlength="{{ $meta['max'] ?? 255 }}" value="{{ $value }}"

@@ -781,6 +781,25 @@
         "sitemap.g_contact_desc": "Location, contact channels and enquiry form",
         "sitemap.l_contact": "Contact us",
         "contact.complaint_title": "Complaints and whistleblowing",
-        "contact.complaint_text": "To make a complaint, report suspected misconduct, or share a suggestion or comment, please write to the company address or send an email."
+        "contact.complaint_text": "To make a complaint, report suspected misconduct, or share a suggestion or comment, please write to the company address or send an email.",
+        "pdpa.title": "Terms and Privacy Policy",
+        "pdpa.home": "Home",
+        "pdpa.toc": "Contents",
+        "pdpa.s1_title": "Definition of personal data",
+        "pdpa.s1_text": "Personal data means information about a person that makes it possible to identify that person, whether directly or indirectly.",
+        "pdpa.s2_title": "Personal data we collect",
+        "pdpa.s2_text": "EGATi collects personal data by lawful and fair means, and only as far as necessary for EGATi’s operations. We collect the following personal data about you:\n- Fullname\n- Birthday\nThis personal data is necessary for EGATi to work. Without it, the system cannot work completely. Users choose which other personal data to save, and whether they are willing to disclose it to other persons or organizations.",
+        "pdpa.s3_title": "Source of personal data",
+        "pdpa.s3_text": "EGATi receives personal data only with the voluntary consent of the user. By registering to use EGATi, you accept the terms of use and allow the system to store, use and disclose that data for the stated purposes.",
+        "pdpa.s4_title": "Purposes of collecting personal data",
+        "pdpa.s4_text": "EGATi collects your personal data to use or disclose only as far as necessary for the purposes of providing its services.\nEGATi will not do anything different from the stated purposes, unless the law requires it or a request that can be lawfully complied with is received, for example where necessary to protect health and prevent dangerous communicable diseases.",
+        "pdpa.s5_title": "Collection, use and disclosure of personal data",
+        "pdpa.s5_text": "EGATi will collect, use and disclose your personal data only with your consent and for the stated purposes. In addition, EGATi may have to disclose your personal data to officials or agencies with legal authority, for example in court proceedings and in the work of officials in judicial processes.",
+        "pdpa.s6_title": "Storage and retention period of personal data",
+        "pdpa.s6_text": "EGATi recognizes the importance of keeping your personal data secure. EGATi therefore has appropriate security measures in place, consistent with confidentiality, to prevent access to, destruction, use, alteration, modification or disclosure of personal data without authority or unlawfully.\nPersonal data is kept for as long as EGATi is in use, so that the system can work completely. When the retention period ends and there is no reason to keep the personal data any longer, the company will delete or destroy your personal data.",
+        "pdpa.s7_title": "Rights of the data subject",
+        "pdpa.s7_text": "You have the right to withdraw consent, the right to access personal data, the right to object to the collection, use or disclosure of personal data, and the right to delete and correct personal data, unless the law restricts these rights.\nYou may contact EGATi to exercise the rights above free of charge. We will notify you of the result of your request within 30 days.\nIf a data breach is found, EGATi will notify you within 72 hours.",
+        "pdpa.s8_title": "Contact",
+        "pdpa.s8_text": "Personal data controller\nEGATi\nEGAT International Co.,Ltd. 53 Moo 2 Charansanitwong Rd. Bang Kruai\n02-436-6909\ninfo@egati.co.th"
     }
 }

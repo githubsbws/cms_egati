@@ -8,6 +8,7 @@ return [
         'event_banner' => 'เหตุการณ์หน้าแรก',
         'cookie_consent' => 'ตั้งค่าcookie',
         'seo_setting' => 'ตั้งค่า SEO',
+        'pdpa_term' => 'เงื่อนไขข้อมูลส่วนบุคคล (PDPA)',
     ],
     'about_sub' => [
         'about_us' => 'เกี่ยวกับบริษัท',

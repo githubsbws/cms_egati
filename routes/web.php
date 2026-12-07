@@ -31,6 +31,7 @@ use App\Http\Controllers\Web\ContactController;
 use App\Http\Controllers\Web\DocumentsController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\NewsController;
+use App\Http\Controllers\Web\PdpaController;
 use App\Http\Controllers\Web\ProcurementController;
 use App\Http\Controllers\Web\SeoController;
 use App\Http\Controllers\Web\SitemapController;
@@ -61,6 +62,11 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::prefix('settings/cookie-consent')->name('admin.settings.cookie.')->middleware('menu.permission:5')->group(function () {
         Route::get('/', [HomeBlockController::class, 'edit'])->defaults('section', 'cookie_consent')->name('edit');
         Route::put('/', [HomeBlockController::class, 'update'])->defaults('section', 'cookie_consent')->name('update');
+    });
+    // Privacy terms page (PDPA), shown at /{locale}/pdpa-term (admin_menus id 5)
+    Route::prefix('settings/pdpa-term')->name('admin.settings.pdpa.')->middleware('menu.permission:5')->group(function () {
+        Route::get('/', [HomeBlockController::class, 'edit'])->defaults('section', 'pdpa')->name('edit');
+        Route::put('/', [HomeBlockController::class, 'update'])->defaults('section', 'pdpa')->name('update');
     });
     // Event banner of the home page (admin_menus id 5)
     Route::prefix('settings/event-banner')->name('admin.settings.event_banner.')->middleware('menu.permission:5')->group(function () {
@@ -277,6 +283,7 @@ Route::prefix('{locale}')
         Route::get('/careers', [CareersController::class, 'index'])->name('web.careers');
         Route::get('/careers/{slug}', [CareersController::class, 'show'])->name('web.careers.show');
         Route::get('/sitemap', [SitemapController::class, 'index'])->name('web.sitemap');
+        Route::get('/pdpa-term', [PdpaController::class, 'index'])->name('web.pdpa');
         Route::get('/news', [NewsController::class, 'index'])->name('web.news.index');
         Route::get('/news/videos', [NewsController::class, 'videos'])->name('web.news.videos');
         Route::get('/news/{slug}', [NewsController::class, 'show'])->name('web.news.show');

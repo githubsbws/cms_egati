@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
 class SeoController extends Controller
 {
     /** Fixed pages of the front office (the path after the language). */
-    private const PAGES = ['', 'about', 'about/governance', 'about/csr', 'about/structure', 'business', 'news', 'news/videos', 'careers', 'procurement', 'documents', 'documents/credit', 'documents/finance', 'documents/annual', 'contact'];
+    private const PAGES = ['', 'about', 'about/governance', 'about/csr', 'about/structure', 'business', 'news', 'news/videos', 'careers', 'procurement', 'documents', 'documents/credit', 'documents/finance', 'documents/annual', 'contact', 'pdpa-term'];
 
     public function robots(): Response
     {

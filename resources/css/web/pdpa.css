@@ -1,0 +1,158 @@
+/* Privacy terms (PDPA) page: contents list on the left, one card per section. The heading comes from responsibility.css (rp-*). */
+.rp-page.pd-page {
+    /* clip, not hidden: a list that sticks while scrolling needs the page not to be a scroll container */
+    overflow: clip;
+}
+.pd-layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+    padding-top: 56px;
+    padding-bottom: 80px;
+}
+.pd-toc {
+    position: sticky;
+    top: 110px;
+    padding: 22px 18px;
+    background: #fff;
+    border: 1px solid #dce7ef;
+    border-radius: 14px;
+    box-shadow: 0 9px 30px #063a6210;
+}
+.pd-toc strong {
+    display: block;
+    margin: 0 10px 12px;
+    color: #07549a;
+    font-size: 15px;
+    letter-spacing: 1px;
+}
+.pd-toc ol {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.pd-toc a {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    color: #244761;
+    font-size: 15px;
+    line-height: 1.55;
+    transition:
+        background 0.2s,
+        color 0.2s;
+}
+.pd-toc a:hover,
+.pd-toc a:focus-visible {
+    background: #eef5fb;
+    color: #07549a;
+}
+.pd-toc a span {
+    padding-top: 2px;
+    color: #087e80;
+    font-size: 13px;
+    font-weight: 800;
+}
+.pd-section {
+    margin-bottom: 20px;
+    padding: 30px 34px 28px;
+    background: #fff;
+    border: 1px solid #dce7ef;
+    border-radius: 14px;
+    box-shadow: 0 9px 30px #063a6210;
+    scroll-margin-top: 110px;
+}
+.pd-section-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+.pd-number {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: #07549a;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+}
+.pd-page .pd-section h2 {
+    margin: 0;
+    color: #0b3a66;
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 600;
+    line-height: 1.5;
+}
+.pd-page .pd-section p,
+.pd-page .pd-section li {
+    color: #35566f;
+    font-size: 17px;
+    line-height: 2;
+}
+.pd-page .pd-section p {
+    margin: 0 0 12px;
+}
+.pd-page .pd-section ul {
+    margin: 0 0 14px;
+    padding-left: 1.4em;
+    list-style: disc;
+}
+.pd-page .pd-section li::marker {
+    color: #087e80;
+}
+.pd-page .pd-section :last-child {
+    margin-bottom: 0;
+}
+.pd-contact {
+    display: grid;
+    gap: 4px;
+    color: #35566f;
+    font-size: 17px;
+    font-style: normal;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+.pd-contact span:first-child {
+    color: #0b3a66;
+    font-weight: 700;
+}
+.pd-contact a {
+    color: #07549a;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+@media (max-width: 960px) {
+    .pd-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding-top: 36px;
+        padding-bottom: 60px;
+    }
+    .pd-toc {
+        position: static;
+    }
+}
+@media (max-width: 600px) {
+    .pd-section {
+        padding: 22px 20px;
+    }
+    .pd-number {
+        width: 40px;
+        height: 40px;
+        font-size: 15px;
+    }
+    .pd-page .pd-section p,
+    .pd-page .pd-section li {
+        font-size: 16px;
+    }
+}

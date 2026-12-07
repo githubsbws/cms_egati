@@ -40,6 +40,7 @@ return [
             ['key' => 'event_banner', 'code' => 'M01-02', 'route' => 'admin.settings.event_banner.edit', 'active' => ['admin.settings.event_banner.*']],
             ['key' => 'cookie_consent', 'code' => 'M01-03', 'route' => 'admin.settings.cookie.edit', 'active' => ['admin.settings.cookie.*']],
             ['key' => 'seo_setting', 'code' => 'M01-04', 'route' => 'admin.settings.seo.edit', 'active' => ['admin.settings.seo.*']],
+            ['key' => 'pdpa_term', 'code' => 'M01-05', 'route' => 'admin.settings.pdpa.edit', 'active' => ['admin.settings.pdpa.*']],
         ],
     ],
 
