@@ -275,8 +275,11 @@ class PermissionController extends Controller
     public function updateAdminUser(Request $request, Users $user): RedirectResponse
     {
         $this->guardPrivilegedUser($user);
+        // The e-mail is the sign-in name and is kept in lower case, so compare it in lower case too
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         $validated = $request->validate([
             'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($user->id)],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'confirmed', Password::min(12)],
             'firstname' => ['required', 'string', 'max:255'],
             'lastname' => ['required', 'string', 'max:255'],
@@ -285,7 +288,7 @@ class PermissionController extends Controller
         ], ['group_id.not_in' => __('admin/permission.super_group_only')]);
 
         DB::transaction(function () use ($validated, $user) {
-            $user->fill(['username' => $validated['username']]);
+            $user->fill(['username' => $validated['username'], 'email' => $validated['email']]);
             if (! empty($validated['password'])) {
                 $user->fill(['password' => $validated['password']]);
             }

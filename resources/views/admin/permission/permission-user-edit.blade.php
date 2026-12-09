@@ -45,6 +45,14 @@
                             </div>
                         </div>
 
+                        {{-- 2. อีเมล (ใช้ล็อกอิน: แก้ได้เฉพาะที่หน้านี้ ผู้ใช้แก้เองในหน้าโปรไฟล์ไม่ได้) --}}
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="email">{{ __('admin/common.email') }}<span class="text-danger">*</span></label>
+                                <input type="email" id="email" name="email" class="form-control" value="{{ old('email', $user->email) }}" maxlength="255" autocomplete="off" required>
+                            </div>
+                        </div>
+
                         {{-- 3-4. รหัสผ่าน / ยืนยันรหัสผ่าน --}}
                         <div class="row mb-3">
                             <div class="col-md-6">

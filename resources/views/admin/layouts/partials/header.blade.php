@@ -17,10 +17,10 @@
             </li>
             <li class="nav-item dropdown">
                 <a class="nav-link" href="#" role="button" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle"></i> {{ auth()->user()->profile?->fullname() ?: auth()->user()->email }} 
+                    <i class="bi bi-person-circle"></i> {{ auth()->user()->profile?->fullname() ?: auth()->user()->email }}
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="#">{{ __('admin/common.profile') }}</a></li>
+                    <li><a class="dropdown-item" href="{{ route('admin.profile.edit') }}">{{ __('admin/common.profile') }}</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">

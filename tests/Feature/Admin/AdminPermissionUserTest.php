@@ -76,6 +76,36 @@ class AdminPermissionUserTest extends TestCase
         $this->assertSame(1, (int) $user->refresh()->superuser);
     }
 
+    public function test_an_administrator_can_change_the_email_of_a_user(): void
+    {
+        $this->post(route('admin.permission.user.store'), $this->form($this->otherGroup->id));
+        $user = Users::where('username', 'perm_user')->firstOrFail();
+
+        $this->get(route('admin.permission.user.edit', $user))->assertOk()->assertSee('name="email"', false)->assertSee('value="perm_user@example.com"', false);
+
+        $this->put(route('admin.permission.user.update', $user), ['email' => '  New.Mail@Example.com '] + $this->form($this->otherGroup->id))
+            ->assertRedirect(route('admin.permission.user'));
+
+        $this->assertSame('new.mail@example.com', $user->refresh()->email);
+    }
+
+    public function test_the_email_must_be_valid_and_not_used_by_another_user(): void
+    {
+        $this->post(route('admin.permission.user.store'), $this->form($this->otherGroup->id));
+        $this->post(route('admin.permission.user.store'), $this->form($this->otherGroup->id, 'second_user'));
+        $user = Users::where('username', 'perm_user')->firstOrFail();
+
+        $update = fn (string $email) => $this->put(route('admin.permission.user.update', $user), ['email' => $email] + $this->form($this->otherGroup->id));
+
+        $update('second_user@example.com')->assertSessionHasErrors('email');
+        $update('SECOND_USER@example.com')->assertSessionHasErrors('email');
+        $update('not-an-email')->assertSessionHasErrors('email');
+        $update('')->assertSessionHasErrors('email');
+        $this->assertSame('perm_user@example.com', $user->refresh()->email);
+
+        $update('perm_user@example.com')->assertSessionHasNoErrors(); // keeping his own e-mail is fine
+    }
+
     /**
      * Signs in a user who may open the permission menu (id 10) but is not a superuser.
      */

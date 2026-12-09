@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\ProcurementExportController;
 use App\Http\Controllers\Admin\ProcurementLookupController;
 use App\Http\Controllers\Admin\ProcurementRecordController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\PublicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Web\AboutController;
@@ -49,6 +50,13 @@ Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->
 
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('admin.home');
+
+    // Own profile and password: any signed-in user, no menu permission
+    Route::prefix('profile')->name('admin.profile.')->group(function () {
+        Route::get('/', [ProfileController::class, 'edit'])->name('edit');
+        Route::put('/', [ProfileController::class, 'update'])->middleware('throttle:20,1')->name('update');
+        Route::put('/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('password.update');
+    });
 
     // Image upload used by the rich text editor in any admin form
     Route::post('/editor/image', EditorImageController::class)->middleware('throttle:60,1')->name('admin.editor.image');
