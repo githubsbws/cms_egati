@@ -59,7 +59,7 @@ class AdminHomeContentTest extends TestCase
         $heading = HomeBlock::findOrFail('hero')->texts()->where('locale', 'th')->firstOrFail()->fields['heading'];
         $this->assertStringNotContainsString('<', $heading);
 
-        $this->get('/th')->assertOk()->assertSee("First line<br />\nSecond linealert(1)", false)->assertSee('Plain &amp; simple', false)->assertSee(web_url('about/governance'));
+        $this->get('/th')->assertOk()->assertSee('First line<br><span>Second linealert(1)</span>', false)->assertSee('Plain &amp; simple', false)->assertSee(web_url('about/governance'));
     }
 
     public function test_text_saved_earlier_with_markup_is_shown_as_plain_text(): void
@@ -67,7 +67,53 @@ class AdminHomeContentTest extends TestCase
         HomeBlock::create(['code' => 'hero'])->texts()->create(['locale' => 'th', 'fields' => ['heading' => 'Old one<br><span>Old two</span>']]);
 
         $this->get(route('admin.content.hero.edit'))->assertSee("Old one\nOld two", false)->assertDontSee('&lt;span&gt;', false);
-        $this->get('/th')->assertSee("Old one<br />\nOld two", false)->assertDontSee('&lt;span&gt;', false);
+        $this->get('/th')->assertSee('Old one<br><span>Old two</span>', false)->assertDontSee('&lt;span&gt;', false);
+    }
+
+    public function test_the_form_says_when_a_box_shows_the_default_text(): void
+    {
+        $labelOf = fn (string $page, string $id): string => preg_match('/for="'.$id.'">(.*?)<\/label>/s', $page, $m) ? $m[1] : '';
+
+        $before = $this->get(route('admin.content.presentation.edit'))->getContent();
+        $this->assertStringContainsString('badge', $labelOf($before, 'presentation-th-title'));
+
+        $this->put(route('admin.content.presentation.update'), ['blocks' => ['presentation' => ['texts' => ['th' => ['title' => 'My title']]]]]);
+        $after = $this->get(route('admin.content.presentation.edit'))->getContent();
+
+        // The saved th title loses its badge; the th description and the en tab still show the default text
+        $this->assertStringNotContainsString('badge', $labelOf($after, 'presentation-th-title'));
+        $this->assertStringContainsString('badge', $labelOf($after, 'presentation-th-text'));
+        $this->assertStringContainsString('badge', $labelOf($after, 'presentation-en-title'));
+    }
+
+    public function test_a_saved_heading_keeps_its_coloured_second_line(): void
+    {
+        $this->put(route('admin.content.presentation.update'), ['blocks' => ['presentation' => [
+            'texts' => ['th' => ['title' => "Line one\r\n\r\nLine <i>two</i> & more\nLine three", 'text' => "Plain\nparagraph"]],
+        ]]])->assertSessionHasNoErrors();
+
+        HomeContent::flush();
+        $this->assertSame('Line one<br><span>Line two &amp; more<br>Line three</span>', HomeContent::html('presentation', 'title', 'th'));
+        $this->get('/th')->assertSee('<h2>Line one<br><span>Line two &amp; more<br>Line three</span></h2>', false);
+    }
+
+    public function test_a_one_line_heading_has_no_coloured_part_and_other_fields_get_no_span(): void
+    {
+        HomeBlock::create(['code' => 'presentation'])->texts()->create(['locale' => 'th', 'fields' => ['title' => 'Only one line']]);
+        HomeBlock::create(['code' => 'hero'])->texts()->create(['locale' => 'th', 'fields' => ['paragraph' => "A\nB"]]);
+        HomeContent::flush();
+
+        $this->assertSame('Only one line', HomeContent::html('presentation', 'title', 'th'));
+        $this->assertStringNotContainsString('<span>', HomeContent::html('hero', 'paragraph', 'th'));
+    }
+
+    public function test_every_heading_whose_default_has_a_coloured_part_is_marked_accent(): void
+    {
+        foreach (['hero', 'story_1', 'story_2', 'story_3', 'presentation'] as $code) {
+            $field = $code === 'hero' ? 'heading' : 'title';
+            $this->assertTrue(HomeContent::definition($code)['texts'][$field]['accent'] ?? false, "{$code}.{$field} should be accent");
+            $this->assertStringContainsString('<span>', HomeContent::defaultText($code, $field, 'th'));
+        }
     }
 
     public function test_an_empty_text_goes_back_to_the_default(): void

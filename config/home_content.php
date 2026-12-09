@@ -4,6 +4,8 @@
 // Editable home page blocks. Each block lists its default media (under public/web-assets), the text fields
 // (default = a web string key, or a literal text) and the non-translated fields (default value).
 // Text types: 'text' and 'rich' (the default may contain html such as <br> or <span>; text saved in the back office is plain text, a new line becomes a line break).
+// 'accent' => true marks a heading whose default is "line one<br><span>line two</span>": a text saved in the back office is plain,
+// so its first line stays as typed and the following lines are wrapped in <span> again (the coloured part of the heading).
 // 'admin' => false keeps a field out of the back office form: it always shows its default.
 // Plain types: 'url' (http(s) URL or a site path such as "business") and 'duration' (mm:ss or hh:mm:ss).
 
@@ -25,7 +27,7 @@ return [
                     'poster' => 'clean-energy-flood-mitigation-poster.jpg',
                     'texts' => [
                         'eyebrow' => ['admin' => false, 'key' => 'home.egat_international_energy_beyond_borders', 'type' => 'text'],
-                        'heading' => ['key' => 'home.thailand_s_gateway_to_global', 'type' => 'rich'],
+                        'heading' => ['key' => 'home.thailand_s_gateway_to_global', 'type' => 'rich', 'accent' => true],
                         'paragraph' => ['key' => 'home.as_the_international_investment_arm', 'type' => 'rich', 'long' => true],
                         'primary_label' => ['key' => 'home.explore_our_business', 'type' => 'text'],
                         'secondary_label' => ['key' => 'home.discover_egati', 'type' => 'text'],
@@ -50,7 +52,7 @@ return [
                     'poster' => 'about-hydro.jpg',
                     'texts' => [
                         'kicker' => ['admin' => false, 'text' => 'INTERNATIONAL ENERGY', 'type' => 'text'],
-                        'title' => ['key' => 'about.beyond_borders_new_possibilities', 'type' => 'rich'],
+                        'title' => ['key' => 'about.beyond_borders_new_possibilities', 'type' => 'rich', 'accent' => true],
                         'text' => ['key' => 'about.egat_international_company_limited_conducts', 'type' => 'text', 'long' => true],
                         'cta_label' => ['key' => 'about.discover_egati', 'type' => 'text'],
                         'chapter_label' => ['admin' => false, 'key' => 'about.beyond_borders', 'type' => 'text'],
@@ -64,7 +66,7 @@ return [
                     'poster' => 'about-solar.jpg',
                     'texts' => [
                         'kicker' => ['admin' => false, 'text' => 'ENERGY & OPPORTUNITY', 'type' => 'text'],
-                        'title' => ['key' => 'about.different_energies_shared_possibilities', 'type' => 'rich'],
+                        'title' => ['key' => 'about.different_energies_shared_possibilities', 'type' => 'rich', 'accent' => true],
                         'text' => ['key' => 'about.from_hydropower_to_solar_energy', 'type' => 'text', 'long' => true],
                         'cta_label' => ['key' => 'about.explore_our_business', 'type' => 'text'],
                         'chapter_label' => ['admin' => false, 'key' => 'about.energy_opportunities', 'type' => 'text'],
@@ -78,7 +80,7 @@ return [
                     'poster' => 'about-forest.jpg',
                     'texts' => [
                         'kicker' => ['admin' => false, 'text' => 'GOVERNANCE & RESPONSIBILITY', 'type' => 'text'],
-                        'title' => ['key' => 'about.building_trust_growing_together', 'type' => 'rich'],
+                        'title' => ['key' => 'about.building_trust_growing_together', 'type' => 'rich', 'accent' => true],
                         'text' => ['key' => 'about.corporate_governance_and_social_responsibility', 'type' => 'text', 'long' => true],
                         'cta_label' => ['key' => 'about.corporate_governance', 'type' => 'text'],
                         'chapter_label' => ['admin' => false, 'key' => 'about.responsible_growth', 'type' => 'text'],
@@ -98,7 +100,7 @@ return [
                     'poster' => 'presentation-poster.png',
                     'texts' => [
                         'eyebrow' => ['admin' => false, 'text' => 'EGATi’S VIDEO PRESENTATION', 'type' => 'text'],
-                        'title' => ['key' => 'presentation.our_story_through_the_lens', 'type' => 'rich'],
+                        'title' => ['key' => 'presentation.our_story_through_the_lens', 'type' => 'rich', 'accent' => true],
                         'text' => ['key' => 'presentation.get_to_know_egat_international', 'type' => 'text', 'long' => true],
                         'language_note' => ['admin' => false, 'key' => 'presentation.english_audio_english_subtitles', 'type' => 'text'],
                         'button_label' => ['admin' => false, 'key' => 'presentation.watch_presentation', 'type' => 'text'],

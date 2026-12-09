@@ -70,13 +70,28 @@ class HomeContent
     /**
      * Same as text() for places that print HTML: a saved text is plain, so it is escaped and its new lines become <br>;
      * the default text of the website may carry its own markup.
+     * A heading marked 'accent' in config/home_content.php keeps its coloured part: the lines after the first go back into a <span>.
      */
     public static function html(string $code, string $field, ?string $locale = null): string
     {
         $locale ??= app()->getLocale();
         $saved = self::saved($code, $field, $locale);
 
-        return $saved !== '' ? nl2br(e($saved)) : self::defaultText($code, $field, $locale);
+        if ($saved === '') {
+            return self::defaultText($code, $field, $locale);
+        }
+
+        if (! (self::definition($code)['texts'][$field]['accent'] ?? false)) {
+            return nl2br(e($saved));
+        }
+
+        $lines = array_values(array_filter(
+            array_map('trim', preg_split('/\R/u', $saved) ?: []),
+            fn (string $line): bool => $line !== ''
+        ));
+        $first = e((string) array_shift($lines));
+
+        return $lines === [] ? $first : $first.'<br><span>'.implode('<br>', array_map('e', $lines)).'</span>';
     }
 
     public static function defaultText(string $code, string $field, string $locale): string

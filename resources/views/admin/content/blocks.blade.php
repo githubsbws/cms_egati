@@ -63,6 +63,8 @@
                                                 $name = "blocks.{$code}.texts.{$locale}.{$field}";
                                                 $value = old($name, HomeContent::saved($code, $field, $locale) ?: HomeContent::defaultPlain($code, $field, $locale));
                                                 $inputName = "blocks[{$code}][texts][{$locale}][{$field}]";
+                                                // Nothing saved yet for this language: the box shows the website's default text
+                                                $isDefault = old($name) === null && $value !== '' && HomeContent::saved($code, $field, $locale) === '';
                                                 // What the website uses when this field is empty, shown in grey
                                                 $placeholder = match (true) {
                                                     isset($meta['placeholder_key']) => trim(\App\Helpers\WebTranslator::get($meta['placeholder_key'], $locale).(($meta['placeholder_site'] ?? false) ? ' | '.HomeContent::text('seo', 'site_name', $locale) : '')),
@@ -71,10 +73,17 @@
                                                 };
                                             @endphp
                                             <div class="mb-3">
-                                                <label class="form-label" for="{{ $code }}-{{ $locale }}-{{ $field }}">{{ __("admin/home_content.fields.{$field}") }}</label>
+                                                <label class="form-label" for="{{ $code }}-{{ $locale }}-{{ $field }}">{{ __("admin/home_content.fields.{$field}") }}
+                                                    @if ($isDefault)
+                                                        <span class="badge text-bg-secondary fw-normal ms-1" title="{{ __('admin/home_content.using_default_hint') }}">{{ __('admin/home_content.using_default') }}</span>
+                                                    @endif
+                                                </label>
                                                 @if ($meta['type'] === 'rich' || ($meta['long'] ?? false))
                                                     <textarea id="{{ $code }}-{{ $locale }}-{{ $field }}" name="{{ $inputName }}" placeholder="{{ $placeholder }}" rows="{{ $meta['rows'] ?? (($meta['long'] ?? false) ? 4 : 2) }}" maxlength="{{ $meta['max'] ?? (($meta['long'] ?? false) ? 2000 : 255) }}"
                                                               class="form-control @error($name) is-invalid @enderror">{{ $value }}</textarea>
+                                                    @if ($meta['accent'] ?? false)
+                                                        <div class="form-text">{{ __('admin/home_content.accent_hint') }}</div>
+                                                    @endif
                                                 @else
                                                     <input type="text" id="{{ $code }}-{{ $locale }}-{{ $field }}" name="{{ $inputName }}" placeholder="{{ $placeholder }}" maxlength="{{ $meta['max'] ?? 255 }}" value="{{ $value }}"
                                                            class="form-control @error($name) is-invalid @enderror">
