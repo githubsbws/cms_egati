@@ -25,7 +25,6 @@ return [
     'contact_sub' => [
         'contact_us' => 'ติดต่อเรา',
         'contact_info' => 'ข้อมูลติดต่อ',
-        'contact_messages' => 'ข้อความจากผู้ติดต่อ',
     ],
     'content_sub' => [
         'content' => 'ระบบเนื้อหาหลัก',

@@ -41,6 +41,23 @@ class ProcurementController extends Controller
             'size' => (int) ($input['size'] ?? 10),
         ];
 
+        // Choices of the method filter: the methods of the published records of the page, so a method that only price records use
+        // is not listed on the other pages. The price page offers two only (ProcurementMethod::PRICE_METHODS, in that order);
+        // if they were renamed in the back office it offers all of its methods. A method that is not offered there is ignored.
+        $methods = ProcurementMethod::whereHas('records', fn ($q) => $q->published()->when(
+            $filters['category'] !== 'all',
+            fn ($q) => $filters['category'] === 'price' ? $q->where('type', 'price') : $q->where('type', '!=', 'price'),
+        ))->orderBy('name')->get();
+        if ($filters['category'] === 'price') {
+            $priceMethods = $methods->filter(fn (ProcurementMethod $method) => in_array(trim($method->name), ProcurementMethod::PRICE_METHODS, true))
+                ->sortBy(fn (ProcurementMethod $method) => array_search(trim($method->name), ProcurementMethod::PRICE_METHODS, true))
+                ->values();
+            $methods = $priceMethods->isEmpty() ? $methods : $priceMethods;
+            if (! $methods->contains('id', $filters['method'])) {
+                $filters['method'] = null;
+            }
+        }
+
         $query = ProcurementRecord::query()->published()
             ->with(['vendor', 'agency', 'workType', 'method', 'attachments'])
             ->when($filters['category'] !== 'all', fn ($q) => $q->whereIn('type', $filters['category'] === 'winner_out' ? ['winner_in', 'winner_out'] : [$filters['category']]))
@@ -74,7 +91,7 @@ class ProcurementController extends Controller
             'counts' => ProcurementRecord::published()->selectRaw('type, count(*) as c')->groupBy('type')->pluck('c', 'type')->pipe(fn ($counts) => $counts->put('winner_out', (int) $counts->get('winner_in', 0) + (int) $counts->get('winner_out', 0)))->all(),
             'snapshot' => ProcurementRecord::published()->max('updated_at'),
             'years' => ProcurementRecord::published()->distinct()->orderByDesc('fiscal_year')->pluck('fiscal_year'),
-            'methods' => ProcurementMethod::whereHas('records', fn ($q) => $q->published())->orderBy('name')->get(),
+            'methods' => $methods,
             'categories' => self::CATEGORIES,
         ]);
     }

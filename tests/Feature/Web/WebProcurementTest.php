@@ -75,4 +75,80 @@ class WebProcurementTest extends TestCase
 
         $this->get('/th/procurement?q=7731')->assertOk()->assertSee('Visible plan 7731')->assertDontSee('Hidden draft plan 7731');
     }
+
+    /**
+     * The choices of the method filter as [id, label], read from the page.
+     *
+     * @return list<array{id: int, label: string}>
+     */
+    private function methodOptions(string $html): array
+    {
+        preg_match('#<select name="method".*?</select>#s', $html, $select);
+        preg_match_all('#<option value="(\d+)"[^>]*>\s*(.*?)\s*</option>#s', $select[0] ?? '', $options, PREG_SET_ORDER);
+
+        return array_map(fn (array $option): array => ['id' => (int) $option[1], 'label' => html_entity_decode($option[2])], $options);
+    }
+
+    /**
+     * The competitive method with one published price record (the migration adds the method, so the test makes sure it exists).
+     */
+    private function competitiveMethod(): ProcurementMethod
+    {
+        $method = ProcurementMethod::firstOrCreate(['name' => ProcurementMethod::PRICE_METHODS[1]], ['name_en' => 'Competitive method', 'sort_order' => 99, 'is_active' => 'y']);
+        ProcurementRecord::firstOrCreate(['title' => 'Competitive price 4471'], ['type' => 'price', 'fiscal_year' => 2026, 'method_id' => $method->id, 'status' => 'published', 'published_on' => '2026-01-15']);
+
+        return $method;
+    }
+
+    public function test_the_price_page_offers_only_the_specific_and_the_competitive_method(): void
+    {
+        $specific = ProcurementMethod::where('name', ProcurementMethod::PRICE_METHODS[0])->firstOrFail();
+        $competitive = $this->competitiveMethod();
+
+        $options = $this->methodOptions($this->get('/th/procurement?category=price')->assertOk()->getContent());
+        $this->assertSame([$specific->id, $competitive->id], array_column($options, 'id'));
+        $this->assertSame([$specific->labelFor('th'), $competitive->labelFor('th')], array_column($options, 'label'));
+
+        $options = $this->methodOptions($this->get('/en/procurement?category=price')->getContent());
+        $this->assertSame([$specific->labelFor('en'), 'Competitive method'], array_column($options, 'label'));
+    }
+
+    public function test_other_pages_do_not_list_a_method_that_only_price_records_use(): void
+    {
+        $competitive = $this->competitiveMethod();
+        if (ProcurementRecord::published()->where('type', '!=', 'price')->where('method_id', $competitive->id)->exists()) {
+            $this->markTestSkipped('The competitive method is already used outside the price records.');
+        }
+        $expected = ProcurementMethod::whereHas('records', fn ($q) => $q->published()->where('type', '!=', 'price'))->orderBy('name')->pluck('id')->all();
+
+        foreach (['plan', 'notice', 'winner_out'] as $category) {
+            $options = $this->methodOptions($this->get("/th/procurement?category={$category}")->assertOk()->getContent());
+            $this->assertSame($expected, array_column($options, 'id'), $category);
+        }
+        // the page of all categories lists it, since price records are in it
+        $this->assertContains($competitive->id, array_column($this->methodOptions($this->get('/th/procurement?category=all')->getContent()), 'id'));
+    }
+
+    public function test_price_records_are_filtered_and_labelled_by_the_competitive_method(): void
+    {
+        $competitive = $this->competitiveMethod();
+
+        $page = $this->get('/th/procurement?category=price&method='.$competitive->id)->assertOk();
+        $page->assertSee('Competitive price 4471')->assertSee('<span class="proc-method-tag">'.$competitive->name.'</span>', false)->assertSee('<dd>'.$competitive->name.'</dd>', false);
+        $this->assertSame(
+            ProcurementRecord::published()->where('type', 'price')->where('method_id', $competitive->id)->count(),
+            substr_count($page->getContent(), 'class="proc-announcement"'),
+        );
+    }
+
+    public function test_a_method_the_price_page_does_not_offer_is_ignored_and_changing_category_drops_the_method(): void
+    {
+        $this->competitiveMethod();
+        $other = ProcurementMethod::whereNotIn('name', ProcurementMethod::PRICE_METHODS)->whereHas('records', fn ($q) => $q->published())->firstOrFail();
+        $count = fn (string $url): int => substr_count($this->get($url)->assertOk()->getContent(), 'class="proc-announcement"');
+
+        $this->assertSame($count('/th/procurement?category=price&size=50'), $count('/th/procurement?category=price&size=50&method='.$other->id));
+
+        $this->get('/th/procurement?category=price&method='.$other->id)->assertSee('/th/procurement?category=notice#proc-results-top', false);
+    }
 }

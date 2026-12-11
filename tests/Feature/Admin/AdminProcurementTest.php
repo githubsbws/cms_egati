@@ -39,6 +39,21 @@ class AdminProcurementTest extends TestCase
         }
     }
 
+    public function test_the_price_form_offers_the_two_price_methods_and_the_other_forms_every_active_method(): void
+    {
+        $specific = ProcurementMethod::where('name', ProcurementMethod::PRICE_METHODS[0])->firstOrFail();
+        $competitive = ProcurementMethod::firstOrCreate(['name' => ProcurementMethod::PRICE_METHODS[1]], ['name_en' => 'Competitive method', 'sort_order' => 99, 'is_active' => 'y']);
+        $options = function (string $type): array {
+            preg_match('#<select id="method_id".*?</select>#s', $this->get(route("admin.procurement.{$type}.create"))->assertOk()->getContent(), $select);
+            preg_match_all('#<option value="(\d+)"#', $select[0] ?? '', $ids);
+
+            return array_map('intval', $ids[1]);
+        };
+
+        $this->assertEqualsCanonicalizing([$specific->id, $competitive->id], $options('price'));
+        $this->assertEqualsCanonicalizing(ProcurementMethod::active()->pluck('id')->all(), $options('notice'));
+    }
+
     public function test_a_winner_is_saved_with_its_vendor_and_file_and_the_vendor_is_reused(): void
     {
         $payload = [

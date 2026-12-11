@@ -11,6 +11,13 @@ class ProcurementMethod extends Model
 {
     use Audited;
 
+    /**
+     * Methods offered by the commercial reference price page (names as stored, in the order shown): specific and competitive.
+     *
+     * @var list<string>
+     */
+    public const PRICE_METHODS = ['เฉพาะเจาะจง', 'แข่งขัน'];
+
     protected $fillable = ['name', 'name_en', 'sort_order', 'is_active'];
 
     /**

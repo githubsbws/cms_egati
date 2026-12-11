@@ -117,7 +117,8 @@ class ProcurementRecordController extends Controller
             'kinds' => ProcurementRecord::ATTACHMENT_KINDS[$type],
             'agencies' => ProcurementAgency::where(fn ($q) => $q->active()->orWhere('id', $record->agency_id))->orderBy('name')->get(),
             'workTypes' => ProcurementWorkType::where(fn ($q) => $q->active()->orWhere('id', $record->work_type_id))->orderBy('name')->get(),
-            'methods' => ProcurementMethod::where(fn ($q) => $q->active()->orWhere('id', $record->method_id))->orderBy('name')->get(),
+            // A commercial reference price is filed under the two methods the price page offers (and the one it already has)
+            'methods' => ProcurementMethod::where(fn ($q) => $q->active()->when($type === 'price', fn ($q) => $q->whereIn('name', ProcurementMethod::PRICE_METHODS))->orWhere('id', $record->method_id))->orderBy('name')->get(),
             'vendorNames' => ProcurementVendor::orderBy('name')->pluck('name')->unique()->values(),
         ]);
     }

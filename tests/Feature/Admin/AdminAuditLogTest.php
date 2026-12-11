@@ -5,7 +5,6 @@ namespace Tests\Feature\Admin;
 use App\Models\AdminGroup;
 use App\Models\AuditLog;
 use App\Models\Business;
-use App\Models\ContactMessage;
 use App\Models\Users;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -98,23 +97,16 @@ class AdminAuditLogTest extends TestCase
         $this->assertSame([null, 'y'], $log->changes['menu 8']);
     }
 
-    public function test_export_and_opened_messages_are_logged_without_their_content(): void
+    public function test_an_export_is_logged_with_its_file_name(): void
     {
         $this->get(route('admin.procurement.plan.export', ['year' => 2026]))->assertOk();
+
         $this->assertSame('procurement-plan-2026-year.xlsx', AuditLog::where('action', 'export')->sole()->subject_label);
-
-        $message = ContactMessage::create(['name' => 'Somchai', 'email' => 's@example.com', 'topic' => 'general', 'message' => 'secret words here']);
-        $this->get(route('admin.contact.messages.show', $message))->assertOk();
-        $this->delete(route('admin.contact.messages.destroy', $message))->assertRedirect();
-
-        $this->assertSame(['view', 'delete'], AuditLog::where('menu', 'contact')->orderBy('id')->pluck('action')->all());
-        $this->assertStringNotContainsString('secret words', json_encode(AuditLog::all()->map->getAttributes()));
     }
 
     public function test_nothing_is_logged_outside_the_back_office(): void
     {
         Business::create(['slug' => 'no-log', 'theme' => 'sun', 'code' => 'XX', 'short' => 'NO LOG', 'value' => '1']);
-        ContactMessage::create(['name' => 'A', 'email' => 'a@example.com', 'topic' => 'general', 'message' => 'Hi']);
         $this->get('/th/contact')->assertOk();
 
         $this->assertSame(0, AuditLog::count());

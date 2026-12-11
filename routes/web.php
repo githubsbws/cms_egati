@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\BusinessController;
 use App\Http\Controllers\Admin\CareerCategoryController;
 use App\Http\Controllers\Admin\CareerDocumentController;
 use App\Http\Controllers\Admin\CareerJobController;
-use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\EditorImageController;
 use App\Http\Controllers\Admin\EventBannerController;
 use App\Http\Controllers\Admin\HomeAgencyController;
@@ -171,13 +170,10 @@ Route::prefix('admin')->middleware('auth')->group(function () {
         Route::patch('/{business}/toggle', [BusinessController::class, 'toggle'])->name('toggle');
         Route::post('/{business}/move', [BusinessController::class, 'move'])->name('move');
     });
-    // Contact (admin_menus id 9): the company details of the contact page and the messages sent from its form
+    // Contact (admin_menus id 9): the company details and the complaint email of the contact page
     Route::prefix('contact')->name('admin.contact.')->middleware('menu.permission:9')->group(function () {
         Route::get('/info', [HomeBlockController::class, 'edit'])->defaults('section', 'contact_info')->name('info.edit');
         Route::put('/info', [HomeBlockController::class, 'update'])->defaults('section', 'contact_info')->name('info.update');
-        Route::get('/messages', [ContactMessageController::class, 'index'])->name('messages.index');
-        Route::get('/messages/{message}', [ContactMessageController::class, 'show'])->name('messages.show');
-        Route::delete('/messages/{message}', [ContactMessageController::class, 'destroy'])->name('messages.destroy');
     });
     // Organization: board + committees, management team, structure chart (admin_menus id 15)
     Route::prefix('organization')->name('admin.organization.')->middleware('menu.permission:15')->group(function () {

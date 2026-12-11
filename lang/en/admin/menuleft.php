@@ -25,7 +25,6 @@ return [
     'contact_sub' => [
         'contact_us' => 'Contact Us',
         'contact_info' => 'Contact details',
-        'contact_messages' => 'Messages',
     ],
     'content_sub' => [
         'content' => 'Content Management',

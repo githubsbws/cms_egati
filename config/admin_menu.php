@@ -91,7 +91,6 @@ return [
         'route' => null,
         'children' => [
             ['key' => 'contact_info', 'code' => 'M04-01', 'route' => 'admin.contact.info.edit', 'active' => ['admin.contact.info.*']],
-            ['key' => 'contact_messages', 'code' => 'M04-02', 'route' => 'admin.contact.messages.index', 'active' => ['admin.contact.messages.*']],
         ],
     ],
 
