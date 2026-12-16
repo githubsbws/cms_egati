@@ -58,6 +58,8 @@ return [
     'confirm_delete' => 'Delete this record? It will be removed from the website.',
     'lookup_in_use' => 'This choice is used by records, so it cannot be deleted. Switch it off instead.',
     'col_name' => 'Name',
+    'col_short_name' => 'Short name',
+    'col_full_name' => 'Full name (optional)',
     'lookup_active' => 'Use for new records',
     'col_name_en' => 'English name (optional)',
     'kind_plan' => 'Procurement plan announcement',

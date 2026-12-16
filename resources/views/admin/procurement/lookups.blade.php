@@ -29,7 +29,10 @@
                     <thead>
                         <tr>
                             <th style="width: 80px;">{{ __('admin/common.no') }}</th>
-                            <th>{{ __('admin/procurement.col_name') }}</th>
+                            <th>{{ __($kind === 'agency' ? 'admin/procurement.col_short_name' : 'admin/procurement.col_name') }}</th>
+                            @if ($kind === 'agency')
+                                <th>{{ __('admin/procurement.col_full_name') }}</th>
+                            @endif
                             <th>{{ __('admin/procurement.col_name_en') }}</th>
                             <th style="width: 150px;">{{ __('admin/procurement.col_used') }}</th>
                             <th style="width: 130px;">{{ __('admin/common.status') }}</th>
@@ -41,6 +44,9 @@
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
                                 <td>{{ $item->name }}</td>
+                                @if ($kind === 'agency')
+                                    <td>{{ $item->full_name ?? '-' }}</td>
+                                @endif
                                 <td>{{ $item->name_en ?? '-' }}</td>
                                 <td>{{ $item->records_count }} {{ __('admin/procurement.records') }}</td>
                                 <td>
@@ -64,7 +70,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="text-center text-muted py-4">{{ __('admin/common.no_data') }}</td></tr>
+                            <tr><td colspan="{{ $kind === 'agency' ? 7 : 6 }}" class="text-center text-muted py-4">{{ __('admin/common.no_data') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -82,8 +88,12 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <label class="form-label" for="new-name">{{ __('admin/procurement.col_name') }}</label>
+                    <label class="form-label" for="new-name">{{ __($kind === 'agency' ? 'admin/procurement.col_short_name' : 'admin/procurement.col_name') }}</label>
                     <input type="text" id="new-name" name="name" maxlength="255" class="form-control mb-3" required>
+                    @if ($kind === 'agency')
+                        <label class="form-label" for="new-full-name">{{ __('admin/procurement.col_full_name') }}</label>
+                        <input type="text" id="new-full-name" name="full_name" maxlength="255" class="form-control mb-3">
+                    @endif
                     <label class="form-label" for="new-name-en">{{ __('admin/procurement.col_name_en') }}</label>
                     <input type="text" id="new-name-en" name="name_en" maxlength="255" class="form-control">
                 </div>
@@ -107,8 +117,12 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <label class="form-label" for="name-{{ $item->id }}">{{ __('admin/procurement.col_name') }}</label>
+                        <label class="form-label" for="name-{{ $item->id }}">{{ __($kind === 'agency' ? 'admin/procurement.col_short_name' : 'admin/procurement.col_name') }}</label>
                         <input type="text" id="name-{{ $item->id }}" name="name" value="{{ $item->name }}" maxlength="255" class="form-control mb-3" required>
+                        @if ($kind === 'agency')
+                            <label class="form-label" for="full-name-{{ $item->id }}">{{ __('admin/procurement.col_full_name') }}</label>
+                            <input type="text" id="full-name-{{ $item->id }}" name="full_name" value="{{ $item->full_name }}" maxlength="255" class="form-control mb-3">
+                        @endif
                         <label class="form-label" for="name-en-{{ $item->id }}">{{ __('admin/procurement.col_name_en') }}</label>
                         <input type="text" id="name-en-{{ $item->id }}" name="name_en" value="{{ $item->name_en }}" maxlength="255" class="form-control mb-3">
                         <div class="form-check">

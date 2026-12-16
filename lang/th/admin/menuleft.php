@@ -37,6 +37,7 @@ return [
         'document_credit' => 'การจัดอันดับเครดิต',
         'document_finance' => 'งบการเงิน',
         'document_annual' => 'รายงานประจำปี',
+        'document_agency' => 'บริษัทจัดอันดับ',
     ],
     'work_us_sub' => [
         'career_jobs' => 'ตำแหน่งงาน',

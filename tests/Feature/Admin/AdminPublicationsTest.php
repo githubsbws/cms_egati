@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Publication;
+use App\Models\RatingAgency;
 use App\Models\Users;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
@@ -64,6 +65,36 @@ class AdminPublicationsTest extends TestCase
         $this->post(route('admin.documents.credit.store'), array_replace($payload, ['year' => 2032, 'agency' => 'Nobody']))->assertSessionHasErrors('agency');
         $this->post(route('admin.documents.credit.store'), array_replace($payload, ['year' => 2032, 'external_url' => '']))->assertSessionHasErrors('file');
         $this->post(route('admin.documents.credit.store'), array_replace($payload, ['year' => 2032, 'external_url' => 'javascript:alert(1)']))->assertSessionHasErrors('external_url');
+    }
+
+    public function test_rating_agencies_can_be_added_renamed_and_only_unused_ones_deleted(): void
+    {
+        $this->get(route('admin.documents.agencies.index'))->assertOk()->assertSee('TRIS Rating')->assertSee(route('admin.documents.agencies.index'), false);
+
+        $this->post(route('admin.documents.agencies.store'), ['name' => '  Fitch   Ratings ', 'is_international' => 1])->assertRedirect(route('admin.documents.agencies.index'));
+        $fitch = RatingAgency::where('name', 'Fitch Ratings')->sole();
+        $this->assertTrue($fitch->is_international);
+        $this->assertSame(1 + RatingAgency::where('id', '!=', $fitch->id)->max('sort_order'), $fitch->sort_order);
+        $this->post(route('admin.documents.agencies.store'), ['name' => 'Fitch Ratings'])->assertSessionHasErrors('name');
+        $this->post(route('admin.documents.agencies.store'), ['name' => ''])->assertSessionHasErrors('name');
+
+        // The new company can be used for a document, and shows on the website
+        $payload = ['year' => 2033, 'agency' => 'Fitch Ratings', 'rating' => 'AA', 'external_url' => 'https://example.com/f.pdf', 'is_published' => 1];
+        $this->post(route('admin.documents.credit.store'), $payload)->assertRedirect()->assertSessionHasNoErrors();
+        $this->get('/th/documents/credit')->assertOk()->assertSee('Fitch Ratings');
+
+        // Renaming also renames its documents; the kind can change
+        $this->put(route('admin.documents.agencies.update', $fitch), ['name' => 'Fitch', 'is_international' => 0])->assertRedirect();
+        $this->assertSame('Fitch', Publication::ofType('credit')->where('year', 2033)->firstOrFail()->agency);
+        $this->assertFalse($fitch->fresh()->is_international);
+        $this->put(route('admin.documents.agencies.update', $fitch), ['name' => 'TRIS Rating'])->assertSessionHasErrors('name');
+
+        // One with documents cannot be deleted, an unused one can
+        $this->delete(route('admin.documents.agencies.destroy', $fitch))->assertSessionHasErrors();
+        $this->assertNotNull($fitch->fresh());
+        $spare = RatingAgency::create(['name' => 'Spare', 'is_international' => true, 'sort_order' => 99]);
+        $this->delete(route('admin.documents.agencies.destroy', $spare))->assertRedirect();
+        $this->assertNull(RatingAgency::find($spare->id));
     }
 
     public function test_financial_statement_has_a_thai_and_an_english_file_that_can_be_replaced_and_removed(): void

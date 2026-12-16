@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Publication;
+use App\Models\RatingAgency;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -19,12 +20,14 @@ class DocumentsController extends Controller
         $published = fn () => Publication::query()->published();
         $latestFinance = $published()->ofType('finance')->orderByDesc('year')->get();
         $latestYear = $latestFinance->max('year');
+        $flags = RatingAgency::flags();
 
         return view('web.documents.index', [
             'counts' => $published()->selectRaw('type, count(*) as c')->groupBy('type')->pluck('c', 'type'),
             'latestAnnual' => $published()->ofType('annual')->orderByDesc('year')->first(),
             'covers' => $published()->ofType('annual')->whereNotNull('cover_image')->orderByDesc('year')->limit(3)->get(),
-            'ratings' => collect(array_keys(config('publications.agencies')))->mapWithKeys(fn (string $agency) => [$agency => $published()->ofType('credit')->where('agency', $agency)->orderByDesc('year')->first()]),
+            'agencyFlags' => $flags,
+            'ratings' => collect(array_keys($flags))->mapWithKeys(fn (string $agency) => [$agency => $published()->ofType('credit')->where('agency', $agency)->orderByDesc('year')->first()]),
             'financeYear' => $latestYear,
             'financeDone' => $latestFinance->where('year', $latestYear)->pluck('period')->all(),
         ]);
@@ -67,6 +70,7 @@ class DocumentsController extends Controller
             ->orderBy('id', $direction);
 
         $items = $type === 'annual' ? $query->get() : $query->paginate((int) config('publications.per_page'))->withQueryString();
+        $flags = RatingAgency::flags();
 
         return view('web.documents.show', [
             'type' => $type,
@@ -76,7 +80,8 @@ class DocumentsController extends Controller
             'years' => Publication::query()->published()->ofType($type)->distinct()->orderByDesc('year')->pluck('year'),
             'latestAnnual' => Publication::query()->published()->ofType('annual')->orderByDesc('year')->first(),
             'latestFinance' => $type === 'finance' ? Publication::query()->published()->ofType('finance')->orderByDesc('year')->orderByRaw("case when period = 'annual' then 4 when period ~ '^[0-9]+$' then cast(period as integer) else 0 end desc")->first() : null,
-            'ratings' => $type === 'credit' ? collect(array_keys(config('publications.agencies')))->mapWithKeys(fn (string $agency) => [$agency => Publication::query()->published()->ofType('credit')->where('agency', $agency)->orderByDesc('year')->first()]) : collect(),
+            'agencyFlags' => $flags,
+            'ratings' => $type === 'credit' ? collect(array_keys($flags))->mapWithKeys(fn (string $agency) => [$agency => Publication::query()->published()->ofType('credit')->where('agency', $agency)->orderByDesc('year')->first()]) : collect(),
         ]);
     }
 }

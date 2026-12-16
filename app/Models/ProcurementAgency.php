@@ -11,7 +11,7 @@ class ProcurementAgency extends Model
 {
     use Audited;
 
-    protected $fillable = ['name', 'name_en', 'sort_order', 'is_active'];
+    protected $fillable = ['name', 'full_name', 'name_en', 'sort_order', 'is_active'];
 
     /**
      * Choices that can be picked for new records.

@@ -43,9 +43,9 @@
                 <div class="pub-rating-summaries">
                     @foreach ($ratings as $agency => $rating)
                         @continue(! $rating)
-                        <div class="pub-rating-summary {{ config('publications.agencies')[$agency] ? '' : 'pub-rating-summary--teal' }}">
+                        <div class="pub-rating-summary {{ $agencyFlags[$agency] ? '' : 'pub-rating-summary--teal' }}">
                             <div>
-                                <span class="pub-eyebrow">{{ config('publications.agencies')[$agency] ? 'INTERNATIONAL RATING' : 'DOMESTIC RATING' }}</span>
+                                <span class="pub-eyebrow">{{ $agencyFlags[$agency] ? 'INTERNATIONAL RATING' : 'DOMESTIC RATING' }}</span>
                                 <h2>{{ $agency }}</h2>
                                 <p>{{ __web('documents.latest_record', null, ['year' => $shown($rating->year)]) }}</p>
                             </div>
@@ -110,7 +110,7 @@
                         <label for="pub-kind">{{ __web('documents.rating_agency') }}</label>
                         <select id="pub-kind" name="kind" data-autosubmit>
                             <option value="">{{ __web('documents.all_agencies') }}</option>
-                            @foreach (array_keys(config('publications.agencies')) as $agency)
+                            @foreach (array_keys($agencyFlags) as $agency)
                                 <option value="{{ $agency }}" @selected($filters['kind'] === $agency)>{{ $agency }}</option>
                             @endforeach
                         </select>
@@ -195,7 +195,7 @@
                                 <tr>
                                     <td class="pub-year-cell"><strong>{{ $shown($item->year) }}</strong><small>{{ $otherYear($item->year) }}</small></td>
                                     @if ($type === 'credit')
-                                        @php $international = config('publications.agencies')[$item->agency] ?? true; @endphp
+                                        @php $international = $agencyFlags[$item->agency] ?? true; @endphp
                                         <th scope="row">
                                             <div class="pub-agency"><span class="pub-agency-dot {{ $international ? '' : 'is-teal' }}"></span>{{ $item->agency }}</div>
                                             <span class="pub-cell-sub">{{ __web($international ? 'documents.international_rating' : 'documents.domestic_rating') }}</span>

@@ -9,12 +9,6 @@ return [
     'max_pdf_kb' => 51200,
     'max_cover_kb' => 5120,
 
-    // Rating agencies offered in the credit rating form: name => international (true) or domestic (false)
-    'agencies' => [
-        'S&P Global' => true,
-        'TRIS Rating' => false,
-    ],
-
     // Rows per page on the website tables
     'per_page' => 10,
 

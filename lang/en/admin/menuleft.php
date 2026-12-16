@@ -37,6 +37,7 @@ return [
         'document_credit' => 'Credit ratings',
         'document_finance' => 'Financial statements',
         'document_annual' => 'Annual reports',
+        'document_agency' => 'Rating agencies',
     ],
     'work_us_sub' => [
         'career_jobs' => 'Positions',

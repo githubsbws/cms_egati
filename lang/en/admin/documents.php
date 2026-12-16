@@ -35,4 +35,13 @@ return [
     'file_th' => 'TH',
     'file_en' => 'EN',
     'open' => 'Open',
+    'agency_intro' => 'The rating agencies you can pick when adding a credit rating document. They also show on the website. An agency that has documents cannot be deleted.',
+    'add_agency' => 'Add rating agency',
+    'agency_kind' => 'Rating type',
+    'kind_international' => 'International',
+    'kind_domestic' => 'Domestic',
+    'col_used' => 'Used by',
+    'documents' => 'documents',
+    'agency_in_use' => 'This agency cannot be deleted because it has credit rating documents.',
+    'agency_rename_hint' => 'A new name is also applied to this agency\'s existing documents.',
 ];

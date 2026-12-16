@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\ProcurementLookupController;
 use App\Http\Controllers\Admin\ProcurementRecordController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\PublicationController;
+use App\Http\Controllers\Admin\RatingAgencyController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Web\AboutController;
 use App\Http\Controllers\Web\BusinessController as WebBusinessController;
@@ -100,6 +101,13 @@ Route::prefix('admin')->middleware(['surface:admin', 'auth'])->group(function ()
     });
     // Published documents (admin_menus id 13): credit ratings, financial statements, annual reports
     Route::prefix('documents')->name('admin.documents.')->middleware('menu.permission:13')->group(function () {
+        // The credit rating companies (M09-04)
+        Route::prefix('agencies')->name('agencies.')->group(function () {
+            Route::get('/', [RatingAgencyController::class, 'index'])->name('index');
+            Route::post('/', [RatingAgencyController::class, 'store'])->name('store');
+            Route::put('/{agency}', [RatingAgencyController::class, 'update'])->name('update');
+            Route::delete('/{agency}', [RatingAgencyController::class, 'destroy'])->name('destroy');
+        });
         foreach (['credit', 'finance', 'annual'] as $type) {
             Route::prefix($type)->name("{$type}.")->group(function () use ($type) {
                 $r = fn (Illuminate\Routing\Route $route) => $route->defaults('type', $type);
@@ -200,6 +208,7 @@ Route::prefix('admin')->middleware(['surface:admin', 'auth'])->group(function ()
                 $r(Route::post('/groups', [OrgGroupController::class, 'store'])->name('groups.store'));
                 $r(Route::get('/groups/{group}/edit', [OrgGroupController::class, 'edit'])->name('groups.edit'));
                 $r(Route::put('/groups/{group}', [OrgGroupController::class, 'update'])->name('groups.update'));
+                $r(Route::patch('/groups/{group}/toggle', [OrgGroupController::class, 'toggle'])->name('groups.toggle'));
                 $r(Route::delete('/groups/{group}', [OrgGroupController::class, 'destroy'])->name('groups.destroy'));
             });
         }

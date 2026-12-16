@@ -56,13 +56,6 @@
                     @enderror
                 </div>
 
-                @if ($group->type === 'committee')
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" name="is_active" value="1" id="is_active" @checked(old('is_active', $group->is_active))>
-                        <label class="form-check-label" for="is_active">{{ __('admin/organization.group_active') }}</label>
-                    </div>
-                @endif
-
                 <div class="mb-0">
                     <label class="form-label" for="document">{{ __('admin/organization.group_doc') }}</label>
                     @if ($group->document_path)

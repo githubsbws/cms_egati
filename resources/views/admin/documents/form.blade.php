@@ -40,7 +40,7 @@
                         <div class="col-md-6">
                             <label class="form-label" for="agency">{{ __('admin/documents.field_agency') }}</label>
                             <select id="agency" name="agency" class="form-select @error('agency') is-invalid @enderror">
-                                @foreach (array_keys(config('publications.agencies')) as $agency)
+                                @foreach (array_keys(\App\Models\RatingAgency::flags()) as $agency)
                                     <option value="{{ $agency }}" @selected(old('agency', $item->agency) === $agency)>{{ $agency }}</option>
                                 @endforeach
                             </select>

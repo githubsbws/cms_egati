@@ -53,6 +53,17 @@ class OrgGroupController extends Controller
         return redirect()->route("admin.organization.{$section}.index", ['group' => $group->code])->with('success', __('admin/organization.saved'));
     }
 
+    /**
+     * Show or hide a group on the website. A hidden group (and its tab) is not listed there.
+     */
+    public function toggle(OrgGroup $group, string $section): RedirectResponse
+    {
+        $this->ensureInSection($section, $group);
+        $group->update(['is_active' => ! $group->is_active]);
+
+        return redirect()->route("admin.organization.{$section}.index", ['group' => $group->code])->with('success', __('admin/organization.saved'));
+    }
+
     public function destroy(OrgGroup $group, string $section): RedirectResponse
     {
         $this->ensureInSection($section, $group);
@@ -89,7 +100,8 @@ class OrgGroupController extends Controller
         $group->fill([
             // Left empty: a new group goes last, an existing one keeps its place (the order starts at 1)
             'sort_order' => $data['sort_order'] ?? ($group->exists ? $group->sort_order : (OrgGroup::max('sort_order') ?? 0) + 1),
-            'is_active' => $group->type === 'committee' ? $request->boolean('is_active') : true,
+            // Shown or hidden with the button on the page (toggle); a new group starts shown
+            'is_active' => $group->exists ? $group->is_active : true,
         ]);
 
         if ($request->boolean('remove_document') || $request->hasFile('document')) {

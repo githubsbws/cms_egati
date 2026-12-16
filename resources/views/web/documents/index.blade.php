@@ -33,7 +33,7 @@
                             <div class="pub-category-visual pub-rating-medals" aria-hidden="true">
                                 @foreach ($ratings as $agency => $rating)
                                     @if ($rating)
-                                        <span class="pub-rating-medal {{ config('publications.agencies')[$agency] ? 'is-blue' : 'is-gold' }}"><b>{{ $rating->rating }}</b><small>{{ explode(' ', $agency)[0] }} · {{ $shown($rating->year) }}</small></span>
+                                        <span class="pub-rating-medal {{ $agencyFlags[$agency] ? 'is-blue' : 'is-gold' }}"><b>{{ $rating->rating }}</b><small>{{ explode(' ', $agency)[0] }} · {{ $shown($rating->year) }}</small></span>
                                     @endif
                                 @endforeach
                             </div>

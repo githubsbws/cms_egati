@@ -26,6 +26,9 @@
                            @if ($isCurrent) aria-current="page" @endif>
                             {{ $group->nameFor(app()->getLocale(), $defaultLocale) }}
                             <span class="badge rounded-pill ms-1 {{ $isCurrent ? 'text-bg-light' : 'text-bg-primary' }}">{{ $group->members_count }}</span>
+                            @unless ($group->is_active)
+                                <i class="bi bi-eye-slash ms-1" title="{{ __('admin/organization.group_hidden') }}"></i>
+                            @endunless
                         </a>
                     @endforeach
                 </div>
@@ -42,6 +45,12 @@
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <strong>{{ $current->nameFor(app()->getLocale(), $defaultLocale) }}</strong>
                 <div class="d-flex flex-wrap gap-2 ms-auto">
+                    <form method="POST" action="{{ route("admin.organization.{$section}.groups.toggle", $current) }}" class="form-check form-switch mb-0 d-flex align-items-center gap-2">
+                        @csrf
+                        @method('PATCH')
+                        <input class="form-check-input mt-0" type="checkbox" role="switch" id="group-active" data-autosubmit @checked($current->is_active)>
+                        <label class="form-check-label" for="group-active">{{ __('admin/organization.group_show_switch') }}</label>
+                    </form>
                     @if ($current->document_path)
                         <a href="{{ web_file_url($current->document_path) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
                             <i class="bi bi-file-earmark-pdf me-1"></i> {{ __('admin/organization.view_doc') }}

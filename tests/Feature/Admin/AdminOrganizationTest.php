@@ -203,6 +203,37 @@ class AdminOrganizationTest extends TestCase
         $this->get(route('admin.organization.management.groups.create'))->assertNotFound();
     }
 
+    public function test_a_group_can_be_hidden_and_shown_again_and_a_hidden_one_is_not_on_the_website(): void
+    {
+        $management = OrgGroup::where('code', 'management')->firstOrFail();
+        $board = OrgGroup::where('code', 'board')->firstOrFail();
+
+        $this->patch(route('admin.organization.management.groups.toggle', $management))->assertRedirect();
+        $this->assertFalse($management->fresh()->is_active);
+        $this->get('/th/about/management')->assertNotFound();
+
+        $this->patch(route('admin.organization.management.groups.toggle', $management))->assertRedirect();
+        $this->assertTrue($management->fresh()->is_active);
+        $this->get('/th/about/management')->assertOk();
+
+        $this->patch(route('admin.organization.board.groups.toggle', $board))->assertRedirect();
+        $this->get('/th/about/board?committee=audit')->assertOk()->assertDontSee('value="board"', false);
+        $this->get(route('admin.organization.board.index', ['group' => 'board']))->assertOk()->assertSee(__('admin/organization.group_hidden'));
+
+        // Saving the edit form keeps the shown / hidden state
+        $names = ['th' => 'บอร์ด', 'en' => 'Board'];
+        $this->put(route('admin.organization.board.groups.update', $board), ['names' => $names, 'sort_order' => $board->sort_order])->assertRedirect();
+        $this->assertFalse($board->fresh()->is_active);
+    }
+
+    public function test_a_page_cannot_toggle_a_group_of_the_other_page(): void
+    {
+        $board = OrgGroup::where('code', 'board')->firstOrFail();
+
+        $this->patch(route('admin.organization.management.groups.toggle', $board))->assertNotFound();
+        $this->assertTrue($board->fresh()->is_active);
+    }
+
     public function test_group_order_starts_at_one_and_an_empty_order_goes_last(): void
     {
         foreach ([0, -1] as $bad) {

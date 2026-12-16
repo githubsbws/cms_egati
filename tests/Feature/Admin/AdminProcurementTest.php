@@ -197,7 +197,17 @@ class AdminProcurementTest extends TestCase
         $this->put(route('admin.procurement.agency.update', $one->id), ['name' => 'Agency 1'])->assertRedirect();
         $one->refresh();
         $this->assertSame('Agency 1', $one->name);
+        $this->assertNull($one->full_name);
         $this->assertSame('n', $one->is_active);
+
+        // Agencies also have a full name (the name is the short name); the other lists do not
+        $this->put(route('admin.procurement.agency.update', $one->id), ['name' => 'Agency 1', 'full_name' => '  Agency   One Company Limited ', 'is_active' => 1])->assertRedirect();
+        $this->assertSame('Agency One Company Limited', $one->fresh()->full_name);
+        $this->get(route('admin.procurement.agency.index'))->assertOk()->assertSee('Agency One Company Limited');
+        $this->put(route('admin.procurement.agency.update', $one->id), ['name' => 'Agency 1', 'full_name' => ''])->assertRedirect();
+        $this->assertNull($one->fresh()->full_name);
+        $this->put(route('admin.procurement.agency.update', $one->id), ['name' => 'Agency 1', 'is_active' => 0])->assertRedirect();
+        $this->get(route('admin.procurement.method.index'))->assertOk()->assertDontSee(__('admin/procurement.col_full_name'));
 
         $record = ProcurementRecord::create(['type' => 'price', 'fiscal_year' => 2026, 'title' => 'P', 'status' => 'published', 'published_on' => '2026-01-01', 'agency_id' => $one->id]);
         $this->delete(route('admin.procurement.agency.destroy', $one->id))->assertSessionHasErrors();

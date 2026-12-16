@@ -30,6 +30,27 @@ document.addEventListener('DOMContentLoaded', () => {
         syncContentMode();
     }
 
+    // A switch with data-autosubmit sends its form as soon as it changes (inline onchange is blocked by the CSP)
+    document.querySelectorAll('input[data-autosubmit]').forEach((input) => {
+        input.addEventListener('change', () => input.form?.submit());
+    });
+
+    // File inputs that take several files: the browser only says "N files", so list the chosen file names under the input
+    document.querySelectorAll('input[type="file"][multiple]').forEach((input) => {
+        const list = document.createElement('ul');
+        list.className = 'small text-muted mb-2 ps-3 d-none';
+        input.insertAdjacentElement('afterend', list);
+
+        input.addEventListener('change', () => {
+            list.replaceChildren(...Array.from(input.files).map((file) => {
+                const item = document.createElement('li');
+                item.textContent = file.name;
+                return item;
+            }));
+            list.classList.toggle('d-none', input.files.length === 0);
+        });
+    });
+
     // Permission group page: the "select all" box ticks every menu
     const selectAllMenus = document.getElementById('selectAllMenus');
     selectAllMenus?.addEventListener('change', () => {

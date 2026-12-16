@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Publication;
+use App\Models\RatingAgency;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -35,7 +36,7 @@ class SavePublicationRequest extends FormRequest
         ];
 
         if ($type === 'credit') {
-            $rules['agency'] = ['required', Rule::in(array_keys(config('publications.agencies')))];
+            $rules['agency'] = ['required', Rule::in(array_keys(RatingAgency::flags()))];
             $rules['rating'] = ['required', 'string', 'max:20'];
         }
         if ($type === 'finance') {

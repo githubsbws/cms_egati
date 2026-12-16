@@ -141,6 +141,7 @@ return [
             ['key' => 'document_credit', 'code' => 'M09-01', 'route' => 'admin.documents.credit.index', 'active' => ['admin.documents.credit.*']],
             ['key' => 'document_finance', 'code' => 'M09-02', 'route' => 'admin.documents.finance.index', 'active' => ['admin.documents.finance.*']],
             ['key' => 'document_annual', 'code' => 'M09-03', 'route' => 'admin.documents.annual.index', 'active' => ['admin.documents.annual.*']],
+            ['key' => 'document_agency', 'code' => 'M09-04', 'route' => 'admin.documents.agencies.index', 'active' => ['admin.documents.agencies.*']],
         ],
     ],
 
