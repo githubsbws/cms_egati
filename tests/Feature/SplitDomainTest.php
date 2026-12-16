@@ -145,11 +145,13 @@ class SplitDomainTest extends TestCase
         $admin->assertSee('Disallow: /', false)->assertDontSee('Sitemap:', false)->assertDontSee('Allow:', false);
 
         $web = $this->get(self::WEB.'/robots.txt')->assertOk();
+        // The only thing kept from crawlers is the counting link of the recruitment documents
         $web->assertSee('Allow: /', false)
             ->assertSee('Sitemap: '.self::WEB.'/sitemap.xml', false)
-            ->assertDontSee('Disallow:', false)
+            ->assertSee('Disallow: /*/careers/documents/', false)
             ->assertDontSee('/admin', false)
             ->assertDontSee('/login', false);
+        $this->assertSame(1, substr_count($web->getContent(), 'Disallow:'));
     }
 
     public function test_robots_txt_still_closes_the_front_office_when_indexing_is_off(): void

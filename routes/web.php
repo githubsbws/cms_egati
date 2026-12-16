@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BusinessController;
 use App\Http\Controllers\Admin\CareerCategoryController;
 use App\Http\Controllers\Admin\CareerDocumentController;
 use App\Http\Controllers\Admin\CareerJobController;
+use App\Http\Controllers\Admin\CareerReportController;
 use App\Http\Controllers\Admin\EditorImageController;
 use App\Http\Controllers\Admin\EventBannerController;
 use App\Http\Controllers\Admin\HomeAgencyController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\Admin\PublicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Web\AboutController;
 use App\Http\Controllers\Web\BusinessController as WebBusinessController;
+use App\Http\Controllers\Web\CareerDocumentController as WebCareerDocumentController;
 use App\Http\Controllers\Web\CareersController;
 use App\Http\Controllers\Web\ContactController;
 use App\Http\Controllers\Web\DocumentsController;
@@ -120,9 +122,12 @@ Route::prefix('admin')->middleware(['surface:admin', 'auth'])->group(function ()
             Route::put('/{job}', [CareerJobController::class, 'update'])->name('update');
             Route::delete('/{job}', [CareerJobController::class, 'destroy'])->name('destroy');
             Route::post('/{job}/documents', [CareerDocumentController::class, 'store'])->name('documents.store');
+            Route::post('/{job}/reset-downloads', [CareerJobController::class, 'resetDownloads'])->name('reset_downloads');
         });
+        Route::get('/report', CareerReportController::class)->name('report');
         Route::delete('/documents/{document}', [CareerDocumentController::class, 'destroy'])->name('documents.destroy');
         Route::post('/documents/{document}/move', [CareerDocumentController::class, 'move'])->name('documents.move');
+        Route::post('/documents/{document}/reset-downloads', [CareerDocumentController::class, 'resetDownloads'])->name('documents.reset_downloads');
         Route::prefix('categories')->name('categories.')->group(function () {
             Route::get('/', [CareerCategoryController::class, 'index'])->name('index');
             Route::post('/', [CareerCategoryController::class, 'store'])->name('store');
@@ -190,6 +195,7 @@ Route::prefix('admin')->middleware(['surface:admin', 'auth'])->group(function ()
                 $r(Route::get('/members/{member}/edit', [OrgMemberController::class, 'edit'])->name('members.edit'));
                 $r(Route::put('/members/{member}', [OrgMemberController::class, 'update'])->name('members.update'));
                 $r(Route::delete('/members/{member}', [OrgMemberController::class, 'destroy'])->name('members.destroy'));
+                $r(Route::post('/members/{member}/move', [OrgMemberController::class, 'move'])->name('members.move'));
                 $r(Route::get('/groups/create', [OrgGroupController::class, 'create'])->name('groups.create'));
                 $r(Route::post('/groups', [OrgGroupController::class, 'store'])->name('groups.store'));
                 $r(Route::get('/groups/{group}/edit', [OrgGroupController::class, 'edit'])->name('groups.edit'));
@@ -293,6 +299,7 @@ Route::prefix('{locale}')
         Route::get('/documents/{type}', [DocumentsController::class, 'show'])->whereIn('type', ['credit', 'finance', 'annual'])->name('web.documents.show');
         Route::get('/careers', [CareersController::class, 'index'])->name('web.careers');
         Route::get('/careers/{slug}', [CareersController::class, 'show'])->name('web.careers.show');
+        Route::get('/careers/documents/{document}', WebCareerDocumentController::class)->whereNumber('document')->middleware('throttle:60,1')->name('web.careers.document');
         Route::get('/sitemap', [SitemapController::class, 'index'])->name('web.sitemap');
         Route::get('/pdpa-term', [PdpaController::class, 'index'])->name('web.pdpa');
         Route::get('/news', [NewsController::class, 'index'])->name('web.news.index');

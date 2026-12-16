@@ -3,7 +3,6 @@
 @php
     $translation = $job->translationFor($locale, $defaultLocale);
     $title = (string) $translation?->title;
-    $notice = $job->noticeDocument();
     $latest = $job->documents->first();
     $qualifications = $translation?->qualifications ?? [];
     $email = config('careers.hr_email');
@@ -58,18 +57,12 @@
                             @endforeach
                         </ul>
                         <p class="cr-detail-note">{{ __web('careers.this_is_a_summary_of_selected') }}</p>
-                        @if ($notice?->url)
-                            <a class="cr-outline-button" href="{{ $notice->url }}" target="_blank" rel="noopener">{{ __web('careers.read_the_full_recruitment_notice') }} ↗</a>
-                        @endif
                     </section>
                 @else
                     <section class="cr-detail-section">
                         <span class="cr-kicker">POSITION INFORMATION</span>
                         <h2>{{ __web('careers.position_requirements') }}</h2>
                         <p>{{ __web('careers.read_the_full_recruitment_notice_below') }}</p>
-                        @if ($notice?->url)
-                            <a class="cr-outline-button" href="{{ $notice->url }}" target="_blank" rel="noopener">{{ __web('careers.open_recruitment_notice') }} ↗</a>
-                        @endif
                     </section>
                 @endif
 
@@ -84,7 +77,8 @@
                     <div class="cr-document-list">
                         @foreach ($job->documents as $document)
                             @continue(! $document->url)
-                            <a class="cr-document-link" href="{{ $document->url }}" target="_blank" rel="noopener">
+                            {{-- The link goes through the website, which counts the opening and then sends the visitor to the file --}}
+                            <a class="cr-document-link" href="{{ web_url('careers/documents/'.$document->id) }}" target="_blank" rel="noopener nofollow">
                                 <span class="cr-pdf-icon">PDF</span>
                                 <div>
                                     <strong>{{ $document->labelFor($locale, $defaultLocale) }}</strong>

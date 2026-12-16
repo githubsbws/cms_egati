@@ -40,6 +40,7 @@ class OrganizationSeeder extends Seeder
                 $group = $groups[$row['group']];
                 $member = OrgMember::create([
                     'group_id' => $group->id,
+                    'sort_order' => (int) OrgMember::where('group_id', $group->id)->max('sort_order') + 1,
                     'photo_path' => $row['photo'],
                     'is_active' => true,
                 ]);

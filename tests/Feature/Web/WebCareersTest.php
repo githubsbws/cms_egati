@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Web;
 
+use App\Helpers\WebDate;
 use App\Models\CareerCategory;
 use App\Models\CareerJob;
 use Carbon\Carbon;
@@ -69,6 +70,30 @@ class WebCareersTest extends TestCase
         $this->get('/th/careers?q=nothing-matches-this-qwerty')->assertSee('cr-empty', false);
     }
 
+    public function test_a_card_shows_the_closing_date_while_open_and_the_update_date_otherwise(): void
+    {
+        $this->makeJob(['deadline_on' => '2031-05-20', 'updated_on' => '2031-01-11'], 'Zebra open');
+        $this->makeJob(['start_on' => '2020-01-01', 'deadline_on' => '2020-02-01', 'updated_on' => '2031-02-22'], 'Zebra closed');
+        $this->makeJob(['start_on' => '2099-01-01', 'deadline_on' => '2099-02-01', 'updated_on' => '2031-03-03'], 'Zebra upcoming');
+        $this->makeJob(['stage' => 'results', 'deadline_on' => '2031-06-30', 'updated_on' => '2031-04-04'], 'Zebra results');
+
+        $html = $this->get('/en/careers?q=zebra')->assertOk()->getContent();
+        preg_match_all('#<a class="cr-job-card".*?</a>#s', $html, $cards);
+        $cardOf = fn (string $title): string => collect($cards[0])->first(fn (string $card): bool => str_contains($card, $title.' EN')) ?? $this->fail("No card for {$title}");
+        $date = fn (string $day): string => WebDate::plain(Carbon::parse($day));
+
+        $open = $cardOf('Zebra open');
+        $this->assertStringContainsString('Closes '.$date('2031-05-20'), $open);
+        $this->assertStringNotContainsString($date('2031-01-11'), $open);
+
+        foreach (['Zebra closed' => ['2031-02-22', '2020-02-01'], 'Zebra upcoming' => ['2031-03-03', '2099-02-01'], 'Zebra results' => ['2031-04-04', '2031-06-30']] as $title => [$updated, $deadline]) {
+            $card = $cardOf($title);
+            $this->assertStringContainsString('Notice updated '.$date($updated), $card, $title);
+            $this->assertStringNotContainsString('Closes', $card, $title);
+            $this->assertStringNotContainsString($date($deadline), $card, $title);
+        }
+    }
+
     public function test_invalid_filters_are_ignored(): void
     {
         $this->get('/th/careers?status=bogus&category=abc&q[]=x')->assertOk();
@@ -77,11 +102,23 @@ class WebCareersTest extends TestCase
     public function test_position_page_shows_documents_and_the_apply_state(): void
     {
         $open = $this->makeJob();
-        $open->documents()->create(['labels' => ['th' => 'Doc TH', 'en' => 'Doc EN'], 'external_url' => 'https://example.com/a.pdf', 'is_notice' => true, 'sort_order' => 1]);
+        $document = $open->documents()->create(['labels' => ['th' => 'Doc TH', 'en' => 'Doc EN'], 'external_url' => 'https://example.com/a.pdf', 'is_notice' => true, 'sort_order' => 1]);
         $closed = $this->makeJob(['start_on' => '2020-01-01', 'deadline_on' => '2020-02-01'], 'Zebra closed');
 
-        $this->get("/en/careers/{$open->slug}")->assertOk()->assertSee('Doc EN')->assertSee('https://example.com/a.pdf', false)->assertSee('mailto:egati-hr@egati.co.th', false);
+        // The link goes through the website (which counts the opening and then redirects to the file)
+        $this->get("/en/careers/{$open->slug}")->assertOk()->assertSee('Doc EN')->assertSee("/en/careers/documents/{$document->id}", false)->assertDontSee('href="https://example.com/a.pdf"', false)->assertSee('mailto:egati-hr@egati.co.th', false);
         $this->get("/th/careers/{$closed->slug}")->assertOk()->assertDontSee('mailto:egati-hr@egati.co.th?subject', false);
+    }
+
+    public function test_the_position_page_lists_the_documents_in_the_order_set_in_the_back_office_without_a_full_notice_button(): void
+    {
+        $job = $this->makeJob();
+        $job->documents()->create(['labels' => ['th' => 'Doc latest'], 'external_url' => 'https://example.com/latest.pdf', 'sort_order' => 1]);
+        $job->documents()->create(['labels' => ['th' => 'Doc announcement'], 'external_url' => 'https://example.com/announcement.pdf', 'sort_order' => 2]);
+
+        $this->get("/th/careers/{$job->slug}")->assertOk()
+            ->assertSeeInOrder(['Doc latest', 'Doc announcement'])
+            ->assertDontSee('class="cr-outline-button" href="https://example.com', false);
     }
 
     public function test_position_page_for_seeded_notices_and_unknown_slugs(): void

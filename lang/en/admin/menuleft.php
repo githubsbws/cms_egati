@@ -40,7 +40,7 @@ return [
     ],
     'work_us_sub' => [
         'career_jobs' => 'Positions',
-        'career_categories' => 'Job families',
+        'career_categories' => 'Job types',
     ],
     'procurement_sub' => [
         'procurement' => 'Procurement',

@@ -26,6 +26,7 @@ return [
     'action_delete' => 'Delete',
     'action_export' => 'Export',
     'action_view' => 'Open',
+    'action_reset' => 'Reset count',
     'menu_auth' => 'Sign in / out',
     'menu_news' => 'News',
     'menu_procurement' => 'Procurement',

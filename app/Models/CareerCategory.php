@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Job family of a recruitment notice.
+ * Job type of a recruitment notice.
  */
 class CareerCategory extends Model
 {

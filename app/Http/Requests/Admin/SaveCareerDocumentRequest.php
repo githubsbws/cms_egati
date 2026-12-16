@@ -24,7 +24,6 @@ class SaveCareerDocumentRequest extends FormRequest
             'labels.*' => ['nullable', 'string', 'max:255'],
             'file' => ['nullable', 'file', 'mimes:pdf', 'max:'.config('careers.max_document_kb')],
             'external_url' => ['nullable', 'url:http,https', 'max:1000'],
-            'is_notice' => ['nullable', 'boolean'],
         ];
     }
 

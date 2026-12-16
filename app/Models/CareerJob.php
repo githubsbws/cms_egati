@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -68,6 +69,16 @@ class CareerJob extends Model
     }
 
     /**
+     * Every counted opening of the documents of this position.
+     *
+     * @return HasManyThrough<CareerDocumentDownload, CareerJobDocument, $this>
+     */
+    public function downloads(): HasManyThrough
+    {
+        return $this->hasManyThrough(CareerDocumentDownload::class, CareerJobDocument::class, 'job_id', 'document_id');
+    }
+
+    /**
      * Needs the translations relation loaded.
      */
     public function translation(string $locale): ?CareerJobTranslation
@@ -103,11 +114,6 @@ class CareerJob extends Model
             $now->lte($end) => 'open',
             default => 'closed',
         };
-    }
-
-    public function noticeDocument(): ?CareerJobDocument
-    {
-        return $this->documents->firstWhere('is_notice', true) ?? $this->documents->first();
     }
 
     public function auditMenu(): string

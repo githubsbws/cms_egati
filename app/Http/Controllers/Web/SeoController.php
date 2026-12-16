@@ -19,6 +19,9 @@ use Illuminate\Support\Collection;
  */
 class SeoController extends Controller
 {
+    /** The links that count the opening of a recruitment document are for visitors, not for crawlers. */
+    private const DOCUMENT_LINKS = 'Disallow: /*/careers/documents/';
+
     /** Fixed pages of the front office (the path after the language). */
     private const PAGES = ['', 'about', 'about/governance', 'about/csr', 'about/structure', 'business', 'news', 'news/videos', 'careers', 'procurement', 'documents', 'documents/credit', 'documents/finance', 'documents/annual', 'contact', 'pdpa-term'];
 
@@ -32,9 +35,9 @@ class SeoController extends Controller
         if (Surface::isAdmin($request) || ! Seo::indexing()) {
             $lines[] = 'Disallow: /';
         } elseif (Surface::isSplit()) {
-            array_push($lines, 'Allow: /', '', 'Sitemap: '.url('/sitemap.xml'));
+            array_push($lines, 'Allow: /', self::DOCUMENT_LINKS, '', 'Sitemap: '.url('/sitemap.xml'));
         } else {
-            array_push($lines, 'Disallow: /admin', 'Disallow: /login', '', 'Sitemap: '.url('/sitemap.xml'));
+            array_push($lines, 'Disallow: /admin', 'Disallow: /login', self::DOCUMENT_LINKS, '', 'Sitemap: '.url('/sitemap.xml'));
         }
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);

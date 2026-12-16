@@ -13,7 +13,7 @@ class OrgMember extends Model
     use Audited;
     use SoftDeletes;
 
-    protected $fillable = ['group_id', 'photo_path', 'is_active'];
+    protected $fillable = ['group_id', 'sort_order', 'photo_path', 'is_active'];
 
     /**
      * @return array<string, string>

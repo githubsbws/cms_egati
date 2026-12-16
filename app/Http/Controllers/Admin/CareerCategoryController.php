@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Job families used by the recruitment notices. One that positions use is switched off instead of deleted.
+ * Job types used by the recruitment notices. One that positions use is switched off instead of deleted.
  */
 class CareerCategoryController extends Controller
 {

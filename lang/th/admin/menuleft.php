@@ -40,7 +40,7 @@ return [
     ],
     'work_us_sub' => [
         'career_jobs' => 'ตำแหน่งงาน',
-        'career_categories' => 'สายงาน',
+        'career_categories' => 'ประเภทงาน',
     ],
     'procurement_sub' => [
         'procurement' => 'ระบบจัดซื้อจัดจ้าง',

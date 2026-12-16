@@ -92,6 +92,107 @@ class AdminOrganizationTest extends TestCase
             ->assertSessionHasErrors(['translations.th.name', 'translations.th.role']);
     }
 
+    /**
+     * A committee of its own with three people A, B, C added in that order, so the test does not depend on the imported data.
+     *
+     * @return array{0: OrgGroup, 1: array<string, OrgMember>}
+     */
+    protected function committeeWithThreePeople(): array
+    {
+        $group = OrgGroup::create(['code' => 'order-test', 'type' => 'committee', 'sort_order' => (int) OrgGroup::max('sort_order') + 1, 'is_active' => true]);
+        $group->translations()->create(['locale' => 'th', 'name' => 'Order committee TH']);
+
+        $people = [];
+        foreach (['A', 'B', 'C'] as $letter) {
+            $this->post(route('admin.organization.board.members.store'), $this->memberPayload($group->id, ['translations' => [
+                'th' => ['name' => "Order {$letter} TH", 'role' => 'Role'],
+                'en' => ['name' => "Order {$letter}", 'role' => 'Role'],
+            ]]))->assertRedirect();
+            $people[$letter] = OrgMember::where('group_id', $group->id)->latest('id')->firstOrFail();
+        }
+
+        return [$group, $people];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    protected function orderOf(OrgGroup $group): array
+    {
+        return $group->members()->with('translations')->get()->map(fn (OrgMember $member): string => substr((string) $member->translation('en')->name, -1))->all();
+    }
+
+    public function test_people_are_numbered_in_the_order_they_are_added_and_can_be_moved_up_and_down(): void
+    {
+        [$group, $people] = $this->committeeWithThreePeople();
+        $this->assertSame(['A', 'B', 'C'], $this->orderOf($group));
+        $this->assertSame([1, 2, 3], $group->members()->pluck('sort_order')->all());
+
+        $this->get(route('admin.organization.board.index', ['group' => 'order-test']))->assertOk()
+            ->assertSeeInOrder(['Order A TH', 'Order B TH', 'Order C TH'])
+            ->assertSee(route('admin.organization.board.members.move', $people['B']), false);
+
+        $this->post(route('admin.organization.board.members.move', $people['B']), ['direction' => 'up'])->assertRedirect(route('admin.organization.board.index', ['group' => 'order-test']));
+        $this->assertSame(['B', 'A', 'C'], $this->orderOf($group));
+
+        // The first person cannot go higher and the last cannot go lower: nothing changes
+        $this->post(route('admin.organization.board.members.move', $people['B']), ['direction' => 'up'])->assertRedirect();
+        $this->post(route('admin.organization.board.members.move', $people['C']), ['direction' => 'down'])->assertRedirect();
+        $this->assertSame(['B', 'A', 'C'], $this->orderOf($group));
+
+        $this->post(route('admin.organization.board.members.move', $people['A']), ['direction' => 'down'])->assertRedirect();
+        $this->assertSame(['B', 'C', 'A'], $this->orderOf($group));
+        $this->assertSame([1, 2, 3], $group->members()->pluck('sort_order')->all());
+
+        $this->get(route('admin.organization.board.index', ['group' => 'order-test']))->assertSeeInOrder(['Order B TH', 'Order C TH', 'Order A TH']);
+    }
+
+    public function test_the_website_lists_the_people_in_the_order_set_in_the_back_office(): void
+    {
+        [, $people] = $this->committeeWithThreePeople();
+        $this->post(route('admin.organization.board.members.move', $people['C']), ['direction' => 'up'])->assertRedirect();
+        $this->post(route('admin.organization.board.members.move', $people['C']), ['direction' => 'up'])->assertRedirect();
+
+        $this->get('/en/about/board?committee=order-test')->assertOk()->assertSeeInOrder(['Order C', 'Order A', 'Order B']);
+    }
+
+    public function test_deleting_a_person_closes_the_gap_in_the_numbers(): void
+    {
+        [$group, $people] = $this->committeeWithThreePeople();
+
+        $this->delete(route('admin.organization.board.members.destroy', $people['B']))->assertRedirect();
+
+        $this->assertSame(['A', 'C'], $this->orderOf($group));
+        $this->assertSame([1, 2], $group->members()->pluck('sort_order')->all());
+    }
+
+    public function test_a_person_moved_to_another_group_goes_last_there_and_the_old_group_is_renumbered(): void
+    {
+        [$group, $people] = $this->committeeWithThreePeople();
+        $other = OrgGroup::create(['code' => 'order-test-2', 'type' => 'committee', 'sort_order' => (int) OrgGroup::max('sort_order') + 1, 'is_active' => true]);
+        $other->translations()->create(['locale' => 'th', 'name' => 'Other committee TH']);
+        $this->post(route('admin.organization.board.members.store'), $this->memberPayload($other->id, ['translations' => ['en' => ['name' => 'Order X', 'role' => 'Role']]]))->assertRedirect();
+
+        $this->put(route('admin.organization.board.members.update', $people['A']), $this->memberPayload($other->id, ['translations' => ['en' => ['name' => 'Order A']]]))->assertRedirect();
+
+        $this->assertSame(['X', 'A'], $this->orderOf($other));
+        $this->assertSame([1, 2], $other->members()->pluck('sort_order')->all());
+        $this->assertSame(['B', 'C'], $this->orderOf($group));
+        $this->assertSame([1, 2], $group->members()->pluck('sort_order')->all());
+    }
+
+    public function test_a_page_cannot_move_people_of_the_other_page_and_the_direction_is_checked(): void
+    {
+        $managementMember = OrgMember::where('group_id', OrgGroup::where('code', 'management')->value('id'))->firstOrFail();
+        $before = $managementMember->sort_order;
+
+        $this->post(route('admin.organization.board.members.move', $managementMember), ['direction' => 'down'])->assertNotFound();
+        $this->assertSame($before, $managementMember->fresh()->sort_order);
+
+        $this->post(route('admin.organization.management.members.move', $managementMember), ['direction' => 'sideways'])->assertSessionHasErrors('direction');
+        $this->post(route('admin.organization.management.members.move', $managementMember), [])->assertSessionHasErrors('direction');
+    }
+
     public function test_a_page_cannot_touch_groups_of_the_other_page(): void
     {
         $board = OrgGroup::where('code', 'board')->firstOrFail();

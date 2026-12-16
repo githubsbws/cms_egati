@@ -2,7 +2,7 @@
 
 @php
     $pageTitle = __('admin/menuleft.audit_sub.audit_log');
-    $badges = ['login' => 'text-bg-success', 'logout' => 'text-bg-secondary', 'login_failed' => 'text-bg-danger', 'create' => 'text-bg-primary', 'update' => 'text-bg-warning', 'delete' => 'text-bg-danger', 'export' => 'text-bg-info', 'view' => 'text-bg-light border'];
+    $badges = ['login' => 'text-bg-success', 'logout' => 'text-bg-secondary', 'login_failed' => 'text-bg-danger', 'create' => 'text-bg-primary', 'update' => 'text-bg-warning', 'delete' => 'text-bg-danger', 'export' => 'text-bg-info', 'view' => 'text-bg-light border', 'reset' => 'text-bg-secondary'];
 @endphp
 
 @section('title', $pageTitle)

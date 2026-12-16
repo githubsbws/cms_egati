@@ -128,7 +128,18 @@
 
     {{-- Documents --}}
     <div class="card mt-4" id="documents" style="max-width: 960px;">
-        <div class="card-header"><strong>{{ __('admin/careers.documents') }}</strong></div>
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <strong>{{ __('admin/careers.documents') }}</strong>
+            @if ($editing && $job->documents->sum('downloads_count') > 0)
+                <div class="d-flex align-items-center gap-2">
+                    <span class="small text-muted">{{ __('admin/careers.downloads_total', ['count' => number_format($job->documents->sum('downloads_count'))]) }}</span>
+                    <form method="POST" action="{{ route('admin.careers.jobs.reset_downloads', $job) }}" data-confirm="{{ __('admin/careers.confirm_reset_job') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-counterclockwise me-1"></i> {{ __('admin/careers.reset_job_downloads') }}</button>
+                    </form>
+                </div>
+            @endif
+        </div>
         @if (! $editing)
             <div class="card-body text-muted">{{ __('admin/careers.doc_save_first') }}</div>
         @else
@@ -150,11 +161,17 @@
                                 </td>
                                 <td>
                                     <a href="{{ $document->url }}" target="_blank" rel="noopener">{{ $document->labelFor(app()->getLocale(), $defaultLocale) }}</a>
-                                    @if ($document->is_notice)
-                                        <span class="badge text-bg-primary ms-1">{{ __('admin/careers.doc_notice') }}</span>
-                                    @endif
                                     @if ($document->size_mb)
                                         <div class="small text-muted">PDF · {{ $document->size_mb }} MB</div>
+                                    @endif
+                                </td>
+                                <td class="text-end text-nowrap" style="width: 170px;">
+                                    <span class="small text-muted me-1" title="{{ __('admin/careers.col_downloads_file') }}"><i class="bi bi-download me-1"></i>{{ number_format($document->downloads_count) }}</span>
+                                    @if ($document->downloads_count > 0)
+                                        <form method="POST" action="{{ route('admin.careers.documents.reset_downloads', $document) }}" class="d-inline" data-confirm="{{ __('admin/careers.confirm_reset_doc') }}">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="{{ __('admin/careers.reset_downloads') }}"><i class="bi bi-arrow-counterclockwise"></i></button>
+                                        </form>
                                     @endif
                                 </td>
                                 <td class="text-end" style="width: 70px;">
@@ -174,7 +191,8 @@
 
             <form method="POST" action="{{ route('admin.careers.jobs.documents.store', $job) }}" enctype="multipart/form-data" class="card-body border-top">
                 @csrf
-                <h6 class="mb-3">{{ __('admin/careers.add_document') }}</h6>
+                <h6 class="mb-1">{{ __('admin/careers.add_document') }}</h6>
+                <div class="form-text mb-3">{{ __('admin/careers.doc_order_hint') }}</div>
                 <div class="row g-3">
                     @foreach ($languages as $language)
                         <div class="col-md-6">
@@ -199,12 +217,6 @@
                         @error('external_url')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
-                    </div>
-                    <div class="col-12">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="is_notice" value="1" id="doc-notice" @checked(old('is_notice'))>
-                            <label class="form-check-label" for="doc-notice">{{ __('admin/careers.doc_notice') }}</label>
-                        </div>
                     </div>
                 </div>
                 <button type="submit" class="btn btn-outline-primary mt-3"><i class="bi bi-plus-lg me-1"></i> {{ __('admin/careers.add_document') }}</button>

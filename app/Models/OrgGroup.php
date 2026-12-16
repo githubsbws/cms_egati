@@ -41,11 +41,13 @@ class OrgGroup extends Model
     }
 
     /**
+     * The people of the group in the order set in the back office (up / down), then in the order they were added.
+     *
      * @return HasMany<OrgMember, $this>
      */
     public function members(): HasMany
     {
-        return $this->hasMany(OrgMember::class, 'group_id')->orderBy('id');
+        return $this->hasMany(OrgMember::class, 'group_id')->orderBy('sort_order')->orderBy('id');
     }
 
     /**

@@ -26,6 +26,7 @@ return [
     'action_delete' => 'ลบ',
     'action_export' => 'ส่งออก',
     'action_view' => 'เปิดอ่าน',
+    'action_reset' => 'รีเซ็ตยอด',
     'menu_auth' => 'เข้า/ออกระบบ',
     'menu_news' => 'ข่าวสาร',
     'menu_procurement' => 'จัดซื้อจัดจ้าง',

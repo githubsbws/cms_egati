@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class AuditLog extends Model
 {
-    public const ACTIONS = ['login', 'login_failed', 'logout', 'create', 'update', 'delete', 'export', 'view'];
+    public const ACTIONS = ['login', 'login_failed', 'logout', 'create', 'update', 'delete', 'export', 'view', 'reset'];
 
     public const MENUS = ['auth', 'news', 'procurement', 'documents', 'careers', 'business', 'organization', 'content', 'about', 'contact', 'settings', 'permission'];
 

@@ -109,26 +109,115 @@ class AdminCareersTest extends TestCase
         $this->post(route('admin.careers.jobs.documents.store', $job), [
             'labels' => ['th' => 'Notice TH', 'en' => 'Notice EN'],
             'file' => UploadedFile::fake()->create('notice.pdf', 300, 'application/pdf'),
-            'is_notice' => 1,
-        ])->assertSessionHasNoErrors();
+        ])->assertSessionHasNoErrors()->assertSessionHas('success', __('admin/careers.document_added'));
         $this->post(route('admin.careers.jobs.documents.store', $job), [
             'labels' => ['th' => 'Form TH'],
             'external_url' => 'https://example.com/form.pdf',
         ])->assertSessionHasNoErrors();
 
-        [$notice, $form] = $job->documents()->get()->all();
+        // The file added last is at the top: the notice, added first, is at the bottom
+        [$form, $notice] = $job->documents()->get()->all();
+        $this->assertSame('Form TH', $form->labelFor('th', 'th'));
+        $this->assertSame([1, 2], $job->documents()->pluck('sort_order')->all());
         $this->publicDisk()->assertExists($notice->file_path);
         $this->assertGreaterThan(0, $notice->size_bytes);
-        $this->assertTrue($notice->is_notice);
+        $this->assertFalse($notice->is_notice);
+        $this->get(route('admin.careers.jobs.edit', $job))->assertOk()->assertDontSee('name="is_notice"', false)->assertSee(__('admin/careers.doc_order_hint'));
         $this->assertSame('https://example.com/form.pdf', $form->url);
         $this->assertSame('Form TH', $form->labelFor('en', 'th'));
 
-        $this->post(route('admin.careers.documents.move', $form), ['direction' => 'up']);
-        $this->assertSame([$form->id, $notice->id], $job->documents()->pluck('id')->all());
+        // A third file goes to the top and the others move down one place; the arrows still reorder
+        $this->post(route('admin.careers.jobs.documents.store', $job), ['labels' => ['th' => 'Latest TH'], 'external_url' => 'https://example.com/latest.pdf'])->assertSessionHasNoErrors();
+        $latest = $job->documents()->first();
+        $this->assertSame('Latest TH', $latest->labelFor('th', 'th'));
+        $this->assertSame([$latest->id, $form->id, $notice->id], $job->documents()->pluck('id')->all());
+        $this->assertSame([1, 2, 3], $job->documents()->pluck('sort_order')->all());
+
+        $this->post(route('admin.careers.documents.move', $notice), ['direction' => 'up']);
+        $this->assertSame([$latest->id, $notice->id, $form->id], $job->documents()->pluck('id')->all());
 
         $this->delete(route('admin.careers.documents.destroy', $notice));
         $this->publicDisk()->assertMissing($notice->file_path);
-        $this->assertSame(1, CareerJobDocument::where('job_id', $job->id)->count());
+        $this->assertSame(2, CareerJobDocument::where('job_id', $job->id)->count());
+    }
+
+    public function test_the_list_can_be_filtered_by_word_year_job_family_status_and_display(): void
+    {
+        $family = CareerCategory::create(['name' => 'Filter family', 'name_en' => 'Filter family EN', 'sort_order' => 99, 'is_active' => true]);
+        $other = CareerCategory::where('id', '!=', $family->id)->firstOrFail();
+        $make = function (string $slug, array $attributes = [], ?CareerCategory $category = null) use ($other): CareerJob {
+            $job = CareerJob::create(array_merge(['slug' => $slug, 'category_id' => ($category ?? $other)->id, 'vacancies' => 1, 'start_on' => today()->subDay(), 'deadline_on' => today()->addWeek(), 'updated_on' => today(), 'is_published' => true], $attributes));
+            $job->translations()->create(['locale' => 'th', 'title' => 'Filter '.$slug]);
+
+            return $job;
+        };
+        $open = $make('f-open', [], $family);                                                                          // open now, in the family
+        $upcoming = $make('f-upcoming', ['start_on' => today()->addMonth(), 'deadline_on' => today()->addMonths(2)]);
+        $closed = $make('f-closed', ['start_on' => '2020-01-01', 'deadline_on' => '2020-02-01', 'is_published' => false]);
+        $assessment = $make('f-assessment', ['start_on' => '2020-01-01', 'deadline_on' => '2020-02-01', 'stage' => 'assessment']);
+        $results = $make('f-results', ['start_on' => '2019-05-01', 'deadline_on' => '2019-06-01', 'stage' => 'results']);
+        $mine = collect([$open, $upcoming, $closed, $assessment, $results])->pluck('id');
+
+        $found = fn (array $filters): array => $this->get(route('admin.careers.jobs.index', $filters))->assertOk()->assertSessionHasNoErrors()->viewData('jobs')->pluck('id')->intersect($mine)->sort()->values()->all();
+        $ids = fn (CareerJob ...$jobs): array => collect($jobs)->pluck('id')->sort()->values()->all();
+
+        $this->assertSame($ids($open, $upcoming, $closed, $assessment, $results), $found([]));
+        $this->assertSame($ids($open), $found(['status' => 'open']));
+        $this->assertSame($ids($upcoming), $found(['status' => 'upcoming']));
+        $this->assertSame($ids($closed), $found(['status' => 'closed']));
+        $this->assertSame($ids($assessment), $found(['status' => 'assessment']));
+        $this->assertSame($ids($results), $found(['status' => 'results']));
+        $this->assertSame($ids($open), $found(['category' => $family->id]));
+        $this->assertSame($ids($closed), $found(['display' => 'hidden']));
+        $this->assertSame($ids($open, $upcoming, $assessment, $results), $found(['display' => 'shown']));
+        $this->assertSame($ids($closed, $assessment), $found(['year' => 2020]));
+        $this->assertSame($ids($results), $found(['year' => 2019]));
+        $this->assertSame($ids($open), $found(['year' => today()->year, 'category' => $family->id, 'status' => 'open', 'display' => 'shown']));
+        $this->assertSame([], $found(['category' => $family->id, 'status' => 'closed']));
+
+        // The years offered are the years applications open
+        $years = $this->get(route('admin.careers.jobs.index'))->viewData('years')->all();
+        $this->assertContains(2019, $years);
+        $this->assertContains(2020, $years);
+
+        foreach ([['status' => 'bogus'], ['display' => 'maybe'], ['year' => 'abc'], ['category' => 'abc']] as $bad) {
+            $this->get(route('admin.careers.jobs.index', $bad))->assertSessionHasErrors(array_key_first($bad));
+        }
+    }
+
+    public function test_the_list_can_be_searched_by_title_department_and_web_address(): void
+    {
+        $make = function (string $slug, string $title, ?string $department = null, ?string $titleEn = null): CareerJob {
+            $job = CareerJob::create(['slug' => $slug, 'category_id' => CareerCategory::firstOrFail()->id, 'vacancies' => 1, 'start_on' => '2026-11-01', 'deadline_on' => '2026-12-01', 'updated_on' => '2026-11-01']);
+            $job->translations()->create(['locale' => 'th', 'title' => $title, 'department' => $department]);
+            $job->translations()->create(['locale' => 'en', 'title' => $titleEn ?? $title]);
+
+            return $job;
+        };
+        $byTitle = $make('find-a', 'Zebra wrangler');
+        $byEnglishTitle = $make('find-b', 'Other TH', null, 'Quokka keeper');
+        $byDepartment = $make('find-c', 'Another TH', 'Meerkat unit');
+        $bySlug = $make('unique-slug-xyz', 'Plain TH');
+        $all = [$byTitle, $byEnglishTitle, $byDepartment, $bySlug];
+
+        $found = fn (string $q): array => $this->get(route('admin.careers.jobs.index', ['q' => $q]))->assertOk()->viewData('jobs')->pluck('id')->intersect(collect($all)->pluck('id'))->values()->all();
+
+        $this->assertSame([$byTitle->id], $found('wrangler'));
+        $this->assertSame([$byTitle->id], $found('ZEBRA WRANG'));
+        $this->assertSame([$byEnglishTitle->id], $found('quokka'));
+        $this->assertSame([$byDepartment->id], $found('meerkat'));
+        $this->assertSame([$bySlug->id], $found('unique-slug'));
+        $this->assertEqualsCanonicalizing(collect($all)->pluck('id')->all(), $found(''));
+
+        // % and _ are plain characters, not wildcards
+        $this->assertSame([], $found('%'));
+        $this->assertSame([], $found('_'));
+
+        $page = $this->get(route('admin.careers.jobs.index', ['q' => 'nothing-qwerty-zzz']))->assertOk();
+        $this->assertCount(0, $page->viewData('jobs'));
+        $page->assertSee(__('admin/common.no_data'))->assertSee('value="nothing-qwerty-zzz"', false);
+
+        $this->get(route('admin.careers.jobs.index', ['q' => str_repeat('x', 101)]))->assertSessionHasErrors('q');
     }
 
     public function test_document_validation(): void

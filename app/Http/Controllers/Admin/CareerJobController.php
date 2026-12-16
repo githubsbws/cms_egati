@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\Audit;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveCareerJobRequest;
 use App\Models\CareerCategory;
+use App\Models\CareerDocumentDownload;
 use App\Models\CareerJob;
 use App\Models\Language;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -18,10 +21,42 @@ use Illuminate\Support\Str;
  */
 class CareerJobController extends Controller
 {
-    public function index(): View
+    /**
+     * The list can be filtered like the procurement lists: by a word in the title, department or web address of the position
+     * (any language), by the year applications open, the job type, the status shown on the website and whether it is shown at all.
+     * The status follows the dates and the stage (see CareerJob::status), so it is checked on the loaded rows.
+     */
+    public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'year' => ['nullable', 'integer', 'between:2000,2200'],
+            'category' => ['nullable', 'integer'],
+            'status' => ['nullable', 'in:open,upcoming,closed,assessment,results'],
+            'display' => ['nullable', 'in:shown,hidden'],
+        ]);
+
+        $jobs = CareerJob::query()
+            ->with(['translations', 'category'])
+            ->withCount(['documents', 'downloads'])
+            ->when($filters['year'] ?? null, fn ($query, $year) => $query->whereYear('start_on', $year))
+            ->when($filters['category'] ?? null, fn ($query, $id) => $query->where('category_id', $id))
+            ->when($filters['display'] ?? null, fn ($query, $display) => $query->where('is_published', $display === 'shown'))
+            ->when($filters['q'] ?? null, function ($query, string $term) {
+                $like = '%'.addcslashes($term, '%_\\').'%';
+                $query->where(fn ($match) => $match
+                    ->where('slug', 'ILIKE', $like)
+                    ->orWhereHas('translations', fn ($translation) => $translation->where('title', 'ILIKE', $like)->orWhere('department', 'ILIKE', $like)));
+            })
+            ->orderByDesc('updated_on')
+            ->orderByDesc('id')
+            ->get()
+            ->when($filters['status'] ?? null, fn ($jobs, string $status) => $jobs->filter(fn (CareerJob $job): bool => $job->status() === $status)->values());
+
         return view('admin.careers.jobs', [
-            'jobs' => CareerJob::query()->with(['translations', 'category'])->withCount('documents')->orderByDesc('updated_on')->orderByDesc('id')->get(),
+            'jobs' => $jobs,
+            'years' => CareerJob::query()->selectRaw('extract(year from start_on)::int as year')->distinct()->orderByDesc('year')->pluck('year'),
+            'categories' => CareerCategory::query()->orderBy('sort_order')->orderBy('id')->get(),
             'defaultLocale' => Language::defaultCode(),
         ]);
     }
@@ -40,7 +75,19 @@ class CareerJobController extends Controller
 
     public function edit(CareerJob $job): View
     {
-        return $this->form($job->load(['translations', 'documents']));
+        return $this->form($job->load(['translations', 'documents' => fn ($query) => $query->withCount('downloads')]));
+    }
+
+    /**
+     * Set the count of every file of the position back to 0 (the counted openings are deleted, so they also leave the report).
+     */
+    public function resetDownloads(CareerJob $job): RedirectResponse
+    {
+        $count = $job->downloads()->count();
+        CareerDocumentDownload::whereIn('document_id', $job->documents()->reorder()->select('id'))->delete();
+        Audit::log('reset', 'careers', (string) $job->slug.' ('.$count.')', $job);
+
+        return redirect()->to(route('admin.careers.jobs.edit', $job).'#documents')->with('success', __('admin/careers.downloads_reset'));
     }
 
     public function update(SaveCareerJobRequest $request, CareerJob $job): RedirectResponse

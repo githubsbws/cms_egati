@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A file of a recruitment notice: an uploaded PDF, or a link to a file on another website.
@@ -29,6 +30,16 @@ class CareerJobDocument extends Model
     public function job(): BelongsTo
     {
         return $this->belongsTo(CareerJob::class, 'job_id');
+    }
+
+    /**
+     * The times visitors opened this file (see the counting route of the website).
+     *
+     * @return HasMany<CareerDocumentDownload, $this>
+     */
+    public function downloads(): HasMany
+    {
+        return $this->hasMany(CareerDocumentDownload::class, 'document_id');
     }
 
     /**

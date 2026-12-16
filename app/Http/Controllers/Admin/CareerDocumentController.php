@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\Audit;
 use App\Helpers\UploadHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveCareerDocumentRequest;
@@ -28,20 +29,36 @@ class CareerDocumentController extends Controller
             }
         }
 
+        // The newest file goes to the top of the list: the others move down one place
         $document = new CareerJobDocument([
             'labels' => $labels,
             'external_url' => $request->hasFile('file') ? null : ($data['external_url'] ?? null),
-            'is_notice' => $request->boolean('is_notice'),
-            'sort_order' => (int) $job->documents()->max('sort_order') + 1,
+            'sort_order' => 1,
         ]);
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $document->file_path = UploadHelper::store($file, 'careers');
             $document->size_bytes = $file->getSize();
         }
-        $job->documents()->save($document);
+        DB::transaction(function () use ($job, $document): void {
+            CareerJobDocument::where('job_id', $job->id)->increment('sort_order');
+            $job->documents()->save($document);
+        });
 
-        return $this->back($job, 'saved');
+        return $this->back($job, 'document_added');
+    }
+
+    /**
+     * Set the count of one file back to 0 (its counted openings are deleted, so they also leave the report).
+     */
+    public function resetDownloads(CareerJobDocument $document): RedirectResponse
+    {
+        $job = $document->job ?? abort(404);
+        $count = $document->downloads()->count();
+        $document->downloads()->delete();
+        Audit::log('reset', 'careers', $document->labelFor((string) Language::defaultCode(), (string) Language::defaultCode()).' ('.$count.')', $job);
+
+        return $this->back($job, 'downloads_reset');
     }
 
     public function destroy(CareerJobDocument $document): RedirectResponse

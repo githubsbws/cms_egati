@@ -11,6 +11,7 @@ use App\Models\OrgMember;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -73,8 +74,42 @@ class OrgMemberController extends Controller
         abort_unless($groups->contains('id', $member->group_id), 404);
         $code = $groups->firstWhere('id', $member->group_id)->code;
         $member->delete();
+        $this->renumber((int) $member->group_id);
 
         return redirect()->route("admin.organization.{$section}.index", ['group' => $code])->with('success', __('admin/organization.deleted'));
+    }
+
+    /**
+     * Swap with the neighbour above or below in the same group, then keep the order as 1..n.
+     */
+    public function move(Request $request, OrgMember $member, string $section): RedirectResponse
+    {
+        $groups = $this->groups($section);
+        abort_unless($groups->contains('id', $member->group_id), 404);
+        $direction = $request->validate(['direction' => ['required', 'in:up,down']])['direction'];
+
+        $ids = OrgMember::where('group_id', $member->group_id)->orderBy('sort_order')->orderBy('id')->pluck('id')->all();
+        $position = array_search($member->id, $ids, true);
+        $target = $direction === 'up' ? $position - 1 : $position + 1;
+
+        if ($position !== false && isset($ids[$target])) {
+            [$ids[$position], $ids[$target]] = [$ids[$target], $ids[$position]];
+            foreach ($ids as $index => $id) {
+                OrgMember::whereKey($id)->update(['sort_order' => $index + 1]);
+            }
+        }
+
+        return redirect()->route("admin.organization.{$section}.index", ['group' => $groups->firstWhere('id', $member->group_id)->code]);
+    }
+
+    /**
+     * Number the people of a group 1..n again, keeping their order.
+     */
+    protected function renumber(int $groupId): void
+    {
+        foreach (OrgMember::where('group_id', $groupId)->orderBy('sort_order')->orderBy('id')->pluck('id') as $index => $id) {
+            OrgMember::whereKey($id)->update(['sort_order' => $index + 1]);
+        }
     }
 
     /**
@@ -102,16 +137,26 @@ class OrgMemberController extends Controller
     protected function save(SaveOrgMemberRequest $request, OrgMember $member): OrgMember
     {
         $data = $request->validated();
+        $oldGroupId = $member->exists ? (int) $member->group_id : null;
         $member->fill([
             'group_id' => $data['group_id'],
             'is_active' => $request->boolean('is_active'),
         ]);
+
+        // A new person, or one moved to another group, goes to the end of that group
+        $groupChanged = $oldGroupId !== null && $oldGroupId !== (int) $data['group_id'];
+        if (! $member->exists || $groupChanged) {
+            $member->sort_order = (int) OrgMember::where('group_id', $data['group_id'])->max('sort_order') + 1;
+        }
 
         if ($request->boolean('remove_photo') || $request->hasFile('photo')) {
             UploadHelper::delete($member->photo_path);
             $member->photo_path = $request->hasFile('photo') ? UploadHelper::store($request->file('photo'), 'organization') : null;
         }
         $member->save();
+        if ($groupChanged) {
+            $this->renumber($oldGroupId);
+        }
 
         foreach (Language::active()->pluck('code') as $locale) {
             $row = $data['translations'][$locale] ?? [];

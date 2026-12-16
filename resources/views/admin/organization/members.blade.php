@@ -67,6 +67,7 @@
                     <table class="table table-bordered table-striped align-middle mb-0">
                         <thead>
                             <tr>
+                                <th style="width: 120px;">{{ __('admin/organization.col_order') }}</th>
                                 <th style="width: 90px;">{{ __('admin/organization.col_photo') }}</th>
                                 <th>{{ __('admin/organization.col_name') }}</th>
                                 <th>{{ __('admin/organization.col_role') }}</th>
@@ -80,6 +81,20 @@
                                     $translation = $member->translation(app()->getLocale()) ?? $member->translation($defaultLocale) ?? $member->translations->first();
                                 @endphp
                                 <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="text-muted">{{ $loop->iteration }}</span>
+                                            <div class="btn-group btn-group-sm">
+                                                @foreach (['up' => 'bi-arrow-up', 'down' => 'bi-arrow-down'] as $direction => $icon)
+                                                    <form method="POST" action="{{ route("admin.organization.{$section}.members.move", $member) }}">
+                                                        @csrf
+                                                        <input type="hidden" name="direction" value="{{ $direction }}">
+                                                        <button type="submit" class="btn btn-outline-secondary" title="{{ __("admin/organization.move_{$direction}") }}" @disabled(($direction === 'up' && $loop->parent->first) || ($direction === 'down' && $loop->parent->last))><i class="bi {{ $icon }}"></i></button>
+                                                    </form>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </td>
                                     <td>
                                         @if ($member->photo_url)
                                             <img src="{{ $member->photo_url }}" alt="" class="img-thumbnail" style="width: 60px; height: 60px; object-fit: cover;">
@@ -107,7 +122,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">{{ __('admin/organization.no_people') }}</td>
+                                    <td colspan="6" class="text-center text-muted py-4">{{ __('admin/organization.no_people') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
