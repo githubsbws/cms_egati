@@ -12,6 +12,8 @@ return [
     'search_placeholder' => 'Search...',
     'cannot_edit' => 'Cannot edit',
     'cannot_delete' => 'Cannot delete',
+    'order_hint' => 'Do not enter 0 and do not repeat a number. Start at 1. Smaller numbers appear first. Leave empty to go last.',
+    'order_taken' => 'Another item already uses this order. Please enter a different number.',
     'confirm_delete' => 'Confirm delete',
     'confirm_delete_message' => 'Are you sure you want to delete this item?',
     'profile' => 'Profile',

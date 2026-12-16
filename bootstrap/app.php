@@ -4,8 +4,10 @@ use App\Http\Middleware\CheckIdleTimeout;
 // use App\Http\Middleware\EnsureIsAdmin;
 use App\Http\Middleware\EnsureMenuPermission;
 use App\Http\Middleware\EnsureSingleSession;
+use App\Http\Middleware\EnsureSurface;
 use App\Http\Middleware\SetAdminLocale;
 use App\Http\Middleware\SetWebLocale;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -29,7 +31,11 @@ return Application::configure(basePath: dirname(__DIR__))
             // 'ensureIsAdmin' => EnsureIsAdmin::class,
             'menu.permission' => EnsureMenuPermission::class,
             'web.locale' => SetWebLocale::class,
+            'surface' => EnsureSurface::class,
         ]);
+
+        // Check the host before "auth", so the wrong host gets a 404 and not a redirect to the login page
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: EnsureSurface::class);
 
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/admin');

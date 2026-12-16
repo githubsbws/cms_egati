@@ -64,6 +64,9 @@
                                                 <label for="menu_{{ $adminMenu->id }}" class="form-check-label mb-0">
                                                     @if ($code = \App\Helpers\MenuCode::forMenu($adminMenu->id))<span class="badge text-bg-primary font-monospace me-1">{{ $code }}</span>@endif{{ $adminMenu->label }}
                                                 </label>
+                                                @if ($openChildren = \App\Helpers\PermissionHelper::openChildLabels($adminMenu->id))
+                                                    <small class="text-muted ms-2">({{ __('admin/permission.open_child_note', ['menu' => implode(', ', $openChildren)]) }})</small>
+                                                @endif
                                             </td>
                                         </tr>
                                     @empty

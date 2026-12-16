@@ -87,7 +87,8 @@ class OrgGroupController extends Controller
     {
         $data = $request->validated();
         $group->fill([
-            'sort_order' => $data['sort_order'] ?? 0,
+            // Left empty: a new group goes last, an existing one keeps its place (the order starts at 1)
+            'sort_order' => $data['sort_order'] ?? ($group->exists ? $group->sort_order : (OrgGroup::max('sort_order') ?? 0) + 1),
             'is_active' => $group->type === 'committee' ? $request->boolean('is_active') : true,
         ]);
 

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Web;
 
 use App\Helpers\Seo;
+use App\Helpers\Surface;
 use App\Http\Controllers\Controller;
 use App\Models\Business;
 use App\Models\CareerJob;
 use App\Models\Language;
 use App\Models\OrgGroup;
 use App\Models\Post;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 
@@ -20,20 +22,31 @@ class SeoController extends Controller
     /** Fixed pages of the front office (the path after the language). */
     private const PAGES = ['', 'about', 'about/governance', 'about/csr', 'about/structure', 'business', 'news', 'news/videos', 'careers', 'procurement', 'documents', 'documents/credit', 'documents/finance', 'documents/annual', 'contact', 'pdpa-term'];
 
-    public function robots(): Response
+    /**
+     * The back office host (when the hosts are split) is closed to search engines. On the front office the admin
+     * paths are listed only while both sides share one host; on its own host they are not there to hide.
+     */
+    public function robots(Request $request): Response
     {
         $lines = ['User-agent: *'];
-        if (Seo::indexing()) {
-            array_push($lines, 'Disallow: /admin', 'Disallow: /login', '', 'Sitemap: '.url('/sitemap.xml'));
-        } else {
+        if (Surface::isAdmin($request) || ! Seo::indexing()) {
             $lines[] = 'Disallow: /';
+        } elseif (Surface::isSplit()) {
+            array_push($lines, 'Allow: /', '', 'Sitemap: '.url('/sitemap.xml'));
+        } else {
+            array_push($lines, 'Disallow: /admin', 'Disallow: /login', '', 'Sitemap: '.url('/sitemap.xml'));
         }
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
-    public function sitemap(): Response
+    /**
+     * Pages of the front office only: the back office host has no sitemap.
+     */
+    public function sitemap(Request $request): Response
     {
+        abort_if(Surface::isAdmin($request), 404);
+
         $locales = Language::active()->orderBy('sort_order')->pluck('code');
         $pages = collect(self::PAGES);
         foreach (['board', 'management'] as $section) {

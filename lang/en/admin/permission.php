@@ -20,4 +20,5 @@ return [
     'search_name_placeholder' => 'Search by full name',
     'select_group' => 'Select a group',
     'super_group_only' => 'Only a superuser can assign this group.',
+    'open_child_note' => 'If not ticked, only the sub menu :menu is visible',
 ];

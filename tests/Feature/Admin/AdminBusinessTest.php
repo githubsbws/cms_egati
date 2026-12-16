@@ -44,7 +44,8 @@ class AdminBusinessTest extends TestCase
     public function test_the_seeded_businesses_show_on_the_list_and_their_pages_in_both_languages(): void
     {
         $this->get('/th/business')->assertOk()->assertSee('น้ำเงี้ยบ')->assertSee('Hou Ju Energy Technology Corporation')->assertSee('Adaro');
-        $this->get('/en/business')->assertOk()->assertSee('Nam Ngiep 1 Power Company Limited')->assertSee('Showing 3 businesses');
+        // The database is shared, so the count is read from it and not fixed at the three seeded businesses
+        $this->get('/en/business')->assertOk()->assertSee('Nam Ngiep 1 Power Company Limited')->assertSee('Showing '.Business::active()->count().' businesses');
         $this->get('/en/business/namngiep')->assertOk()->assertSee('291 MW')->assertSee('Explore our other businesses');
         $this->get('/th/business/houju')->assertOk()->assertSee('Yuan-Yu Solar Energy')->assertSee('MP Energy');
         $this->get('/th/business/unknown')->assertNotFound();
@@ -55,15 +56,17 @@ class AdminBusinessTest extends TestCase
         $this->get(route('admin.business.index'))->assertOk()->assertSee('/business/namngiep');
         $this->get(route('admin.business.create'))->assertOk();
 
+        $activeBefore = Business::active()->count();
+        $lastOrder = (int) Business::max('sort_order');
         $this->post(route('admin.business.store'), $this->payload() + ['image' => UploadedFile::fake()->image('wind.jpg')])->assertRedirect(route('admin.business.index'));
         $business = Business::where('slug', 'test-wind')->firstOrFail();
         $this->assertSame('VN', $business->code);
-        $this->assertSame(4, $business->sort_order);
+        $this->assertSame($lastOrder + 1, $business->sort_order);
         $this->assertStringStartsWith('business/', $business->image_path);
         $this->assertSame('ข้อความ ทดสอบ', $business->translation('th')->copy);
         $this->assertCount(1, $business->translation('th')->facts);
 
-        $this->get('/en/business')->assertSee('Test Wind')->assertSee('Showing 4 businesses');
+        $this->get('/en/business')->assertSee('Test Wind')->assertSee('Showing '.($activeBefore + 1).' businesses');
         $this->get('/en/business/test-wind')->assertOk()->assertSee('Overview text')->assertSee('Vietnam');
 
         $this->get(route('admin.business.edit', $business))->assertOk()->assertSee('ลมทดสอบ');

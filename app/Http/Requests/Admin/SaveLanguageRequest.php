@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Language;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -24,7 +25,8 @@ class SaveLanguageRequest extends FormRequest
      */
     public function rules(): array
     {
-        $creating = $this->route('language') === null;
+        $language = $this->route('language');
+        $creating = $language === null;
 
         return [
             'code' => $creating
@@ -33,12 +35,20 @@ class SaveLanguageRequest extends FormRequest
             'name' => ['required', 'string', 'max:100'],
             'native_name' => ['required', 'string', 'max:100'],
             'direction' => ['required', Rule::in(['ltr', 'rtl'])],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sort_order' => ['nullable', 'integer', 'min:1', 'max:999', Rule::unique('languages', 'sort_order')->ignore($language instanceof Language ? $language->code : null, 'code')],
             'is_active' => ['nullable', 'boolean'],
             'is_default' => ['nullable', 'boolean'],
             'flag' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
             'remove_flag' => ['nullable', 'boolean'],
             'json_file' => ['nullable', 'file', 'mimetypes:application/json,text/plain', 'max:1024'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['sort_order.unique' => __('admin/common.order_taken')];
     }
 }

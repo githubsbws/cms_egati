@@ -102,6 +102,34 @@ class AdminOrganizationTest extends TestCase
         $this->get(route('admin.organization.management.groups.create'))->assertNotFound();
     }
 
+    public function test_group_order_starts_at_one_and_an_empty_order_goes_last(): void
+    {
+        foreach ([0, -1] as $bad) {
+            $this->post(route('admin.organization.board.groups.store'), ['names' => ['th' => 'Order TH', 'en' => 'Order check'], 'sort_order' => $bad, 'is_active' => 1])
+                ->assertSessionHasErrors('sort_order');
+        }
+
+        $last = (int) OrgGroup::max('sort_order');
+        $this->post(route('admin.organization.board.groups.store'), ['names' => ['th' => 'Order TH', 'en' => 'Order check'], 'is_active' => 1])->assertRedirect();
+        $this->assertSame($last + 1, OrgGroup::where('type', 'committee')->latest('id')->firstOrFail()->sort_order);
+    }
+
+    public function test_group_order_cannot_repeat_the_number_of_another_group_of_the_board(): void
+    {
+        $taken = (int) OrgGroup::forSection('board')->orderBy('sort_order')->value('sort_order');
+        $names = ['th' => 'Repeat TH', 'en' => 'Repeat check'];
+
+        $this->post(route('admin.organization.board.groups.store'), ['names' => $names, 'sort_order' => $taken, 'is_active' => 1])->assertSessionHasErrors('sort_order');
+
+        $free = (int) OrgGroup::forSection('board')->max('sort_order') + 1;
+        $this->post(route('admin.organization.board.groups.store'), ['names' => $names, 'sort_order' => $free, 'is_active' => 1])->assertRedirect();
+        $group = OrgGroup::where('type', 'committee')->where('sort_order', $free)->firstOrFail();
+
+        // Its own number is fine when it is saved again; another group's number is not
+        $this->put(route('admin.organization.board.groups.update', $group), ['names' => $names, 'sort_order' => $free, 'is_active' => 1])->assertRedirect();
+        $this->put(route('admin.organization.board.groups.update', $group), ['names' => $names, 'sort_order' => $taken, 'is_active' => 1])->assertSessionHasErrors('sort_order');
+    }
+
     public function test_committee_can_be_created_with_a_document_and_deleted_when_empty(): void
     {
         $this->post(route('admin.organization.board.groups.store'), [

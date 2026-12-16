@@ -220,6 +220,36 @@ class AdminNewsTest extends TestCase
         $this->assertDatabaseHas('categories', ['id' => $category->id]);
     }
 
+    public function test_category_order_starts_at_one_and_an_empty_order_goes_last(): void
+    {
+        foreach ([0, -1] as $bad) {
+            $this->post(route('admin.news.category.store'), ['names' => ['th' => 'x', 'en' => 'Order check'], 'accent_color' => '#112233', 'sort_order' => $bad])
+                ->assertSessionHasErrors('sort_order');
+        }
+
+        $last = (int) Category::max('sort_order');
+        $this->post(route('admin.news.category.store'), ['names' => ['th' => 'x', 'en' => 'Order check'], 'accent_color' => '#112233'])->assertRedirect();
+        $created = Category::whereHas('translations', fn ($query) => $query->where('name', 'Order check'))->latest('id')->firstOrFail();
+        $this->assertSame($last + 1, $created->sort_order);
+    }
+
+    public function test_category_order_cannot_repeat_the_number_of_another_category(): void
+    {
+        $taken = (int) Category::orderBy('sort_order')->value('sort_order');
+        $names = ['th' => 'x', 'en' => 'Repeat check'];
+
+        $this->post(route('admin.news.category.store'), ['names' => $names, 'accent_color' => '#112233', 'sort_order' => $taken])->assertSessionHasErrors('sort_order');
+        $this->assertDatabaseMissing('category_translations', ['name' => 'Repeat check']);
+
+        $this->post(route('admin.news.category.store'), ['names' => $names, 'accent_color' => '#112233', 'sort_order' => (int) Category::max('sort_order') + 1])->assertRedirect();
+        $created = Category::whereHas('translations', fn ($query) => $query->where('name', 'Repeat check'))->latest('id')->firstOrFail();
+
+        // Its own number is fine when it is saved again; another category's number is not
+        $payload = ['names' => $names, 'accent_color' => '#112233'];
+        $this->put(route('admin.news.category.update', $created), $payload + ['sort_order' => $created->sort_order])->assertRedirect();
+        $this->put(route('admin.news.category.update', $created), $payload + ['sort_order' => $taken])->assertSessionHasErrors('sort_order');
+    }
+
     public function test_category_color_must_be_a_hex_value(): void
     {
         $this->post(route('admin.news.category.store'), ['names' => ['th' => 'x'], 'accent_color' => 'red'])

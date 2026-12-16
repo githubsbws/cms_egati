@@ -38,16 +38,19 @@ use App\Http\Controllers\Web\SitemapController;
 use App\Http\Middleware\SetAdminLocale;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [HomeController::class, 'redirectToDefault'])->name('web.root');
+// The front office and the back office can use different hosts (WEB_HOST / ADMIN_HOST in .env, see App\Helpers\Surface).
+// 'surface:admin' and 'surface:web' answer 404 on the other host; 'surface:any' is for the URLs both hosts have (/, robots.txt, sitemap.xml),
+// where the controller does what the host needs. With the split off the middleware does nothing.
+Route::get('/', [HomeController::class, 'redirectToDefault'])->middleware('surface:any')->name('web.root');
 
-Route::middleware('guest')->group(function () {
+Route::middleware(['surface:admin', 'guest'])->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
 });
 
-Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
+Route::post('/logout', [LoginController::class, 'logout'])->middleware(['surface:admin', 'auth'])->name('logout');
 
-Route::prefix('admin')->middleware('auth')->group(function () {
+Route::prefix('admin')->middleware(['surface:admin', 'auth'])->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('admin.home');
 
     // Own profile and password: any signed-in user, no menu permission
@@ -87,6 +90,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
         Route::post('/', [LanguageController::class, 'store'])->name('store');
         Route::get('/{language}/edit', [LanguageController::class, 'edit'])->name('edit');
         Route::put('/{language}', [LanguageController::class, 'update'])->name('update');
+        Route::delete('/{language}', [LanguageController::class, 'destroy'])->name('destroy');
         Route::get('/{language}/strings', [LanguageController::class, 'strings'])->name('strings');
         Route::put('/{language}/strings', [LanguageController::class, 'saveStrings'])->name('strings.save');
         Route::post('/{language}/strings/upload', [LanguageController::class, 'uploadStrings'])->name('strings.upload');
@@ -197,10 +201,13 @@ Route::prefix('admin')->middleware('auth')->group(function () {
         Route::post('/chart/{language}', [OrgChartController::class, 'store'])->where('language', '[a-z]{2,3}')->name('chart.store');
         Route::delete('/chart/{language}', [OrgChartController::class, 'destroy'])->where('language', '[a-z]{2,3}')->name('chart.destroy');
     });
-    // Procurement (admin_menus id 7): five record types, master lists, vendors
-    Route::prefix('procurement')->name('admin.procurement.')->middleware('menu.permission:7')->group(function () {
+    // Procurement (admin_menus id 7): five record types, master lists, vendors.
+    // Every page needs the permission of menu 7, except the award notices of the requesting units (winner-out, M07-05):
+    // any group member can open those, and sees only the records they created (ProcurementRecord::visibleTo).
+    Route::prefix('procurement')->name('admin.procurement.')->group(function () {
         foreach (['plan' => 'plan', 'price' => 'price', 'notice' => 'notice', 'winner-in' => 'winner_in', 'winner-out' => 'winner_out'] as $segment => $type) {
-            Route::prefix($segment)->name("{$type}.")->group(function () use ($type) {
+            $access = $type === 'winner_out' ? 'menu.permission:7,procurement_winner_out' : 'menu.permission:7';
+            Route::prefix($segment)->name("{$type}.")->middleware($access)->group(function () use ($type) {
                 $r = fn (Illuminate\Routing\Route $route) => $route->defaults('type', $type);
                 $r(Route::get('/', [ProcurementRecordController::class, 'index'])->name('index'));
                 if ($type !== 'notice') {
@@ -216,7 +223,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
 
         // The three choice lists, one page each
         foreach (['agencies' => 'agency', 'work-types' => 'work_type', 'methods' => 'method'] as $segment => $kind) {
-            Route::prefix($segment)->name("{$kind}.")->group(function () use ($kind) {
+            Route::prefix($segment)->name("{$kind}.")->middleware('menu.permission:7')->group(function () use ($kind) {
                 $r = fn (Illuminate\Routing\Route $route) => $route->defaults('kind', $kind);
                 $r(Route::get('/', [ProcurementLookupController::class, 'index'])->name('index'));
                 $r(Route::post('/', [ProcurementLookupController::class, 'store'])->name('store'));
@@ -260,16 +267,16 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     });
 });
 
-Route::get('/lang/{locale}', LocaleController::class)->whereIn('locale', SetAdminLocale::SUPPORTED)->middleware('throttle:30,1')->name('lang.switch');
+Route::get('/lang/{locale}', LocaleController::class)->whereIn('locale', SetAdminLocale::SUPPORTED)->middleware(['surface:admin', 'throttle:30,1'])->name('lang.switch');
 
-// Search engines: generated from the SEO settings and what is published
-Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
-Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+// Search engines: generated from the SEO settings and what is published (the back office host gets "Disallow: /" and no sitemap)
+Route::get('/robots.txt', [SeoController::class, 'robots'])->middleware('surface:any')->name('seo.robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->middleware('surface:any')->name('seo.sitemap');
 
 // Front office: keep last so fixed paths (login, admin, lang) win. The locale must be an active language, checked in SetWebLocale.
 Route::prefix('{locale}')
     ->where(['locale' => '[a-z]{2,3}'])
-    ->middleware('web.locale')
+    ->middleware(['surface:web', 'web.locale'])
     ->group(function () {
         Route::get('/', [HomeController::class, 'index'])->name('web.home');
         Route::get('/about', [AboutController::class, 'index'])->name('web.about');

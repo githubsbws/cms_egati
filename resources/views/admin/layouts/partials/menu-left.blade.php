@@ -25,8 +25,11 @@
             <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
                 @foreach ($adminMenus as $menu)
                     @php
-                        $hasChildren = count($menu->children) > 0;
-                        $isOpen = $hasChildren && collect($menu->children)->contains(
+                        // With the permission of the menu: every sub menu. Without it: only the sub menus open to every group member
+                        $children = \App\Helpers\PermissionHelper::visibleChildren($menu->id, $menu->children);
+                        $hasChildren = count($children) > 0;
+                        $showMenu = $hasChildren || \App\Helpers\PermissionHelper::canMenu($menu->id);
+                        $isOpen = $hasChildren && collect($children)->contains(
                             fn ($child) => ! empty($child['route']) && request()->routeIs(...($child['active'] ?? [$child['route']]))
                         );
                         // Top-level item with a named route stays highlighted on its sub pages (admin.news.* for admin.news.index)
@@ -34,7 +37,7 @@
                             && request()->routeIs(\Illuminate\Support\Str::beforeLast($menu->route_name, '.').'.*');
                     @endphp
 
-                    @canmenu($menu->id)
+                    @if ($showMenu)
                     <li class="nav-item {{ $isOpen ? 'menu-open' : '' }}">
                         <a href="{{ ! $hasChildren && $menu->route_name ? (str_starts_with($menu->route_name, '/') ? url($menu->route_name) : route($menu->route_name)) : '#' }}"
                            class="nav-link {{ $isOpen || $isCurrent ? 'active' : '' }}">
@@ -49,7 +52,7 @@
 
                         @if ($hasChildren)
                             <ul class="nav nav-treeview">
-                                @foreach ($menu->children as $child)
+                                @foreach ($children as $child)
                                     <li class="nav-item">
                                         <a href="{{ ! empty($child['route']) ? route($child['route']) : '#' }}"
                                            class="nav-link {{ ! empty($child['route']) && request()->routeIs(...($child['active'] ?? [$child['route']])) ? 'active' : '' }}">
@@ -61,7 +64,7 @@
                             </ul>
                         @endif
                     </li>
-                    @endcanmenu
+                    @endif
                 @endforeach
             </ul>
         </nav>

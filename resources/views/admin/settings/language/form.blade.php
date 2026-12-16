@@ -72,7 +72,7 @@
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="sort_order">{{ __('admin/language.field_order') }}</label>
-                        <input type="number" id="sort_order" name="sort_order" min="0" max="999" class="form-control @error('sort_order') is-invalid @enderror" value="{{ old('sort_order', $language->sort_order) }}">
+                        <input type="number" id="sort_order" name="sort_order" min="1" max="999" class="form-control @error('sort_order') is-invalid @enderror" value="{{ old('sort_order', $language->sort_order) }}">
                         <div class="form-text">{{ __('admin/language.order_hint') }}</div>
                         @error('sort_order')
                             <div class="invalid-feedback">{{ $message }}</div>

@@ -24,7 +24,10 @@ class LanguageController extends Controller
     public function index(): View
     {
         $languages = Language::orderBy('sort_order')->orderBy('code')->get()
-            ->each(fn (Language $language) => $language->strings_count = count(WebStrings::read($language->code)));
+            ->each(function (Language $language): void {
+                $language->strings_count = count(WebStrings::read($language->code));
+                $language->content_count = $language->contentCount();
+            });
 
         return view('admin.settings.language.index', ['languages' => $languages]);
     }
@@ -72,6 +75,30 @@ class LanguageController extends Controller
         DB::transaction(fn () => $this->fillAndSave($request, $language, $data));
 
         return redirect()->route('admin.settings.language.edit', $language)->with('success', __('admin/language.saved'));
+    }
+
+    /**
+     * Delete a language that holds nothing: not the default one, and with no translated content anywhere
+     * (news, categories, people, business, home texts ...). Anything else can only be switched off.
+     * The flag and the text file go with it.
+     */
+    public function destroy(Language $language): RedirectResponse
+    {
+        if ($language->is_default === 'y') {
+            return redirect()->route('admin.settings.language.index')->withErrors(['language' => __('admin/language.cannot_delete_default')]);
+        }
+
+        $content = $language->contentCount();
+        if ($content > 0) {
+            return redirect()->route('admin.settings.language.index')->withErrors(['language' => __('admin/language.cannot_delete_content', ['count' => $content])]);
+        }
+
+        DB::transaction(fn () => $language->delete());
+        UploadHelper::delete($language->flag);
+        WebStrings::delete($language->code);
+        Cache::forget('web.active_locales');
+
+        return redirect()->route('admin.settings.language.index')->with('success', __('admin/language.deleted'));
     }
 
     /**
@@ -144,7 +171,8 @@ class LanguageController extends Controller
             'name' => $data['name'],
             'native_name' => $data['native_name'],
             'direction' => $data['direction'],
-            'sort_order' => $data['sort_order'] ?? 0,
+            // Left empty: a new language goes last, an existing one keeps its place (the order starts at 1)
+            'sort_order' => $data['sort_order'] ?? ($language->exists ? $language->sort_order : (Language::max('sort_order') ?? 0) + 1),
             'is_active' => $active ? 'y' : 'n',
         ]);
 

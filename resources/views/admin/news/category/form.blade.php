@@ -57,9 +57,10 @@
                     </div>
                     <div class="col-sm-6 mb-3">
                         <label class="form-label" for="sort_order">{{ __('admin/news.category_sort') }}</label>
-                        <input type="number" id="sort_order" name="sort_order" min="0" max="9999"
+                        <input type="number" id="sort_order" name="sort_order" min="1" max="9999"
                                class="form-control @error('sort_order') is-invalid @enderror"
                                value="{{ old('sort_order', $category->sort_order) }}">
+                        <div class="form-text">{{ __('admin/common.order_hint') }}</div>
                         @error('sort_order')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

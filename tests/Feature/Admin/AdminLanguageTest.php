@@ -3,11 +3,13 @@
 namespace Tests\Feature\Admin;
 
 use App\Helpers\WebStrings;
+use App\Models\Category;
 use App\Models\Language;
 use App\Models\Users;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -169,6 +171,92 @@ class AdminLanguageTest extends TestCase
         $this->put(route('admin.settings.language.strings.save', 'zz'), ['json' => '{"nav.home":"<iframe>"}'])->assertSessionHasErrors('json');
 
         $this->assertSame(['nav.home' => 'Keep'], WebStrings::read('zz'));
+    }
+
+    public function test_the_order_starts_at_one_and_an_empty_order_goes_last(): void
+    {
+        foreach ([0, -1] as $bad) {
+            $this->post(route('admin.settings.language.store'), $this->payload(['sort_order' => $bad]))->assertSessionHasErrors('sort_order');
+        }
+        $this->assertNull(Language::find('zz'));
+
+        $last = (int) Language::max('sort_order');
+        $this->post(route('admin.settings.language.store'), array_diff_key($this->payload(), ['sort_order' => 1]))->assertRedirect();
+        $this->assertSame($last + 1, Language::findOrFail('zz')->sort_order);
+
+        $this->put(route('admin.settings.language.update', 'zz'), $this->updatePayload(['sort_order' => 0]))->assertSessionHasErrors('sort_order');
+        $this->put(route('admin.settings.language.update', 'zz'), array_diff_key($this->updatePayload(), ['sort_order' => 1]))->assertRedirect();
+        $this->assertSame($last + 1, Language::findOrFail('zz')->sort_order);
+    }
+
+    public function test_the_order_cannot_repeat_the_number_of_another_language(): void
+    {
+        $taken = (int) Language::where('is_default', 'y')->value('sort_order');
+        $free = (int) Language::max('sort_order') + 1;
+
+        $this->post(route('admin.settings.language.store'), $this->payload(['sort_order' => $taken]))->assertSessionHasErrors('sort_order');
+        $this->assertNull(Language::find('zz'));
+
+        $this->post(route('admin.settings.language.store'), $this->payload(['sort_order' => $free]))->assertRedirect();
+
+        // Its own number is fine when it is saved again; another language's number is not
+        $this->put(route('admin.settings.language.update', 'zz'), $this->updatePayload(['sort_order' => $free]))->assertRedirect();
+        $this->put(route('admin.settings.language.update', 'zz'), $this->updatePayload(['sort_order' => $taken]))->assertSessionHasErrors('sort_order');
+        $this->assertSame($free, Language::findOrFail('zz')->sort_order);
+    }
+
+    public function test_a_language_without_content_can_be_deleted_with_its_file_and_flag(): void
+    {
+        $this->post(route('admin.settings.language.store'), $this->payload(['flag' => UploadedFile::fake()->image('flag.png')]))->assertRedirect();
+        $flag = Language::findOrFail('zz')->flag;
+        $this->publicDisk()->assertExists($flag);
+        Cache::put('web.active_locales', ['th', 'en', 'zz'], 300);
+
+        $this->get(route('admin.settings.language.index'))->assertOk()->assertSee('action="'.route('admin.settings.language.destroy', 'zz').'"', false);
+        $this->delete(route('admin.settings.language.destroy', 'zz'))->assertRedirect(route('admin.settings.language.index'))->assertSessionHas('success');
+
+        $this->assertNull(Language::find('zz'));
+        $this->assertFalse(WebStrings::exists('zz'));
+        $this->publicDisk()->assertMissing($flag);
+        $this->assertNull(Cache::get('web.active_locales'));
+    }
+
+    public function test_the_default_language_cannot_be_deleted(): void
+    {
+        $default = Language::where('is_default', 'y')->firstOrFail();
+
+        $this->delete(route('admin.settings.language.destroy', $default))->assertSessionHasErrors('language');
+
+        $this->assertNotNull(Language::find($default->code));
+        $this->assertTrue(WebStrings::exists($default->code));
+    }
+
+    public function test_a_language_with_content_cannot_be_deleted_only_switched_off(): void
+    {
+        $this->post(route('admin.settings.language.store'), $this->payload())->assertRedirect();
+        Category::firstOrFail()->translations()->create(['locale' => 'zz', 'name' => 'Has content']);
+
+        $this->get(route('admin.settings.language.index'))->assertOk()->assertDontSee('action="'.route('admin.settings.language.destroy', 'zz').'"', false);
+        $this->delete(route('admin.settings.language.destroy', 'zz'))->assertSessionHasErrors('language');
+
+        $this->assertNotNull(Language::find('zz'));
+        $this->assertTrue(WebStrings::exists('zz'));
+        $this->assertDatabaseHas('category_translations', ['locale' => 'zz', 'name' => 'Has content']);
+        $this->put(route('admin.settings.language.update', 'zz'), $this->updatePayload(['is_active' => 0]))->assertRedirect();
+    }
+
+    public function test_the_list_of_translation_tables_matches_the_foreign_keys_to_languages(): void
+    {
+        $tables = DB::table('information_schema.table_constraints as tc')
+            ->join('information_schema.constraint_column_usage as ccu', fn ($join) => $join->on('ccu.constraint_name', '=', 'tc.constraint_name')->on('ccu.constraint_schema', '=', 'tc.constraint_schema'))
+            ->where('tc.constraint_type', 'FOREIGN KEY')
+            ->where('ccu.table_name', 'languages')
+            ->pluck('tc.table_name')->unique()->sort()->values()->all();
+
+        $listed = Language::TRANSLATION_TABLES;
+        sort($listed);
+
+        $this->assertSame($tables, $listed, 'A table with a foreign key to languages is missing from Language::TRANSLATION_TABLES (or the other way round).');
     }
 
     public function test_the_shipped_th_and_en_files_pass_the_same_checks(): void

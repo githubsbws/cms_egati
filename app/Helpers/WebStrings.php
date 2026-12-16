@@ -32,6 +32,14 @@ class WebStrings
     }
 
     /**
+     * Remove the string file of a language that is being deleted.
+     */
+    public static function delete(string $code): void
+    {
+        Storage::disk('local')->delete(self::path($code));
+    }
+
+    /**
      * @return array<string, string>
      */
     public static function read(string $code): array

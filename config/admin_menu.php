@@ -63,7 +63,8 @@ return [
             ['key' => 'procurement_price', 'code' => 'M07-02', 'route' => 'admin.procurement.price.index', 'active' => ['admin.procurement.price.*']],
             ['key' => 'procurement_notice', 'code' => 'M07-03', 'route' => 'admin.procurement.notice.index', 'active' => ['admin.procurement.notice.*']],
             ['key' => 'procurement_winner_in', 'code' => 'M07-04', 'route' => 'admin.procurement.winner_in.index', 'active' => ['admin.procurement.winner_in.*']],
-            ['key' => 'procurement_winner_out', 'code' => 'M07-05', 'route' => 'admin.procurement.winner_out.index', 'active' => ['admin.procurement.winner_out.*']],
+            // 'always': open to every group member, with or without the permission of this main menu (they only see the records they created)
+            ['key' => 'procurement_winner_out', 'code' => 'M07-05', 'route' => 'admin.procurement.winner_out.index', 'active' => ['admin.procurement.winner_out.*'], 'always' => true],
             ['key' => 'procurement_agency', 'code' => 'M07-06', 'route' => 'admin.procurement.agency.index', 'active' => ['admin.procurement.agency.*']],
             ['key' => 'procurement_work_type', 'code' => 'M07-07', 'route' => 'admin.procurement.work_type.index', 'active' => ['admin.procurement.work_type.*']],
             ['key' => 'procurement_method', 'code' => 'M07-08', 'route' => 'admin.procurement.method.index', 'active' => ['admin.procurement.method.*']],

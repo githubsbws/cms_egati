@@ -41,7 +41,8 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // A path, not APP_URL + /storage: the front office and the back office can be on different hosts, and each page must load its files from its own
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

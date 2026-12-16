@@ -23,7 +23,7 @@ class NewsCategoryController extends Controller
 
     public function create(): View
     {
-        return $this->form(new Category(['accent_color' => '#0756a0', 'sort_order' => 0]));
+        return $this->form(new Category(['accent_color' => '#0756a0', 'sort_order' => (Category::max('sort_order') ?? 0) + 1]));
     }
 
     public function store(SaveNewsCategoryRequest $request): RedirectResponse
@@ -77,7 +77,8 @@ class NewsCategoryController extends Controller
 
         $category->fill([
             'accent_color' => $data['accent_color'],
-            'sort_order' => $data['sort_order'] ?? 0,
+            // Left empty: a new category goes last, an existing one keeps its place (the order starts at 1)
+            'sort_order' => $data['sort_order'] ?? ($category->exists ? $category->sort_order : (Category::max('sort_order') ?? 0) + 1),
         ]);
         if (! $category->exists) {
             $category->code = $this->makeCode($names);

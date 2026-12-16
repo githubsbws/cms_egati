@@ -48,5 +48,9 @@ return [
     'name_hint' => 'Used in the back office lists, for example French.',
     'native_hint' => 'Shown to visitors in the language switcher, for example Français.',
     'direction_hint' => 'Choose "Left to right" for most languages (Thai, English, French and so on). Choose "Right to left" only for languages such as Arabic or Hebrew; the whole page is then mirrored.',
-    'order_hint' => 'Smaller numbers appear first.',
+    'order_hint' => 'Do not enter 0 and do not repeat the number of another language. Start at 1. Smaller numbers appear first. Leave empty to go last.',
+    'deleted' => 'The language was deleted.',
+    'confirm_delete' => 'Delete the language :code for good, with its text file and flag?',
+    'cannot_delete_default' => 'The default language cannot be deleted. Set another language as default first.',
+    'cannot_delete_content' => 'This language cannot be deleted because it has :count items of content (news, categories, people, business, home texts and so on). Switch it off instead.',
 ];

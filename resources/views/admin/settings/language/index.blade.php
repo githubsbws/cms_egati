@@ -67,6 +67,17 @@
                                         <a href="{{ route('admin.settings.language.edit', $language) }}" class="btn btn-sm btn-warning" title="{{ __('admin/common.edit') }}"><i class="bi bi-pencil"></i></a>
                                         <a href="{{ route('admin.settings.language.strings', $language) }}" class="btn btn-sm btn-info" title="{{ __('admin/language.edit_text') }}"><i class="bi bi-braces"></i></a>
                                         <a href="{{ route('admin.settings.language.download', $language) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('admin/language.download') }}"><i class="bi bi-download"></i></a>
+                                        @if ($language->is_default === 'y')
+                                            <button type="button" class="btn btn-sm btn-outline-danger" disabled title="{{ __('admin/language.cannot_delete_default') }}"><i class="bi bi-trash"></i></button>
+                                        @elseif ($language->content_count > 0)
+                                            <button type="button" class="btn btn-sm btn-outline-danger" disabled title="{{ __('admin/language.cannot_delete_content', ['count' => $language->content_count]) }}"><i class="bi bi-trash"></i></button>
+                                        @else
+                                            <form method="POST" action="{{ route('admin.settings.language.destroy', $language) }}" data-confirm="{{ __('admin/language.confirm_delete', ['code' => $language->code]) }}">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-danger" title="{{ __('admin/common.delete') }}"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
