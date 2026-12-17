@@ -113,7 +113,6 @@
                 <p id="proc-results-count" aria-live="polite">{{ __web('proc.results_count', null, ['total' => number_format($records->total()), 'all' => number_format($total)]) }}</p>
             </div>
             <div class="proc-result-actions">
-                <button type="submit" form="proc-clear-form">{{ __web('proc.clear_filters') }}</button>
                 <label>{{ __web('proc.show') }}
                     <select name="size" form="proc-search-form" data-autosubmit aria-label="{{ __web('proc.items_per_page') }}">
                         @foreach ([10, 20, 50] as $size)
@@ -134,15 +133,17 @@
             @forelse ($records as $record)
                 @php
                     $type = $record->type;
+                    // Visitors must not see who announced an award: both award types look the same (the winner_out look)
+                    $shown = $type === 'winner_in' ? 'winner_out' : $type;
                     $amountValue = $record->amount !== null ? (float) $record->amount : null;
                     $amountText = $amountValue === null ? null : number_format($amountValue, floor($amountValue) == $amountValue ? 0 : 2);
                     $hasChange = $type === 'plan' && $record->attachments->whereIn('kind', ['amendment', 'cancellation'])->isNotEmpty();
                 @endphp
-                <article class="proc-announcement" data-proc-category="{{ $cat($type) }}">
-                    <div class="proc-record-icon">@include('web.procurement.icon', ['name' => $icons[$type]])</div>
+                <article class="proc-announcement" data-proc-category="{{ $cat($shown) }}">
+                    <div class="proc-record-icon">@include('web.procurement.icon', ['name' => $icons[$shown]])</div>
                     <div class="proc-record-main">
                         <div class="proc-record-tags">
-                            <span class="proc-type-tag proc-type-{{ $cat($type) }}">{{ __web("proc.cat_{$type}_name") }}</span>
+                            <span class="proc-type-tag proc-type-{{ $cat($shown) }}">{{ __web("proc.cat_{$shown}_name") }}</span>
                             @if ($record->method)
                                 <span class="proc-method-tag">{{ $record->method->labelFor($locale) }}</span>
                             @endif

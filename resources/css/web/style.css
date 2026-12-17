@@ -4349,6 +4349,7 @@ footer > small {
         radial-gradient(ellipse at 92% 0, #dceeff99, transparent 55%), #f5f8fc;
     overflow: hidden;
     border-bottom: 1px solid #dce8f0;
+    display: none;
 }
 .quick-access::before {
     content: "";

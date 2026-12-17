@@ -1,5 +1,7 @@
 @php
     $type = $record->type;
+    // Both award types look the same to visitors (the winner_out look), so nobody can tell who announced it
+    $shown = $type === 'winner_in' ? 'winner_out' : $type;
     $docs = $record->attachments->filter(fn ($a) => $a->url);
     // Groups of the type in order; the newest file of a group comes first (the relation is ordered by id, newest first)
     $groups = collect(\App\Models\ProcurementRecord::ATTACHMENT_KINDS[$type])->map(fn ($kind) => ['kind' => $kind, 'files' => $docs->where('kind', $kind)->values()]);
@@ -17,9 +19,9 @@
         ],
     };
 @endphp
-<dialog class="proc-detail-dialog" data-proc-category="{{ \Illuminate\Support\Str::camel($type) }}" id="proc-detail-{{ $record->id }}" aria-labelledby="proc-detail-{{ $record->id }}-title">
+<dialog class="proc-detail-dialog" data-proc-category="{{ \Illuminate\Support\Str::camel($shown) }}" id="proc-detail-{{ $record->id }}" aria-labelledby="proc-detail-{{ $record->id }}-title">
     <div class="proc-dialog-top">
-        <span class="proc-type-tag proc-type-{{ \Illuminate\Support\Str::camel($type) }}">{{ __web("proc.cat_{$type}_name") }}</span>
+        <span class="proc-type-tag proc-type-{{ \Illuminate\Support\Str::camel($shown) }}">{{ __web("proc.cat_{$shown}_name") }}</span>
         <button type="button" class="proc-dialog-close" data-proc-close aria-label="{{ __web('proc.close_details') }}">×</button>
     </div>
     <h2 id="proc-detail-{{ $record->id }}-title">{{ $record->title }}</h2>

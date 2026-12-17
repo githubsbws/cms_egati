@@ -376,7 +376,7 @@
 .proc-filter-row {
     margin-top: 23px;
     display: grid;
-    grid-template-columns: 1fr 1.3fr 1.3fr 1.2fr;
+    grid-template-columns: 1fr 1.3fr 1.3fr 0.6fr 0.5fr;
     gap: 18px;
     align-items: end;
 }

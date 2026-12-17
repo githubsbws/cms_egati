@@ -182,11 +182,13 @@
 .cr-photo-label > span {
     font-size: 14px;
     letter-spacing: 2px;
+    display: none;
 }
 .cr-photo-label > a {
     font-size: 18px;
     color: #fff;
     font-weight: 600;
+    display: none;
 }
 .cr-opportunity-badge {
     position: absolute;
@@ -257,6 +259,7 @@
     align-items: center;
     gap: 16px;
     position: relative;
+    display: none;
 }
 .cr-pillars > div + div {
     border-left: 1px solid #dce5ed;
@@ -290,7 +293,7 @@
 }
 .cr-search {
     display: grid;
-    grid-template-columns: 1.8fr 1fr;
+    grid-template-columns:1fr;
     gap: 20px;
     background: var(--cr-soft);
     padding: 24px;
@@ -377,7 +380,7 @@
 }
 .cr-jobs {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
     gap: 22px;
 }
 .cr-job-card {
@@ -474,7 +477,7 @@
 }
 .cr-job-meta {
     display: flex;
-    gap: 22px;
+    gap: 16px;
     flex-wrap: wrap;
     font-size: 16px;
     margin-top: auto;
@@ -484,7 +487,7 @@
 .cr-detail-facts > span {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 .cr-job-meta svg {
     width: 19px;
@@ -616,6 +619,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 7%;
     align-items: center;
+    display: none;
 }
 .cr-learning-image {
     position: relative;
