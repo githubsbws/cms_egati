@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
- * Credit rating companies offered in the credit rating documents (M09-04).
+ * Credit rating companies offered in the credit rating documents (M10-04).
  * A company that has documents cannot be deleted, and renaming it renames it on its documents too.
  */
 class RatingAgencyController extends Controller

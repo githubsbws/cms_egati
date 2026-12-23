@@ -9,7 +9,7 @@
 
 | เมนูหลัก (id) | เมนูย่อย | code | key | route | ปิดเมื่อ | เหตุผล |
 |---|---|---|---|---|---|---|
-| 14 `work_us` (ร่วมงานกับเรา) | ประเภทงาน / Job types | `M10-02` | `career_categories` | `admin.careers.categories.index` | 2026-11-09 | ยังไม่ต้องการให้ผู้ดูแลจัดการประเภทงานในตอนนี้ (อาจกลับมาเปิดภายหลัง) |
+| 14 `work_us` (ร่วมงานกับเรา) | ประเภทงาน / Job types | `M11-02` | `career_categories` | `admin.careers.categories.index` | 2026-11-09 | ยังไม่ต้องการให้ผู้ดูแลจัดการประเภทงานในตอนนี้ (อาจกลับมาเปิดภายหลัง) |
 
 ## วิธีเปิดกลับ
 
@@ -18,7 +18,7 @@
 3. ลบแถวของเมนูนั้นออกจากตารางด้านบน
 4. ถ้ามีการ cache config ไว้ (`php artisan config:cache`) ให้รัน `php artisan config:clear` (ใช้ PHP ตาม `.kiro/steering/php-runtime.md`)
 
-เมนูจะกลับมาที่ sidebar และแสดง code (เช่น `M10-02`) ที่หัวหน้าเดิม ไม่ต้องแก้ฐานข้อมูล
+เมนูจะกลับมาที่ sidebar และแสดง code (เช่น `M11-02`) ที่หัวหน้าเดิม ไม่ต้องแก้ฐานข้อมูล
 
 ## สิ่งที่ยังอยู่ครบ (ไม่ได้ปิดตาม)
 
@@ -26,7 +26,7 @@
 
 | เมนู | ที่ยังอยู่ |
 |---|---|
-| `career_categories` (M10-02) | route `admin.careers.categories.*` ใน `routes/web.php` (พิมพ์ URL ตรงยังเข้าได้ ภายใต้สิทธิ์เมนู id 14) · `CareerCategoryController` · view `admin/careers/categories.blade.php` · ข้อความใน `lang/{th,en}/admin/menuleft.php` (`work_us_sub.career_categories`) · ตาราง `career_categories` และตำแหน่งงานที่อ้างถึง · test ใน `AdminCareersTest` |
+| `career_categories` (M11-02) | route `admin.careers.categories.*` ใน `routes/web.php` (พิมพ์ URL ตรงยังเข้าได้ ภายใต้สิทธิ์เมนู id 14) · `CareerCategoryController` · view `admin/careers/categories.blade.php` · ข้อความใน `lang/{th,en}/admin/menuleft.php` (`work_us_sub.career_categories`) · ตาราง `career_categories` และตำแหน่งงานที่อ้างถึง · test ใน `AdminCareersTest` |
 
 ถ้าต้องการปิดการเข้าถึงโดยตรงด้วย ให้คอมเมนต์ route ในกลุ่มเดียวกันของ `routes/web.php` เพิ่ม และบันทึกไว้ในตารางด้านบน
 

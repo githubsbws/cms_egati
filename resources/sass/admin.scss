@@ -28,6 +28,17 @@
     min-width: 0;
 }
 
+/* Switch with a text for each state: the label shows the "on" text when it is on and the "off" text when it is off */
+.switch-state .switch-on,
+.switch-state .switch-off {
+    display: none;
+}
+
+.switch-state .form-check-input:checked ~ .form-check-label .switch-on,
+.switch-state .form-check-input:not(:checked) ~ .form-check-label .switch-off {
+    display: inline;
+}
+
 .app-sidebar .sidebar-wrapper .nav-icon {
     margin-top: 0.15rem;
 }

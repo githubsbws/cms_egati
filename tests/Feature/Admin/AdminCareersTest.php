@@ -64,7 +64,7 @@ class AdminCareersTest extends TestCase
         $job = CareerJob::firstOrFail();
 
         $this->get(route('admin.careers.jobs.index'))->assertOk()
-            ->assertSee(route('admin.careers.jobs.index'), false)->assertSee(route('admin.careers.categories.index'), false);
+            ->assertSee(route('admin.careers.jobs.index'), false);
         $this->get(route('admin.careers.jobs.create'))->assertOk()->assertSee('translations[th][title]', false);
         $this->get(route('admin.careers.jobs.edit', $job))->assertOk()->assertSee('id="documents"', false);
         $this->get(route('admin.careers.categories.index'))->assertOk();

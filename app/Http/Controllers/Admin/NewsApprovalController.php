@@ -10,7 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * News waiting for approval (M13). The route middleware limits it to groups with the "approve news" menu.
+ * News waiting for approval (M09). The route middleware limits it to groups with the "approve news" menu.
  * Changes go through the model, so the audit log records the status change and who made it.
  */
 class NewsApprovalController extends Controller

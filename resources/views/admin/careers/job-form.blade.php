@@ -112,8 +112,8 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-                    <div class="col-12"><div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="is_published" value="1" id="is_published" @checked(old('is_published', $editing ? $job->is_published : true))>
+                    <div class="col-12"><div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" name="is_published" value="1" id="is_published" @checked(old('is_published', $editing ? $job->is_published : true))>
                         <label class="form-check-label" for="is_published">{{ __('admin/careers.field_published') }}</label>
                     </div></div>
                 </div>

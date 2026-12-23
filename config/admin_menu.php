@@ -23,9 +23,12 @@ return [
         'route' => null,
         'children' => [
             ['key' => 'hero_video', 'code' => 'M05-01', 'route' => 'admin.content.hero.edit', 'active' => ['admin.content.hero.*']],
-            ['key' => 'about_story', 'code' => 'M05-02', 'route' => 'admin.content.story.edit', 'active' => ['admin.content.story.*']],
+            // In the order of the home page: video, careers banner, video presentation, related agencies
+            ['key' => 'careers_banner', 'code' => 'M05-02', 'route' => 'admin.content.careers_banner.edit', 'active' => ['admin.content.careers_banner.*']],
             ['key' => 'video_presentation', 'code' => 'M05-03', 'route' => 'admin.content.presentation.edit', 'active' => ['admin.content.presentation.*']],
             ['key' => 'related_agencies', 'code' => 'M05-04', 'route' => 'admin.content.agencies.index', 'active' => ['admin.content.agencies.*']],
+            // Hidden for now (kept so it can be switched back on): the about story slides are no longer on the home page
+            // ['key' => 'about_story', 'code' => 'M05-05', 'route' => 'admin.content.story.edit', 'active' => ['admin.content.story.*']],
         ],
     ],
 
@@ -46,7 +49,7 @@ return [
 
     [
         'id' => 6,
-        'code' => 'M12',
+        'code' => 'M13',
         'key' => 'audit_log',
         'icon' => 'bi-clock-history',
         'route' => 'admin.audit.index',
@@ -87,7 +90,7 @@ return [
     // Whoever has this menu is a news approver: they publish news, send it back, and see the queue of news waiting for approval
     [
         'id' => 16,
-        'code' => 'M13',
+        'code' => 'M09',
         'key' => 'news_approval',
         'icon' => 'bi-check2-square',
         'route' => 'admin.news.approvals.index',
@@ -106,13 +109,13 @@ return [
 
     [
         'id' => 10,
-        'code' => 'M11',
+        'code' => 'M12',
         'key' => 'permission',
         'icon' => 'bi-shield-lock',
         'route' => 'null',
         'children' => [
-            ['key' => 'admin_group', 'code' => 'M11-01', 'route' => 'admin.permission.group'],
-            ['key' => 'admin_list', 'code' => 'M11-02', 'route' => 'admin.permission.user'],
+            ['key' => 'admin_group', 'code' => 'M12-01', 'route' => 'admin.permission.group'],
+            ['key' => 'admin_list', 'code' => 'M12-02', 'route' => 'admin.permission.user'],
         ],
     ],
 
@@ -142,28 +145,28 @@ return [
 
     [
         'id' => 13,
-        'code' => 'M09',
+        'code' => 'M10',
         'key' => 'document',
         'icon' => 'bi-file-earmark-arrow-up',
         'route' => null,
         'children' => [
-            ['key' => 'document_credit', 'code' => 'M09-01', 'route' => 'admin.documents.credit.index', 'active' => ['admin.documents.credit.*']],
-            ['key' => 'document_finance', 'code' => 'M09-02', 'route' => 'admin.documents.finance.index', 'active' => ['admin.documents.finance.*']],
-            ['key' => 'document_annual', 'code' => 'M09-03', 'route' => 'admin.documents.annual.index', 'active' => ['admin.documents.annual.*']],
-            ['key' => 'document_agency', 'code' => 'M09-04', 'route' => 'admin.documents.agencies.index', 'active' => ['admin.documents.agencies.*']],
+            ['key' => 'document_credit', 'code' => 'M10-01', 'route' => 'admin.documents.credit.index', 'active' => ['admin.documents.credit.*']],
+            ['key' => 'document_finance', 'code' => 'M10-02', 'route' => 'admin.documents.finance.index', 'active' => ['admin.documents.finance.*']],
+            ['key' => 'document_annual', 'code' => 'M10-03', 'route' => 'admin.documents.annual.index', 'active' => ['admin.documents.annual.*']],
+            ['key' => 'document_agency', 'code' => 'M10-04', 'route' => 'admin.documents.agencies.index', 'active' => ['admin.documents.agencies.*']],
         ],
     ],
 
     [
         'id' => 14,
-        'code' => 'M10',
+        'code' => 'M11',
         'key' => 'work_us',
         'icon' => 'bi-person-arms-up',
         'route' => null,
         'children' => [
-            ['key' => 'career_jobs', 'code' => 'M10-01', 'route' => 'admin.careers.jobs.index', 'active' => ['admin.careers.jobs.*', 'admin.careers.documents.*']],
+            ['key' => 'career_jobs', 'code' => 'M11-01', 'route' => 'admin.careers.jobs.index', 'active' => ['admin.careers.jobs.*', 'admin.careers.documents.*']],
             // Hidden for now (kept so it can be switched back on): the job types menu
-            // ['key' => 'career_categories', 'code' => 'M10-02', 'route' => 'admin.careers.categories.index', 'active' => ['admin.careers.categories.*']],
+            // ['key' => 'career_categories', 'code' => 'M11-02', 'route' => 'admin.careers.categories.index', 'active' => ['admin.careers.categories.*']],
         ],
     ],
 

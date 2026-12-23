@@ -35,7 +35,7 @@ class AdminHomeContentTest extends TestCase
         $user = (new Users)->forceFill(['id' => 999999, 'superuser' => 0, 'group_id' => null, '_token' => $this->admin->_token]);
         $this->actingAs($user);
 
-        foreach (['admin.content.hero.edit', 'admin.content.story.edit', 'admin.content.presentation.edit', 'admin.content.agencies.index'] as $route) {
+        foreach (['admin.content.hero.edit', 'admin.content.story.edit', 'admin.content.presentation.edit', 'admin.content.careers_banner.edit', 'admin.content.agencies.index'] as $route) {
             $this->get(route($route))->assertForbidden();
         }
         $this->put(route('admin.content.hero.update'), [])->assertForbidden();
@@ -43,7 +43,7 @@ class AdminHomeContentTest extends TestCase
 
     public function test_every_page_opens(): void
     {
-        foreach (['admin.content.hero.edit', 'admin.content.story.edit', 'admin.content.presentation.edit', 'admin.content.agencies.index', 'admin.content.agencies.create'] as $route) {
+        foreach (['admin.content.hero.edit', 'admin.content.story.edit', 'admin.content.presentation.edit', 'admin.content.careers_banner.edit', 'admin.content.agencies.index', 'admin.content.agencies.create'] as $route) {
             $this->get(route($route))->assertOk();
         }
         $this->get(route('admin.content.story.edit'))->assertSee('blocks[story_3][texts][th][title]', false);
@@ -163,14 +163,45 @@ class AdminHomeContentTest extends TestCase
         $this->assertNull(HomeBlock::find('hero'));
     }
 
-    public function test_story_slides_are_saved_separately(): void
+    public function test_story_slides_are_saved_separately_but_no_longer_shown_on_the_home_page(): void
     {
         $this->put(route('admin.content.story.update'), ['blocks' => [
             'story_2' => ['texts' => ['en' => ['title' => 'Second title', 'text' => 'Second text']], 'plain' => ['cta_url' => 'https://example.com/x']],
         ]])->assertSessionHasNoErrors();
 
-        $this->get('/en')->assertSee('Second title', false)->assertSee('Second text')->assertSee('https://example.com/x', false);
+        $this->get('/en')->assertOk()->assertDontSee('id="about-story"', false)->assertDontSee('Second title', false);
         $this->assertNull(HomeBlock::where('code', 'story_1')->first()?->texts()->first());
+    }
+
+    public function test_the_home_page_no_longer_has_the_quick_access_section(): void
+    {
+        $this->get('/th')->assertOk()->assertDontSee('id="quick-access"', false)->assertDontSee('href="#quick-access"', false)
+            ->assertSee('href="#home-news"', false)->assertSee('id="home-news"', false);
+    }
+
+    public function test_the_careers_banner_can_be_switched_off_and_on(): void
+    {
+        $this->get(route('admin.content.careers_banner.edit'))->assertOk()
+            ->assertSee('blocks[careers_banner][plain][show]', false)
+            ->assertDontSee('data-bs-toggle="tab"', false);
+
+        // Shown until it is switched off
+        $this->get('/th')->assertOk()->assertSee('home-careers-banner', false);
+
+        // The switch is on by default, and sends 0 (hidden field) when it is off
+        $switchOn = '/id="careers_banner-plain-show"[^>]*value="1"\s+checked/';
+        $this->assertMatchesRegularExpression($switchOn, $this->get(route('admin.content.careers_banner.edit'))->assertSee('role="switch"', false)->assertSee('name="blocks[careers_banner][plain][show]" value="0"', false)->getContent());
+
+        $this->put(route('admin.content.careers_banner.update'), ['blocks' => ['careers_banner' => ['plain' => ['show' => '0']]]])->assertSessionHasNoErrors();
+        $this->assertDoesNotMatchRegularExpression($switchOn, $this->get(route('admin.content.careers_banner.edit'))->getContent());
+        $this->get('/th')->assertOk()->assertDontSee('home-careers-banner', false)->assertDontSee('home-careers-section', false);
+        $this->get('/en')->assertOk()->assertDontSee('home-careers-banner', false);
+
+        $this->put(route('admin.content.careers_banner.update'), ['blocks' => ['careers_banner' => ['plain' => ['show' => '1']]]])->assertSessionHasNoErrors();
+        $this->get('/th')->assertOk()->assertSee('home-careers-banner', false);
+
+        $this->put(route('admin.content.careers_banner.update'), ['blocks' => ['careers_banner' => ['plain' => ['show' => '2']]]])
+            ->assertSessionHasErrors('blocks.careers_banner.plain.show');
     }
 
     public function test_presentation_duration_and_text_are_shown(): void

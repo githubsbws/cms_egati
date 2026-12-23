@@ -103,7 +103,7 @@ Route::prefix('admin')->middleware(['surface:admin', 'auth'])->group(function ()
     });
     // Published documents (admin_menus id 13): credit ratings, financial statements, annual reports
     Route::prefix('documents')->name('admin.documents.')->middleware('menu.permission:13')->group(function () {
-        // The credit rating companies (M09-04)
+        // The credit rating companies (M10-04)
         Route::prefix('agencies')->name('agencies.')->group(function () {
             Route::get('/', [RatingAgencyController::class, 'index'])->name('index');
             Route::post('/', [RatingAgencyController::class, 'store'])->name('store');
@@ -147,7 +147,7 @@ Route::prefix('admin')->middleware(['surface:admin', 'auth'])->group(function ()
     });
     // Home page content (admin_menus id 2): hero video, about story, video presentation, related agencies
     Route::prefix('content')->name('admin.content.')->middleware('menu.permission:2')->group(function () {
-        foreach (['hero', 'story', 'presentation'] as $section) {
+        foreach (['hero', 'story', 'presentation', 'careers_banner'] as $section) {
             Route::prefix($section)->name("{$section}.")->group(function () use ($section) {
                 Route::get('/', [HomeBlockController::class, 'edit'])->defaults('section', $section)->name('edit');
                 Route::put('/', [HomeBlockController::class, 'update'])->defaults('section', $section)->name('update');

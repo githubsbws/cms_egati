@@ -111,8 +111,8 @@
                         <input type="text" id="name-{{ $item->id }}" name="name" value="{{ $item->name }}" maxlength="255" class="form-control mb-3" required>
                         <label class="form-label" for="name-en-{{ $item->id }}">{{ __('admin/careers.col_name_en') }}</label>
                         <input type="text" id="name-en-{{ $item->id }}" name="name_en" value="{{ $item->name_en }}" maxlength="255" class="form-control mb-3">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="is_active" value="1" id="active-{{ $item->id }}" @checked($item->is_active)>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" id="active-{{ $item->id }}" @checked($item->is_active)>
                             <label class="form-check-label" for="active-{{ $item->id }}">{{ __('admin/careers.lookup_active') }}</label>
                         </div>
                     </div>

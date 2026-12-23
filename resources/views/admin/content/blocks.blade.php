@@ -31,6 +31,8 @@
                 $block = $saved->get($code);
                 $index = $loop->iteration;
                 $hasSide = isset($definition['video']) || isset($definition['poster']) || collect($definition['plain'] ?? [])->contains(fn ($meta) => ($meta['admin'] ?? true) !== false);
+                // A block with only a switch (no texts, no files) shows no language tabs
+                $hasTexts = ! empty($definition['files']) || collect($definition['texts'] ?? [])->contains(fn ($meta) => ($meta['admin'] ?? true) !== false);
             @endphp
             <div class="card mb-3">
                 @if ($multiple)
@@ -39,6 +41,7 @@
                 <div class="card-body">
                     <div class="row g-4">
                         {{-- Text per language --}}
+                        @if ($hasTexts)
                         <div class="{{ $hasSide ? 'col-lg-7' : 'col-12' }}">
                             <ul class="nav nav-tabs" role="tablist">
                                 @foreach ($languages as $language)
@@ -121,10 +124,11 @@
                                 @endforeach
                             </div>
                         </div>
+                        @endif
 
                         {{-- Files and links --}}
                         @if ($hasSide)
-                        <div class="col-lg-5">
+                        <div class="{{ $hasTexts ? 'col-lg-5' : 'col-12' }}">
                             @foreach (collect(['video', 'poster'])->filter(fn ($kind) => isset($definition[$kind])) as $kind)
                                 @php $hasSaved = HomeContent::hasSavedMedia($code, $kind); @endphp
                                 <div class="mb-3">
@@ -155,10 +159,15 @@
                                 <div class="mb-3">
                                     <label class="form-label" for="{{ $code }}-plain-{{ $field }}">{{ __("admin/home_content.fields.{$field}") }}</label>
                                     @if ($meta['type'] === 'toggle')
-                                        <select id="{{ $code }}-plain-{{ $field }}" name="blocks[{{ $code }}][plain][{{ $field }}]" class="form-select @error($name) is-invalid @enderror">
-                                            <option value="1" @selected((string) $value === '1')>{{ Lang::has("admin/home_content.toggle_on_{$field}") ? __("admin/home_content.toggle_on_{$field}") : __('admin/home_content.toggle_on') }}</option>
-                                            <option value="0" @selected((string) $value === '0')>{{ Lang::has("admin/home_content.toggle_off_{$field}") ? __("admin/home_content.toggle_off_{$field}") : __('admin/home_content.toggle_off') }}</option>
-                                        </select>
+                                        {{-- A switch: the hidden 0 is sent when it is off, the checkbox sends 1 when it is on --}}
+                                        <input type="hidden" name="blocks[{{ $code }}][plain][{{ $field }}]" value="0">
+                                        <div class="form-check form-switch switch-state">
+                                            <input class="form-check-input @error($name) is-invalid @enderror" type="checkbox" role="switch" id="{{ $code }}-plain-{{ $field }}" name="blocks[{{ $code }}][plain][{{ $field }}]" value="1" @checked((string) $value !== '0')>
+                                            <label class="form-check-label" for="{{ $code }}-plain-{{ $field }}">
+                                                <span class="switch-on">{{ Lang::has("admin/home_content.toggle_on_{$field}") ? __("admin/home_content.toggle_on_{$field}") : __('admin/home_content.toggle_on') }}</span>
+                                                <span class="switch-off">{{ Lang::has("admin/home_content.toggle_off_{$field}") ? __("admin/home_content.toggle_off_{$field}") : __('admin/home_content.toggle_off') }}</span>
+                                            </label>
+                                        </div>
                                     @else
                                         <input type="text" id="{{ $code }}-plain-{{ $field }}" name="blocks[{{ $code }}][plain][{{ $field }}]" maxlength="500" value="{{ $value }}"
                                                class="form-control @error($name) is-invalid @enderror">

@@ -283,6 +283,19 @@ return [
             ],
         ],
 
+        // Home page careers banner: only a switch, its texts come from the web strings (admin_menus id 2)
+        'careers_banner' => [
+            'menu_key' => 'careers_banner',
+            'blocks' => [
+                'careers_banner' => [
+                    'texts' => [],
+                    'plain' => [
+                        'show' => ['default' => '1', 'type' => 'toggle'],
+                    ],
+                ],
+            ],
+        ],
+
         // Cookie consent banner (admin_menus id 5, Settings)
         'cookie_consent' => [
             'route' => 'admin.settings.cookie',

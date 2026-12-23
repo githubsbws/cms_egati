@@ -12,11 +12,14 @@
     <div class="video-hero-buttons"><a class="video-primary" href="{{ HomeContent::url('hero', 'primary_url') }}">{{ HomeContent::text('hero', 'primary_label') }} <span>↗</span></a><a class="video-secondary" href="{{ HomeContent::url('hero', 'secondary_url') }}">{{ HomeContent::text('hero', 'secondary_label') }} <span>↗</span></a></div>
   </div>
   <div class="video-hero-bottom">
-    <a href="#quick-access" class="hero-scroll"><span>↓</span>{{ __web('home.scroll_to_explore') }}</a>
+    <a href="#home-news" class="hero-scroll"><span>↓</span>{{ __web('home.scroll_to_explore') }}</a>
     <div class="hero-film-caption"><span>{{ HomeContent::text('hero', 'caption_label') }}</span><strong>{{ HomeContent::text('hero', 'caption_title') }}</strong><a href="{{ HomeContent::url('hero', 'caption_url') }}" rel="noopener">{{ HomeContent::text('hero', 'caption_link_label') }} ↗</a></div>
   </div>
 </section>
-@include('web.home.careers-banner')@include('web.home.quick-access')
+{{-- Careers banner: switched on/off in the back office (M05-02). The quick access cards (web.home.quick-access) are no longer shown --}}
+@if (HomeContent::plain('careers_banner', 'show') !== '0')
+@include('web.home.careers-banner')
+@endif
 <section class="journal" id="home-news">
   <div class="home-news-artwork" aria-hidden="true">
     <svg viewBox="0 0 1600 1400" preserveAspectRatio="none" fill="none" focusable="false">
@@ -77,7 +80,7 @@
   @include('web.home.news-cards')
   <button class="home-news-motion-toggle" type="button" aria-pressed="false"><span aria-hidden="true">Ⅱ</span>{{ __web('home.pause_background_motion') }}</button>
 </section>
-@include('web.home.about-story')
+{{-- The about story slides (web.home.about-story) are no longer shown --}}
 <section class="portfolio" id="footprint">
   <div class="portfolio-art" aria-hidden="true">
     <svg class="portfolio-orbit" viewBox="0 0 700 700" fill="none" focusable="false">

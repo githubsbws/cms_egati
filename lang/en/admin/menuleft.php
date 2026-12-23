@@ -32,6 +32,7 @@ return [
         'about_story' => 'About story',
         'video_presentation' => 'Video presentation',
         'related_agencies' => 'Related agencies',
+        'careers_banner' => 'Careers banner',
     ],
     'document_sub' => [
         'document_credit' => 'Credit ratings',

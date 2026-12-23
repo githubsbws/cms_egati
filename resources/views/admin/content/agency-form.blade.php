@@ -72,8 +72,8 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-                    <div class="col-12"><div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="is_active" value="1" id="is_active" @checked(old('is_active', $editing ? $agency->is_active : true))>
+                    <div class="col-12"><div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" id="is_active" @checked(old('is_active', $editing ? $agency->is_active : true))>
                         <label class="form-check-label" for="is_active">{{ __('admin/home_content.agency.active') }}</label>
                     </div></div>
                 </div>

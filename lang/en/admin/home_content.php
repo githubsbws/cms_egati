@@ -105,6 +105,7 @@ return [
         's8_title' => 'Section 8 heading',
         's8_text' => 'Section 8 text',
         'enabled' => 'Cookie consent bar',
+        'show' => 'Careers banner on the home page',
         'site_name' => 'Website name (added after every page title)',
         'description' => 'Website description (used by pages without their own)',
         'indexing' => 'Let Google find the website',
@@ -165,6 +166,9 @@ return [
     'remove_file' => 'Remove the file',
     'file_hint' => 'PDF, up to :size MB. It opens in a new tab from the link on the cookie bar. A language without a file uses the default language file.',
 
+    'toggle_on_show' => 'Show the banner',
+    'toggle_off_show' => 'Hide the banner',
+    'note_careers_banner' => 'The "Careers" banner under the video on the home page. It links to the careers page. When hidden, the home page leaves this part out. The texts in the banner are edited in the website text files.',
     'toggle_on_indexing' => 'Let it be found (normal)',
     'toggle_off_indexing' => 'Do not let it be found (noindex), for testing',
     'note_seo' => 'The cover image in the first box is the preview shown when a link is shared on Facebook, LINE and X (1200x630 pixels recommended). A page title or description left empty is made automatically; news and business pages take theirs from their own content. The sitemap (sitemap.xml) and robots.txt are generated automatically. The grey text in an empty box is what the website uses now. If you type nothing, that text is used.',

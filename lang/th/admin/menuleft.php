@@ -32,6 +32,7 @@ return [
         'about_story' => 'เรื่องราวองค์กร',
         'video_presentation' => 'วิดีโอ Presentation',
         'related_agencies' => 'หน่วยงานที่เกี่ยวข้อง',
+        'careers_banner' => 'แบนเนอร์ร่วมงานกับเรา',
     ],
     'document_sub' => [
         'document_credit' => 'การจัดอันดับเครดิต',

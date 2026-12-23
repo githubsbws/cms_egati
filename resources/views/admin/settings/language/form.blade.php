@@ -100,8 +100,8 @@
                 </div>
 
                 {{-- Status --}}
-                <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" name="is_active" value="1" id="is_active" @checked(old('is_active', $language->is_active === 'y' || $isDefault)) @disabled($isDefault)>
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" id="is_active" @checked(old('is_active', $language->is_active === 'y' || $isDefault)) @disabled($isDefault)>
                     <label class="form-check-label" for="is_active">{{ __('admin/language.field_active') }}</label>
                     @error('is_active')
                         <div class="text-danger small">{{ $message }}</div>
