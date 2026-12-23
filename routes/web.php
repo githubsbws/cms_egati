@@ -13,8 +13,10 @@ use App\Http\Controllers\Admin\HomeAgencyController;
 use App\Http\Controllers\Admin\HomeBlockController;
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\LocaleController;
+use App\Http\Controllers\Admin\NewsApprovalController;
 use App\Http\Controllers\Admin\NewsCategoryController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
+use App\Http\Controllers\Admin\NewsPreviewController;
 use App\Http\Controllers\Admin\OrgChartController;
 use App\Http\Controllers\Admin\OrgGroupController;
 use App\Http\Controllers\Admin\OrgMemberController;
@@ -265,7 +267,16 @@ Route::prefix('admin')->middleware(['surface:admin', 'auth'])->group(function ()
         Route::get('/{post}/edit', [AdminNewsController::class, 'edit'])->name('edit');
         Route::put('/{post}', [AdminNewsController::class, 'update'])->name('update');
         Route::delete('/{post}', [AdminNewsController::class, 'destroy'])->name('destroy');
+        Route::post('/{post}/withdraw', [AdminNewsController::class, 'withdraw'])->name('withdraw');
     });
+    // News approval (admin_menus id 16): the queue of news sent for approval. Approve publishes, reject sends it back with a reason
+    Route::prefix('news/approvals')->name('admin.news.approvals.')->middleware('menu.permission:16')->group(function () {
+        Route::get('/', [NewsApprovalController::class, 'index'])->name('index');
+        Route::post('/{post}/approve', [NewsApprovalController::class, 'approve'])->name('approve');
+        Route::post('/{post}/reject', [NewsApprovalController::class, 'reject'])->name('reject');
+    });
+    // News preview: for the news menu and the approve menu (checked in the controller)
+    Route::get('/news/{post}/preview/{locale?}', [NewsPreviewController::class, 'show'])->where('locale', '[a-z]{2,3}')->name('admin.news.preview');
     // Permission pages: only users who can see the permission menu (admin_menus id 10)
     Route::prefix('permission')->middleware('menu.permission:10')->group(function () {
         Route::get('/group', [PermissionController::class, 'adminGroup'])->name('admin.permission.group');

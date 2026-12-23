@@ -3,6 +3,7 @@
 namespace App\Helpers;
 
 use App\Models\Permission;
+use App\Models\Post;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -40,6 +41,14 @@ class PermissionHelper
         }
 
         return in_array((int) $menuId, self::allowedMenuIds($user->group_id), true);
+    }
+
+    /**
+     * Can the user approve and publish news? Groups with the "approve news" menu, and superusers.
+     */
+    public static function canApproveNews(): bool
+    {
+        return self::canMenu(Post::APPROVE_MENU_ID);
     }
 
     /**

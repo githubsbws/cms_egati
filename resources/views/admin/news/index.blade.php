@@ -29,8 +29,9 @@
                     </select>
                     <select name="status" class="form-select" style="width: 160px;">
                         <option value="">{{ __('admin/news.all_status') }}</option>
-                        <option value="published" @selected(request('status') === 'published')>{{ __('admin/news.status_published') }}</option>
-                        <option value="draft" @selected(request('status') === 'draft')>{{ __('admin/news.status_draft') }}</option>
+                        @foreach (\App\Models\Post::STATUSES as $status)
+                            <option value="{{ $status }}" @selected(request('status') === $status)>{{ __('admin/news.status_'.$status) }}</option>
+                        @endforeach
                     </select>
                     <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> {{ __('admin/common.search') }}</button>
                     @if (request()->hasAny(['q', 'category', 'status']))
@@ -48,8 +49,9 @@
                             <th>{{ __('admin/news.col_title') }}</th>
                             <th style="width: 15%;">{{ __('admin/news.col_category') }}</th>
                             <th style="width: 120px;">{{ __('admin/news.col_status') }}</th>
+                            <th style="width: 140px;">{{ __('admin/news.col_creator') }}</th>
                             <th style="width: 15%;">{{ __('admin/news.col_published') }}</th>
-                            <th style="width: 150px;">{{ __('admin/common.manage') }}</th>
+                            <th style="width: 190px;">{{ __('admin/common.manage') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -63,30 +65,35 @@
                                 <td>{{ $translation?->title ?? '-' }}</td>
                                 <td>{{ $post->category?->nameFor($defaultLocale) ?? __('admin/news.no_category') }}</td>
                                 <td>
-                                    @if ($post->status === 'published')
-                                        <span class="badge text-bg-success">{{ __('admin/news.status_published') }}</span>
-                                    @else
-                                        <span class="badge text-bg-secondary">{{ __('admin/news.status_draft') }}</span>
-                                    @endif
+                                    <span class="badge text-bg-{{ ['draft' => 'secondary', 'pending' => 'warning', 'published' => 'success'][$post->status] ?? 'secondary' }}">{{ __('admin/news.status_'.$post->status) }}</span>
                                 </td>
+                                <td>{{ $post->creator?->username ?? $post->creator?->email ?? '-' }}</td>
                                 <td>{{ $post->published_at?->format('d/m/Y H:i') ?? '-' }}</td>
                                 <td>
                                     <div class="d-flex gap-1">
-                                        @if ($post->status === 'published' && $translation)
-                                            <a href="{{ web_url('news/'.$translation->slug, $translation->locale) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary" title="{{ __('admin/news.view_on_site') }}"><i class="bi bi-box-arrow-up-right"></i></a>
+                                        <a href="{{ route('admin.news.preview', $post) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary" title="{{ __('admin/news.preview') }}"><i class="bi bi-eye"></i></a>
+                                        @if ($post->isPending() && ! $canApprove)
+                                            {{-- Waiting for approval: the writer cannot edit it, but can take it back --}}
+                                            <form method="POST" action="{{ route('admin.news.withdraw', $post) }}" data-confirm="{{ __('admin/news.confirm_withdraw') }}">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-outline-warning" title="{{ __('admin/news.withdraw') }}"><i class="bi bi-arrow-counterclockwise"></i></button>
+                                            </form>
+                                        @else
+                                            <a href="{{ route('admin.news.edit', $post) }}" class="btn btn-sm btn-warning" title="{{ __('admin/common.edit') }}"><i class="bi bi-pencil"></i></a>
                                         @endif
-                                        <a href="{{ route('admin.news.edit', $post) }}" class="btn btn-sm btn-warning" title="{{ __('admin/common.edit') }}"><i class="bi bi-pencil"></i></a>
-                                        <form method="POST" action="{{ route('admin.news.destroy', $post) }}" data-confirm="{{ __('admin/news.confirm_delete') }}">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger" title="{{ __('admin/common.delete') }}"><i class="bi bi-trash"></i></button>
-                                        </form>
+                                        @if ($post->status === 'draft' || $canApprove)
+                                            <form method="POST" action="{{ route('admin.news.destroy', $post) }}" data-confirm="{{ __('admin/news.confirm_delete') }}">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-danger" title="{{ __('admin/common.delete') }}"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-4">{{ __('admin/common.no_data') }}</td>
+                                <td colspan="8" class="text-center text-muted py-4">{{ __('admin/common.no_data') }}</td>
                             </tr>
                         @endforelse
                     </tbody>

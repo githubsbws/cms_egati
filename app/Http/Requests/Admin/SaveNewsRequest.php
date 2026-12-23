@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Helpers\PermissionHelper;
 use App\Models\Language;
 use App\Models\Post;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,9 +15,20 @@ use Illuminate\Validation\Validator;
  */
 class SaveNewsRequest extends FormRequest
 {
+    /**
+     * Route middleware limits this to the news menu. Here: only an approver publishes, and news that is waiting
+     * for approval can be changed by an approver only.
+     */
     public function authorize(): bool
     {
-        return true;
+        $approver = PermissionHelper::canApproveNews();
+        $post = $this->route('post');
+
+        if ($this->input('action') === 'publish' && ! $approver) {
+            return false;
+        }
+
+        return ! ($post instanceof Post && $post->isPending() && ! $approver);
     }
 
     /**
@@ -29,7 +41,8 @@ class SaveNewsRequest extends FormRequest
 
         return [
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'status' => ['required', Rule::in(['draft', 'published'])],
+            // The button pressed: save as draft, send for approval, or publish (approvers only)
+            'action' => ['required', Rule::in(['draft', 'submit', 'publish'])],
             'content_type' => ['nullable', Rule::in(['text', 'pdf'])],
             'published_at' => ['nullable', 'date'],
             'cover' => ['nullable', ...$image],

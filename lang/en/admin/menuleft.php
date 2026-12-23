@@ -58,6 +58,7 @@ return [
         'news' => 'News',
         'news_list' => 'News List',
         'news_category' => 'News Category',
+        'news_approval' => 'News approval',
     ],
     'doc_sub' => [
         'document' => 'Document',

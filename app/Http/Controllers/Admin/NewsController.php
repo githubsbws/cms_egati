@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Helpers\HtmlSanitizer;
+use App\Helpers\PermissionHelper;
 use App\Helpers\UploadHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveNewsRequest;
@@ -15,6 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class NewsController extends Controller
@@ -27,11 +29,11 @@ class NewsController extends Controller
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'integer'],
-            'status' => ['nullable', 'in:draft,published'],
+            'status' => ['nullable', Rule::in(Post::STATUSES)],
         ]);
 
         $posts = Post::query()
-            ->with(['translations', 'category.translations'])
+            ->with(['translations', 'category.translations', 'creator'])
             ->when($filters['q'] ?? null, function ($query, string $term) {
                 $like = '%'.addcslashes($term, '%_\\').'%';
                 $query->whereHas('translations', fn ($q) => $q->where('title', 'ilike', $like));
@@ -47,6 +49,7 @@ class NewsController extends Controller
             'posts' => $posts,
             'categories' => Category::with('translations')->orderBy('sort_order')->get(),
             'defaultLocale' => Language::defaultCode(),
+            'canApprove' => PermissionHelper::canApproveNews(),
         ]);
     }
 
@@ -62,8 +65,12 @@ class NewsController extends Controller
         return redirect()->route('admin.news.edit', $post)->with('success', __('admin/news.saved'));
     }
 
-    public function edit(Post $post): View
+    public function edit(Post $post): View|RedirectResponse
     {
+        if ($post->isPending() && ! PermissionHelper::canApproveNews()) {
+            return redirect()->route('admin.news.index')->withErrors(__('admin/news.locked_pending'));
+        }
+
         return $this->form($post->load('translations'));
     }
 
@@ -76,12 +83,28 @@ class NewsController extends Controller
 
     /**
      * Soft delete: the post disappears from the website but the row and files stay.
+     * Only an approver deletes news that is waiting for approval or published; anyone with the news menu deletes a draft.
      */
     public function destroy(Post $post): RedirectResponse
     {
+        if ($post->status !== 'draft' && ! PermissionHelper::canApproveNews()) {
+            return redirect()->route('admin.news.index')->withErrors(__('admin/news.delete_draft_only'));
+        }
         $post->delete();
 
         return redirect()->route('admin.news.index')->with('success', __('admin/news.deleted'));
+    }
+
+    /**
+     * Take news that waits for approval back to a draft, so it can be edited again.
+     */
+    public function withdraw(Post $post): RedirectResponse
+    {
+        if ($post->isPending()) {
+            $post->update(['status' => 'draft', 'submitted_at' => null]);
+        }
+
+        return redirect()->route('admin.news.edit', $post)->with('success', __('admin/news.withdrawn'));
     }
 
     protected function form(Post $post): View
@@ -91,6 +114,7 @@ class NewsController extends Controller
             'languages' => Language::active()->orderBy('sort_order')->get(),
             'defaultLocale' => Language::defaultCode(),
             'categories' => Category::with('translations')->orderBy('sort_order')->get(),
+            'canApprove' => PermissionHelper::canApproveNews(),
         ]);
     }
 
@@ -98,13 +122,32 @@ class NewsController extends Controller
     {
         $data = $request->validated();
 
+        // The button pressed sets the status. Publishing is limited to approvers by the request.
+        $wasPublished = $post->status === 'published';
+        $status = match ($data['action']) {
+            'publish' => 'published',
+            'submit' => 'pending',
+            default => 'draft',
+        };
+
         $post->fill([
             'category_id' => $data['category_id'] ?? null,
-            'status' => $data['status'],
+            'status' => $status,
             'content_type' => $data['content_type'] ?? $post->content_type ?? 'text',
-            'published_at' => $data['published_at'] ?? null ?: ($data['status'] === 'published' ? now() : null),
+            'published_at' => $data['published_at'] ?? null ?: ($status === 'published' ? now() : null),
             'updated_by' => $request->user()->id,
         ]);
+        if ($status === 'pending') {
+            $post->fill(['submitted_at' => now(), 'reject_reason' => null, 'approved_by' => null, 'approved_at' => null]);
+        } elseif ($status === 'published') {
+            $post->reject_reason = null;
+            if (! $wasPublished) {
+                $post->fill(['approved_by' => $request->user()->id, 'approved_at' => now()]);
+            }
+        } else {
+            // A draft keeps the reason it was sent back, so the writer still sees it
+            $post->fill(['submitted_at' => null, 'approved_by' => null, 'approved_at' => null]);
+        }
         if (! $post->exists) {
             $post->created_by = $request->user()->id;
         }

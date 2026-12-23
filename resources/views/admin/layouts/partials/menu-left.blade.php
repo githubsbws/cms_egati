@@ -44,6 +44,9 @@
                             <i class="nav-icon bi {{ $menu->icon }}"></i>
                             <p>
                                 @if ($menu->code)<span class="badge text-bg-warning font-monospace me-1">{{ $menu->code }}</span>@endif{{ $menu->label }}
+                                @if ($menu->id === \App\Models\Post::APPROVE_MENU_ID && ($waiting = \App\Models\Post::where('status', 'pending')->count()) > 0)
+                                    <span class="badge text-bg-danger rounded-pill ms-1" title="{{ __('admin/news.waiting_count', ['n' => $waiting]) }}">{{ $waiting }}</span>
+                                @endif
                                 @if ($hasChildren)
                                     <i class="nav-arrow bi bi-chevron-right"></i>
                                 @endif

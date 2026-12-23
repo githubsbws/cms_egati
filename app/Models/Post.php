@@ -21,9 +21,18 @@ class Post extends Model
         'status',
         'content_type',
         'published_at',
+        'submitted_at',
+        'approved_by',
+        'approved_at',
+        'reject_reason',
         'created_by',
         'updated_by',
     ];
+
+    /** Main menu (admin_menus.id) whose groups can approve and publish news */
+    public const APPROVE_MENU_ID = 16;
+
+    public const STATUSES = ['draft', 'pending', 'published'];
 
     /**
      * @return array<string, string>
@@ -32,7 +41,25 @@ class Post extends Model
     {
         return [
             'published_at' => 'datetime',
+            'submitted_at' => 'datetime',
+            'approved_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Waiting for an approver. Only an approver can edit it until it is approved or sent back.
+     */
+    public function isPending(): bool
+    {
+        return $this->status === 'pending';
+    }
+
+    /**
+     * @return BelongsTo<Users, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(Users::class, 'created_by');
     }
 
     /**

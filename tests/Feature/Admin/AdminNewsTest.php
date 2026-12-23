@@ -34,7 +34,7 @@ class AdminNewsTest extends TestCase
     protected function payload(array $override = []): array
     {
         return array_replace_recursive([
-            'status' => 'published',
+            'action' => 'publish',
             'translations' => [
                 'th' => ['title' => 'ข่าวทดสอบ', 'slug' => '', 'excerpt' => '', 'content' => '<p>เนื้อหา</p>'],
                 'en' => ['title' => 'Test news item', 'slug' => '', 'excerpt' => '', 'content' => '<p>Body</p>'],

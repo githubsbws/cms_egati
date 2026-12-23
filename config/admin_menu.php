@@ -79,9 +79,18 @@ return [
         'route' => null,
         'children' => [
             // 'active' lists every route name that should highlight the item (create/edit pages too)
-            ['key' => 'news_list', 'code' => 'M08-01', 'route' => 'admin.news.index', 'active' => ['admin.news.index', 'admin.news.create', 'admin.news.edit']],
+            ['key' => 'news_list', 'code' => 'M08-01', 'route' => 'admin.news.index', 'active' => ['admin.news.index', 'admin.news.create', 'admin.news.edit', 'admin.news.preview']],
             ['key' => 'news_category', 'code' => 'M08-02', 'route' => 'admin.news.category.index', 'active' => ['admin.news.category.*']],
         ],
+    ],
+
+    // Whoever has this menu is a news approver: they publish news, send it back, and see the queue of news waiting for approval
+    [
+        'id' => 16,
+        'code' => 'M13',
+        'key' => 'news_approval',
+        'icon' => 'bi-check2-square',
+        'route' => 'admin.news.approvals.index',
     ],
 
     [

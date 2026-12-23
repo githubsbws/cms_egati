@@ -16,11 +16,23 @@
 @section('content')
     @include('admin.layouts.partials.alerts')
 
+    @if ($post->reject_reason && $post->status === 'draft')
+        <div class="alert alert-warning">
+            <strong>{{ __('admin/news.sent_back') }}</strong>
+            <div class="mt-1" style="white-space: pre-line;">{{ $post->reject_reason }}</div>
+        </div>
+    @endif
+    @if ($post->status === 'published' && ! $canApprove)
+        <div class="alert alert-info mb-3">{{ __('admin/news.edit_published_notice') }}</div>
+    @endif
+
     <form method="POST" action="{{ $post->exists ? route('admin.news.update', $post) : route('admin.news.store') }}" enctype="multipart/form-data">
         @csrf
         @if ($post->exists)
             @method('PUT')
         @endif
+        {{-- Pressing Enter in a text box uses the first submit button: keep the post in its current status, never publish by accident --}}
+        <button type="submit" name="action" value="{{ match ($post->status ?? 'draft') { 'published' => $canApprove ? 'publish' : 'submit', 'pending' => 'submit', default => 'draft' } }}" class="d-none" tabindex="-1" aria-hidden="true"></button>
 
         <div class="row g-3">
             {{-- Left: content per language --}}
@@ -155,14 +167,11 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label" for="status">{{ __('admin/news.col_status') }}</label>
-                            <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
-                                <option value="draft" @selected(old('status', $post->status) === 'draft')>{{ __('admin/news.status_draft') }}</option>
-                                <option value="published" @selected(old('status', $post->status) === 'published')>{{ __('admin/news.status_published') }}</option>
-                            </select>
-                            <div class="form-text">{{ __('admin/news.status_hint') }}</div>
-                            @error('status')
-                                <div class="invalid-feedback">{{ $message }}</div>
+                            <span class="form-label d-block">{{ __('admin/news.col_status') }}</span>
+                            <span class="badge fs-6 text-bg-{{ ['draft' => 'secondary', 'pending' => 'warning', 'published' => 'success'][$post->status ?? 'draft'] }}">{{ __('admin/news.status_'.($post->status ?? 'draft')) }}</span>
+                            <div class="form-text">{{ __($canApprove ? 'admin/news.status_hint_approver' : 'admin/news.status_hint') }}</div>
+                            @error('action')
+                                <div class="text-danger small">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -236,11 +245,34 @@
             </div>
         </div>
 
-        {{-- Actions --}}
-        <div class="d-flex gap-2 mt-1">
-            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> {{ __('admin/common.save') }}</button>
+        {{-- Actions: the button pressed sets the status --}}
+        @php $isPublished = $post->status === 'published'; @endphp
+        <div class="d-flex flex-wrap gap-2 mt-1">
+            @if ($canApprove)
+                <button type="submit" name="action" value="publish" class="btn btn-success">
+                    <i class="bi bi-check2-circle me-1"></i> {{ __($isPublished ? 'admin/news.action_save_published' : ($post->isPending() ? 'admin/news.action_approve_publish' : 'admin/news.action_publish')) }}
+                </button>
+                <button type="submit" name="action" value="draft" class="btn btn-outline-primary">
+                    <i class="bi bi-save me-1"></i> {{ __($isPublished ? 'admin/news.action_unpublish' : 'admin/news.action_draft') }}
+                </button>
+            @else
+                <button type="submit" name="action" value="submit" class="btn btn-primary">
+                    <i class="bi bi-send me-1"></i> {{ __($isPublished ? 'admin/news.action_submit_change' : 'admin/news.action_submit') }}
+                </button>
+                @unless ($isPublished)
+                    <button type="submit" name="action" value="draft" class="btn btn-outline-primary">
+                        <i class="bi bi-save me-1"></i> {{ __('admin/news.action_draft') }}
+                    </button>
+                @endunless
+            @endif
+            @if ($post->exists)
+                <a href="{{ route('admin.news.preview', $post) }}" target="_blank" rel="noopener" class="btn btn-outline-secondary">
+                    <i class="bi bi-eye me-1"></i> {{ __('admin/news.preview') }}
+                </a>
+            @endif
             <a href="{{ route('admin.news.index') }}" class="btn btn-outline-secondary">{{ __('admin/common.back') }}</a>
         </div>
+        <div class="form-text mt-2">{{ __('admin/news.preview_hint') }}</div>
     </form>
 
 @endsection

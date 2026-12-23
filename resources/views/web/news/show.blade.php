@@ -11,6 +11,14 @@
         $locale = app()->getLocale();
     @endphp
 
+    @isset($previewStatus)
+        {{-- Back office preview: not what visitors see yet --}}
+        <div role="status" style="position: sticky; top: 0; z-index: 2000; background: #fff3cd; color: #664d03; border-bottom: 1px solid #ffecb5; padding: 10px 16px; text-align: center; font: 600 14px/1.4 system-ui, sans-serif;">
+            {{ __('admin/news.preview_banner', ['status' => __('admin/news.status_'.$previewStatus)]) }}
+            · <a href="{{ route('admin.news.edit', $post) }}" style="color: inherit;">{{ __('admin/news.preview_back') }}</a>
+        </div>
+    @endisset
+
     <div class="nr-page nr-article-page">
         <div class="nr-article-top ac-page-header">
             @include('web.news.crumb', ['label' => __web('news.news_activities')])
