@@ -17,7 +17,7 @@ class WebProcurementTest extends TestCase
     public function test_page_renders_in_both_languages_with_tiles_and_detail_dialogs(): void
     {
         $this->get('/th/procurement')->assertOk()->assertSee('proc-category-tile', false)->assertSee('proc-detail-dialog', false);
-        $this->get('/en/procurement?category=winner_in')->assertOk()->assertSee('proc-type-winnerIn', false);
+        $this->get('/en/procurement?category=winner_in')->assertOk()->assertSee('proc-type-winnerOut', false);
         $this->get('/en/procurement?category=winner_in&q=abc&year=2026')->assertOk()
             ->assertSee('/en/procurement?q=abc&amp;year=2026&amp;category=notice#proc-results-top', false);
     }
@@ -52,6 +52,25 @@ class WebProcurementTest extends TestCase
 
         $both = ProcurementRecord::published()->whereIn('type', ['winner_in', 'winner_out'])->count();
         $this->get('/th/procurement?category=winner_out&size=50')->assertOk()->assertSee(number_format($both));
+    }
+
+    public function test_visitors_cannot_tell_who_announced_an_award(): void
+    {
+        foreach (['winner_in' => 'Award by division 8842', 'winner_out' => 'Award by unit 8842'] as $type => $title) {
+            ProcurementRecord::create(['type' => $type, 'fiscal_year' => 2026, 'title' => $title, 'status' => 'published']);
+        }
+
+        foreach (['th', 'en'] as $locale) {
+            $html = $this->get("/{$locale}/procurement?category=winner_out&q=8842")->assertOk()->getContent();
+
+            $this->assertSame(2, substr_count($html, 'class="proc-announcement"'));
+            // two cards and their two detail dialogs, all in the winnerOut look
+            $this->assertSame(4, substr_count($html, 'data-proc-category="winnerOut"'));
+            $this->assertStringNotContainsString('winnerIn', $html);
+            $this->assertStringNotContainsString('winner_in', $html);
+            $this->assertStringNotContainsString('โดย สพจ', $html);
+            $this->assertStringNotContainsString('requesting units', $html);
+        }
     }
 
     public function test_the_detail_dialog_groups_documents_by_type_with_the_newest_file_first(): void

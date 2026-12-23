@@ -162,7 +162,8 @@ return [
         'route' => null,
         'children' => [
             ['key' => 'career_jobs', 'code' => 'M10-01', 'route' => 'admin.careers.jobs.index', 'active' => ['admin.careers.jobs.*', 'admin.careers.documents.*']],
-            ['key' => 'career_categories', 'code' => 'M10-02', 'route' => 'admin.careers.categories.index', 'active' => ['admin.careers.categories.*']],
+            // Hidden for now (kept so it can be switched back on): the job types menu
+            // ['key' => 'career_categories', 'code' => 'M10-02', 'route' => 'admin.careers.categories.index', 'active' => ['admin.careers.categories.*']],
         ],
     ],
 

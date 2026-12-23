@@ -59,11 +59,32 @@
             @endforeach
         </div>
 
+          {{-- How to apply --}}
+        <section class="cr-process" id="cr-process">
+            <div class="cr-section-head">
+                <div>
+                    <span class="cr-kicker">YOUR NEXT STEP</span>
+                    <h2>{!! __web('careers.your_next_chapter_starts_here') !!}</h2>
+                </div>
+                <p>{!! __web('careers.three_steps_to_prepare_your_application') !!}</p>
+            </div>
+            <div class="cr-steps">
+                @foreach ($steps as [$icon, $title, $text])
+                    <article>
+                        <span class="cr-step-number">0{{ $loop->iteration }}</span>
+                        <div class="cr-step-icon">@include('web.careers.icon', ['name' => $icon])</div>
+                        <h3>{{ __web($title) }}</h3>
+                        <p>{{ __web($text) }}</p>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+
         {{-- Positions --}}
         <section class="cr-opportunities" id="cr-opportunities">
             <div class="cr-section-head">
                 <div>
-                    <span class="cr-kicker">FIND YOUR PLACE</span>
+                    <span class="cr-kicker">{!! __web('cr-kicker') !!}</span>
                     <h2>{!! __web('careers.find_the_role_that_fits_you') !!}</h2>
                 </div>
                 <p>{!! __web('careers.explore_roles_and_follow_selection_announcements') !!}</p>
@@ -80,7 +101,7 @@
                         <input type="search" id="cr-query" name="q" value="{{ $filters['q'] }}" maxlength="100" placeholder="{{ __web('careers.job_title_or_department') }}" autocomplete="off">
                     </div>
                 </div>
-                <div>
+                {{-- <div>
                     <label for="cr-department">{{ __web('careers.job_family') }}</label>
                     <select id="cr-department" name="category" data-autosubmit>
                         <option value="">{{ __web('careers.all_job_families') }}</option>
@@ -88,7 +109,7 @@
                             <option value="{{ $category->id }}" @selected((int) $filters['category'] === $category->id)>{{ $category->labelFor($locale) }}</option>
                         @endforeach
                     </select>
-                </div>
+                </div> --}}
             </form>
 
             <div class="cr-status-filters" role="group" aria-label="{{ __web('careers.announcement_status') }}">
@@ -121,26 +142,7 @@
             </div>
         </section>
 
-        {{-- How to apply --}}
-        <section class="cr-process" id="cr-process">
-            <div class="cr-section-head">
-                <div>
-                    <span class="cr-kicker">YOUR NEXT STEP</span>
-                    <h2>{!! __web('careers.your_next_chapter_starts_here') !!}</h2>
-                </div>
-                <p>{!! __web('careers.three_steps_to_prepare_your_application') !!}</p>
-            </div>
-            <div class="cr-steps">
-                @foreach ($steps as [$icon, $title, $text])
-                    <article>
-                        <span class="cr-step-number">0{{ $loop->iteration }}</span>
-                        <div class="cr-step-icon">@include('web.careers.icon', ['name' => $icon])</div>
-                        <h3>{{ __web($title) }}</h3>
-                        <p>{{ __web($text) }}</p>
-                    </article>
-                @endforeach
-            </div>
-        </section>
+
 
         <section class="cr-learning">
             <div class="cr-learning-image"><img src="{{ web_media('careers.learning', 'news/10317-1.webp') }}" alt="{{ __web('careers.egati_learning_activity') }}" loading="lazy"></div>
