@@ -68,6 +68,59 @@ class AdminPdpaTest extends TestCase
         $this->get('/th/pdpa-term')->assertSee(WebTranslator::get('pdpa.title', 'th'))->assertDontSee('Our privacy terms');
     }
 
+    public function test_each_section_can_be_switched_off_and_on_with_its_own_switch(): void
+    {
+        $this->signIn();
+        $edit = $this->get(route('admin.settings.pdpa.edit'))->assertOk()->assertSee('role="switch"', false)->assertSee('เปิด/ปิดการแสดงผล');
+        foreach (range(1, 8) as $n) {
+            $edit->assertSee('name="blocks[pdpa][plain][show_s'.$n.']"', false);
+        }
+        // The switch sits right after its heading in the text tab (the heading box of section 3 comes right after it), not in a side column
+        $edit->assertDontSee('id="pdpa-plain-show_s3"', false)->assertSeeInOrder(['for="pdpa-th-s3_title"', 'id="pdpa-th-toggle-show_s3"', 'id="pdpa-th-s3_title"'], false);
+        // One copy of the switch in each language tab, kept in step by data-sync-switch
+        $this->assertSame(Language::active()->count(), substr_count($edit->getContent(), 'data-sync-switch="pdpa-show_s3"'));
+        $this->assertMatchesRegularExpression('/id="pdpa-th-toggle-show_s3"[^>]*value="1"[^>]*data-sync-switch="pdpa-show_s3"\s+checked/', $edit->getContent());
+
+        // Section 3 off: gone from the page and from the contents list, in every language, the others stay
+        $this->put(route('admin.settings.pdpa.update'), ['blocks' => ['pdpa' => ['plain' => ['show_s3' => '0']]]])->assertSessionHasNoErrors();
+        foreach (['th', 'en'] as $locale) {
+            $page = $this->get("/{$locale}/pdpa-term")->assertOk();
+            $page->assertDontSee('id="pdpa-3"', false)->assertDontSee('href="#pdpa-3"', false)->assertDontSee(WebTranslator::get('pdpa.s3_title', $locale));
+            foreach ([1, 2, 4, 5, 6, 7, 8] as $n) {
+                $page->assertSee('id="pdpa-'.$n.'"', false)->assertSee('href="#pdpa-'.$n.'"', false);
+            }
+        }
+        $this->assertDoesNotMatchRegularExpression('/id="pdpa-th-toggle-show_s3"[^>]*data-sync-switch="pdpa-show_s3"\s+checked/', $this->get(route('admin.settings.pdpa.edit'))->getContent());
+
+        // The numbers on the page follow the sections that are left: 01 to 07, not 01, 02, 04 ... 08
+        $page = $this->get('/en/pdpa-term')->assertOk()->getContent();
+        preg_match_all('/<span class="pd-number">(\d+)<\/span>/', $page, $shown);
+        $this->assertSame(['01', '02', '03', '04', '05', '06', '07'], $shown[1]);
+        preg_match_all('/<li><a href="#(pdpa-\d)"><span>(\d+)<\/span>/', $page, $contents);
+        $this->assertSame(['01', '02', '03', '04', '05', '06', '07'], $contents[2]);
+        // The anchors keep the number of the section itself, so a link to a section stays valid
+        $this->assertSame(['pdpa-1', 'pdpa-2', 'pdpa-4', 'pdpa-5', 'pdpa-6', 'pdpa-7', 'pdpa-8'], $contents[1]);
+
+        // The text of a hidden section is kept and comes back when it is switched on
+        $this->put(route('admin.settings.pdpa.update'), ['blocks' => ['pdpa' => ['texts' => ['en' => ['s3_title' => 'Kept title']], 'plain' => ['show_s3' => '0']]]]);
+        $this->get('/en/pdpa-term')->assertDontSee('Kept title');
+        // The form always sends every text box again, so the text is sent with the switch
+        $this->put(route('admin.settings.pdpa.update'), ['blocks' => ['pdpa' => ['texts' => ['en' => ['s3_title' => 'Kept title']], 'plain' => ['show_s3' => '1']]]])->assertSessionHasNoErrors();
+        $this->get('/en/pdpa-term')->assertSee('id="pdpa-3"', false)->assertSee('Kept title');
+
+        // Only 0 and 1 are accepted
+        $this->put(route('admin.settings.pdpa.update'), ['blocks' => ['pdpa' => ['plain' => ['show_s2' => '2']]]])->assertSessionHasErrors('blocks.pdpa.plain.show_s2');
+    }
+
+    public function test_the_page_still_opens_when_every_section_is_switched_off(): void
+    {
+        $this->signIn();
+        $plain = collect(range(1, 8))->mapWithKeys(fn (int $n): array => ["show_s{$n}" => '0'])->all();
+        $this->put(route('admin.settings.pdpa.update'), ['blocks' => ['pdpa' => ['plain' => $plain]]])->assertSessionHasNoErrors();
+
+        $this->get('/th/pdpa-term')->assertOk()->assertDontSee('class="pd-section"', false)->assertSee('data-cookie-consent', false);
+    }
+
     public function test_a_new_language_gets_its_own_tab_and_shows_the_default_language_until_it_is_filled(): void
     {
         Language::create(['code' => 'zz', 'name' => 'Test', 'native_name' => 'Test', 'direction' => 'ltr', 'is_default' => 'n', 'is_active' => 'y', 'sort_order' => 99]);

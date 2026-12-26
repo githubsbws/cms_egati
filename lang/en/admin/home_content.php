@@ -157,10 +157,11 @@ return [
     'phone_hint' => 'Digits and the signs + - ( ) only, e.g. 02-436-6905',
     'email_hint' => 'An email address, e.g. name@egati.co.th',
 
+    'toggle_section' => 'Show / hide',
     'toggle_on' => 'Show',
     'toggle_off' => 'Do not show',
     'note_cookie_consent' => 'After saving, visitors who chose before will see the cookie bar again. The link on the bar opens the privacy terms page (edit it under Settings > Privacy terms).',
-    'note_pdpa' => 'This page opens at /th/pdpa-term (and /en/pdpa-term) and is the page the link on the cookie bar opens. One line is one paragraph; start a line with - to make a bullet. In the contact section (section 8) every line is shown as typed. A language without text shows the text of the default language.',
+    'note_pdpa' => 'This page opens at /th/pdpa-term (and /en/pdpa-term) and is the page the link on the cookie bar opens. One line is one paragraph; start a line with - to make a bullet. In the contact section (section 8) every line is shown as typed. A language without text shows the text of the default language. Switch off "Show / hide" next to a heading to hide that whole section (and its entry in the contents list) in every language. The text you typed is kept and can be shown again.',
 
     'file_current' => 'Open the current file',
     'remove_file' => 'Remove the file',

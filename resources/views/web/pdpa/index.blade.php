@@ -8,6 +8,9 @@
     $sections = collect(range(1, 8))
         ->map(fn (int $n): array => ['n' => $n, 'id' => "pdpa-{$n}", 'title' => HomeContent::text('pdpa', "s{$n}_title"), 'text' => HomeContent::text('pdpa', "s{$n}_text")])
         ->filter(fn (array $section): bool => $section['title'] !== '' || $section['text'] !== '')
+        // A section switched off in the back office (Settings > Privacy terms) is left out, with its entry in the contents list.
+        // The numbers shown (01, 02 ...) follow the sections that are left, while 'n' stays the section's own number (its anchor and the contact section)
+        ->reject(fn (array $section): bool => HomeContent::plain('pdpa', "show_s{$section['n']}") === '0')
         ->values();
 @endphp
 
@@ -39,7 +42,7 @@
                 <strong>{{ __web('pdpa.toc') }}</strong>
                 <ol>
                     @foreach ($sections as $section)
-                        <li><a href="#{{ $section['id'] }}"><span>{{ str_pad($section['n'], 2, '0', STR_PAD_LEFT) }}</span>{{ $section['title'] }}</a></li>
+                        <li><a href="#{{ $section['id'] }}"><span>{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>{{ $section['title'] }}</a></li>
                     @endforeach
                 </ol>
             </div>
@@ -48,7 +51,7 @@
                 @foreach ($sections as $section)
                     <section class="pd-section" id="{{ $section['id'] }}" aria-labelledby="{{ $section['id'] }}-title">
                         <div class="pd-section-head">
-                            <span class="pd-number">{{ str_pad($section['n'], 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="pd-number">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                             <h2 id="{{ $section['id'] }}-title">{{ $section['title'] }}</h2>
                         </div>
                         @if ($section['n'] === $contactSection)

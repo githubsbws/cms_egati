@@ -35,6 +35,17 @@ document.addEventListener('DOMContentLoaded', () => {
         input.addEventListener('change', () => input.form?.submit());
     });
 
+    // One setting shown in several places (a switch repeated in each language tab): the copies follow the one that was changed
+    document.querySelectorAll('input[data-sync-switch]').forEach((input) => {
+        input.addEventListener('change', () => {
+            document.querySelectorAll('input[data-sync-switch]').forEach((other) => {
+                if (other.dataset.syncSwitch === input.dataset.syncSwitch) {
+                    other.checked = input.checked;
+                }
+            });
+        });
+    });
+
     // File inputs that take several files: the browser only says "N files", so list the chosen file names under the input
     document.querySelectorAll('input[type="file"][multiple]').forEach((input) => {
         const list = document.createElement('ul');

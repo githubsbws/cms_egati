@@ -30,7 +30,9 @@
             @php
                 $block = $saved->get($code);
                 $index = $loop->iteration;
-                $hasSide = isset($definition['video']) || isset($definition['poster']) || collect($definition['plain'] ?? [])->contains(fn ($meta) => ($meta['admin'] ?? true) !== false);
+                // A switch that sits next to its heading ('toggle' on a text field) is not listed in the side column
+                $inlineToggles = collect($definition['texts'] ?? [])->pluck('toggle')->filter()->all();
+                $hasSide = isset($definition['video']) || isset($definition['poster']) || collect($definition['plain'] ?? [])->except($inlineToggles)->contains(fn ($meta) => ($meta['admin'] ?? true) !== false);
                 // A block with only a switch (no texts, no files) shows no language tabs
                 $hasTexts = ! empty($definition['files']) || collect($definition['texts'] ?? [])->contains(fn ($meta) => ($meta['admin'] ?? true) !== false);
             @endphp
@@ -81,6 +83,20 @@
                                                         <span class="badge text-bg-secondary fw-normal ms-1" title="{{ __('admin/home_content.using_default_hint') }}">{{ __('admin/home_content.using_default') }}</span>
                                                     @endif
                                                 </label>
+                                                @if (isset($meta['toggle']))
+                                                    {{-- A show / hide switch right after the heading it belongs to. It is one setting for all languages, so the copies in the other
+                                                         language tabs follow it (data-sync-switch) and the hidden 0 is sent when it is off --}}
+                                                    @php
+                                                        $toggleField = $meta['toggle'];
+                                                        $toggleId = "{$code}-{$locale}-toggle-{$toggleField}";
+                                                        $toggleValue = old("blocks.{$code}.plain.{$toggleField}", $block?->plain[$toggleField] ?? $definition['plain'][$toggleField]['default']);
+                                                    @endphp
+                                                    <input type="hidden" name="blocks[{{ $code }}][plain][{{ $toggleField }}]" value="0">
+                                                    <span class="form-check form-switch d-inline-block ms-2 mb-2 align-middle">
+                                                        <input class="form-check-input" type="checkbox" role="switch" id="{{ $toggleId }}" name="blocks[{{ $code }}][plain][{{ $toggleField }}]" value="1" data-sync-switch="{{ $code }}-{{ $toggleField }}" @checked((string) $toggleValue !== '0')>
+                                                        <label class="form-check-label small text-muted" for="{{ $toggleId }}">{{ __('admin/home_content.toggle_section') }}</label>
+                                                    </span>
+                                                @endif
                                                 @if ($meta['type'] === 'rich' || ($meta['long'] ?? false))
                                                     <textarea id="{{ $code }}-{{ $locale }}-{{ $field }}" name="{{ $inputName }}" placeholder="{{ $placeholder }}" rows="{{ $meta['rows'] ?? (($meta['long'] ?? false) ? 4 : 2) }}" maxlength="{{ $meta['max'] ?? (($meta['long'] ?? false) ? 2000 : 255) }}"
                                                               class="form-control @error($name) is-invalid @enderror">{{ $value }}</textarea>
@@ -151,7 +167,7 @@
                                 </div>
                             @endforeach
 
-                            @foreach (collect($definition['plain'] ?? [])->filter(fn ($meta) => ($meta['admin'] ?? true) !== false) as $field => $meta)
+                            @foreach (collect($definition['plain'] ?? [])->except($inlineToggles)->filter(fn ($meta) => ($meta['admin'] ?? true) !== false) as $field => $meta)
                                 @php
                                     $name = "blocks.{$code}.plain.{$field}";
                                     $value = old($name, $block?->plain[$field] ?? $meta['default']);
