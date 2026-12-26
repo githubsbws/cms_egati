@@ -5,7 +5,6 @@ return [
     'set_sub' => [
         'settings' => 'ตั้งค่า',
         'language' => 'ระบบภาษา',
-        'event_banner' => 'เหตุการณ์หน้าแรก',
         'cookie_consent' => 'ตั้งค่าcookie',
         'seo_setting' => 'ตั้งค่า SEO',
         'pdpa_term' => 'เงื่อนไขข้อมูลส่วนบุคคล (PDPA)',
@@ -28,6 +27,7 @@ return [
     ],
     'content_sub' => [
         'content' => 'ระบบเนื้อหาหลัก',
+        'event_banner' => 'Homepage',
         'hero_video' => 'วิดีโอหน้าแรก',
         'about_story' => 'เรื่องราวองค์กร',
         'video_presentation' => 'วิดีโอ Presentation',

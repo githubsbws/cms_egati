@@ -20,9 +20,14 @@ class SaveEventBannerRequest extends FormRequest
     {
         $format = 'Y-m-d\TH:i';
 
+        $image = fn (string $limit): array => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config("home_content.{$limit}")];
+
         return [
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('home_content.max_image_kb')],
+            // The background image (up to 10 MB, it is a big full-screen picture) and the image in the middle of the screen (up to 5 MB)
+            'image' => $image('max_banner_background_kb'),
             'remove_image' => ['nullable', 'boolean'],
+            'center_image' => $image('max_image_kb'),
+            'remove_center_image' => ['nullable', 'boolean'],
             'show_from' => ['nullable', "date_format:{$format}"],
             'show_until' => ['nullable', "date_format:{$format}", 'after:show_from'],
         ];

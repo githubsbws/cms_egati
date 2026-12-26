@@ -112,7 +112,8 @@ export function initHeader() {
             (b) =>
                 (b.onclick = () => {
                     setOpen(root, false);
-                    if (b.getAttribute('aria-pressed') !== 'true') window.location.href = b.dataset.href;
+                    // Keep the #anchor too (the server never sees it), e.g. #proc-results-top of a procurement tab
+                    if (b.getAttribute('aria-pressed') !== 'true') window.location.href = b.dataset.href + window.location.hash;
                 }),
         );
     };

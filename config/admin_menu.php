@@ -22,13 +22,14 @@ return [
         'icon' => 'bi-file-text',
         'route' => null,
         'children' => [
-            ['key' => 'hero_video', 'code' => 'M05-01', 'route' => 'admin.content.hero.edit', 'active' => ['admin.content.hero.*']],
-            // In the order of the home page: video, careers banner, video presentation, related agencies
-            ['key' => 'careers_banner', 'code' => 'M05-02', 'route' => 'admin.content.careers_banner.edit', 'active' => ['admin.content.careers_banner.*']],
-            ['key' => 'video_presentation', 'code' => 'M05-03', 'route' => 'admin.content.presentation.edit', 'active' => ['admin.content.presentation.*']],
-            ['key' => 'related_agencies', 'code' => 'M05-04', 'route' => 'admin.content.agencies.index', 'active' => ['admin.content.agencies.*']],
+            // In the order of the home page: event banner, video, careers banner, video presentation, related agencies
+            ['key' => 'event_banner', 'code' => 'M05-01', 'route' => 'admin.content.event_banner.edit', 'active' => ['admin.content.event_banner.*']],
+            ['key' => 'hero_video', 'code' => 'M05-02', 'route' => 'admin.content.hero.edit', 'active' => ['admin.content.hero.*']],
+            ['key' => 'careers_banner', 'code' => 'M05-03', 'route' => 'admin.content.careers_banner.edit', 'active' => ['admin.content.careers_banner.*']],
+            ['key' => 'video_presentation', 'code' => 'M05-04', 'route' => 'admin.content.presentation.edit', 'active' => ['admin.content.presentation.*']],
+            ['key' => 'related_agencies', 'code' => 'M05-05', 'route' => 'admin.content.agencies.index', 'active' => ['admin.content.agencies.*']],
             // Hidden for now (kept so it can be switched back on): the about story slides are no longer on the home page
-            // ['key' => 'about_story', 'code' => 'M05-05', 'route' => 'admin.content.story.edit', 'active' => ['admin.content.story.*']],
+            // ['key' => 'about_story', 'code' => 'M05-06', 'route' => 'admin.content.story.edit', 'active' => ['admin.content.story.*']],
         ],
     ],
 
@@ -40,10 +41,9 @@ return [
         'route' => null,
         'children' => [
             ['key' => 'language', 'code' => 'M01-01', 'route' => 'admin.settings.language.index', 'active' => ['admin.settings.language.*']],
-            ['key' => 'event_banner', 'code' => 'M01-02', 'route' => 'admin.settings.event_banner.edit', 'active' => ['admin.settings.event_banner.*']],
-            ['key' => 'cookie_consent', 'code' => 'M01-03', 'route' => 'admin.settings.cookie.edit', 'active' => ['admin.settings.cookie.*']],
-            ['key' => 'seo_setting', 'code' => 'M01-04', 'route' => 'admin.settings.seo.edit', 'active' => ['admin.settings.seo.*']],
-            ['key' => 'pdpa_term', 'code' => 'M01-05', 'route' => 'admin.settings.pdpa.edit', 'active' => ['admin.settings.pdpa.*']],
+            ['key' => 'cookie_consent', 'code' => 'M01-02', 'route' => 'admin.settings.cookie.edit', 'active' => ['admin.settings.cookie.*']],
+            ['key' => 'seo_setting', 'code' => 'M01-03', 'route' => 'admin.settings.seo.edit', 'active' => ['admin.settings.seo.*']],
+            ['key' => 'pdpa_term', 'code' => 'M01-04', 'route' => 'admin.settings.pdpa.edit', 'active' => ['admin.settings.pdpa.*']],
         ],
     ],
 

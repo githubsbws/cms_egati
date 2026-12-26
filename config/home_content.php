@@ -13,6 +13,8 @@ return [
 
     'max_video_kb' => 102400,
     'max_image_kb' => 5120,
+    // The home page event banner background is a large full-screen picture, so it may be bigger than the other images
+    'max_banner_background_kb' => 10240,
     'max_logo_kb' => 2048,
     'max_pdf_kb' => 10240,
     'max_news_pdf_kb' => 20480,

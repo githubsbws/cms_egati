@@ -5,7 +5,6 @@ return [
     'set_sub' => [
         'settings' => 'Setting',
         'language' => 'Language',
-        'event_banner' => 'Event Banner',
         'cookie_consent' => 'Cookie',
         'seo_setting' => 'SEO settings',
         'pdpa_term' => 'Privacy terms (PDPA)',
@@ -28,6 +27,7 @@ return [
     ],
     'content_sub' => [
         'content' => 'Content Management',
+        'event_banner' => 'Homepage',
         'hero_video' => 'Hero video',
         'about_story' => 'About story',
         'video_presentation' => 'Video presentation',

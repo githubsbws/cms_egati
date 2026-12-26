@@ -54,7 +54,7 @@ if (! function_exists('web_locale_url')) {
      * The current page in another language: swaps the first URL segment. A page can
      * set $alternateUrls (locale => url) when the slug differs per language.
      */
-    function web_locale_url(string $locale): string
+    function web_locale_url(string $locale, bool $withQuery = false): string
     {
         $alternates = View::shared('alternateUrls', []);
         if (isset($alternates[$locale])) {
@@ -62,7 +62,10 @@ if (! function_exists('web_locale_url')) {
         }
         $segments = request()->segments();
         $segments[0] = $locale;
+        $url = url(implode('/', $segments));
+        // The language menu keeps the filters and the selected tab (?category=...); the hreflang links stay clean
+        $query = $withQuery ? request()->getQueryString() : null;
 
-        return url(implode('/', $segments));
+        return $query ? $url.'?'.$query : $url;
     }
 }

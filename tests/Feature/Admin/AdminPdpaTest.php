@@ -53,7 +53,7 @@ class AdminPdpaTest extends TestCase
     {
         $this->signIn();
         $this->get(route('admin.settings.pdpa.edit'))->assertOk()
-            ->assertSee('blocks[pdpa][texts][th][page_title]', false)->assertSee('blocks[pdpa][texts][en][s8_text]', false)->assertSee('M01-05', false);
+            ->assertSee('blocks[pdpa][texts][th][page_title]', false)->assertSee('blocks[pdpa][texts][en][s8_text]', false)->assertSee('M01-04', false);
 
         $this->put(route('admin.settings.pdpa.update'), ['blocks' => ['pdpa' => ['texts' => ['en' => [
             'page_title' => 'Our privacy terms',

@@ -16,7 +16,7 @@
     <div class="hero-film-caption"><span>{{ HomeContent::text('hero', 'caption_label') }}</span><strong>{{ HomeContent::text('hero', 'caption_title') }}</strong><a href="{{ HomeContent::url('hero', 'caption_url') }}" rel="noopener">{{ HomeContent::text('hero', 'caption_link_label') }} ↗</a></div>
   </div>
 </section>
-{{-- Careers banner: switched on/off in the back office (M05-02). The quick access cards (web.home.quick-access) are no longer shown --}}
+{{-- Careers banner: switched on/off in the back office (M05-03). The quick access cards (web.home.quick-access) are no longer shown --}}
 @if (HomeContent::plain('careers_banner', 'show') !== '0')
 @include('web.home.careers-banner')
 @endif

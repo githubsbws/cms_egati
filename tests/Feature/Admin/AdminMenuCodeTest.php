@@ -50,7 +50,7 @@ class AdminMenuCodeTest extends TestCase
             ->assertSee('<span class="badge text-bg-primary font-monospace fs-6 me-2 align-middle">M07-02</span>', false);
 
         $this->get(route('admin.business.index'))->assertOk()->assertSee('align-middle">M03</span>', false);
-        $this->get(route('admin.settings.seo.edit'))->assertOk()->assertSee('align-middle">M01-04</span>', false);
+        $this->get(route('admin.settings.seo.edit'))->assertOk()->assertSee('align-middle">M01-03</span>', false);
         $this->get(route('admin.news.edit', Post::firstOrFail()))->assertOk()->assertSee('align-middle">M08-01</span>', false);
     }
 

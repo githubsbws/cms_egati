@@ -19,10 +19,32 @@
     user-select: none;
     -webkit-user-drag: none;
 }
+/* The image in the middle of the screen: never cropped, shrinks to fit the screen and is not enlarged beyond 512px.
+   The bottom strip is kept free for the language buttons. */
+.memorial-landing__center {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 clamp(96px, 16vh, 140px);
+    inset: 0 0 clamp(96px, 16dvh, 140px);
+    display: grid;
+    place-items: center;
+    padding: clamp(16px, 4vw, 40px);
+    pointer-events: none;
+}
+.memorial-landing__center-image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(512px, 100%);
+    max-height: 100%;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+}
 .memorial-landing::after {
     content: "";
     position: absolute;
-    z-index: 1;
+    z-index: 0;
     inset: auto 0 0;
     height: 24%;
     background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.76));

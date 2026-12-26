@@ -20,7 +20,7 @@
         <div class="language-options" id="language-options" aria-label="{{ __web('header.choose_language') }}">
             <span class="language-heading">{{ __web('header.language') }}</span>
             @foreach ($webLanguages as $language)
-                <button type="button" data-language="{{ $language->code }}" data-href="{{ web_locale_url($language->code) }}" aria-pressed="{{ $language->code === $locale ? 'true' : 'false' }}">
+                <button type="button" data-language="{{ $language->code }}" data-href="{{ web_locale_url($language->code, true) }}" aria-pressed="{{ $language->code === $locale ? 'true' : 'false' }}">
                     @if ($language->flag)
                         <img class="language-flag" src="{{ web_file_url($language->flag) }}" alt="">
                     @endif

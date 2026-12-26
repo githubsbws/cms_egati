@@ -10,28 +10,32 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Event banner (admin menu id 5, Settings): the announcement image of the home page and when it is shown.
+ * Event banner (admin menu id 2, Homepage): the announcement of the home page (a background image and a centered
+ * image) and when it is shown.
  */
 class EventBannerController extends Controller
 {
     public function edit(): View
     {
-        return view('admin.settings.event-banner', ['banner' => EventBanner::query()->latest('id')->first() ?? new EventBanner]);
+        return view('admin.content.event-banner', ['banner' => EventBanner::query()->latest('id')->first() ?? new EventBanner]);
     }
 
     public function update(SaveEventBannerRequest $request): RedirectResponse
     {
         $banner = EventBanner::query()->latest('id')->first() ?? new EventBanner;
 
-        if ($request->hasFile('image') || $request->boolean('remove_image')) {
-            UploadHelper::delete($banner->image_path);
-            $banner->image_path = $request->hasFile('image') ? UploadHelper::store($request->file('image'), 'event-banner') : null;
+        // Two images: the background (image_path) and the one in the middle of the screen. Each is replaced or removed on its own.
+        foreach (['image' => 'image_path', 'center_image' => 'center_image_path'] as $input => $column) {
+            if ($request->hasFile($input) || $request->boolean("remove_{$input}")) {
+                UploadHelper::delete($banner->{$column});
+                $banner->{$column} = $request->hasFile($input) ? UploadHelper::store($request->file($input), 'event-banner') : null;
+            }
         }
         $banner->show_from = $request->showFrom();
         $banner->show_until = $request->showUntil();
         $banner->updated_by = $request->user()->id;
         $banner->save();
 
-        return redirect()->route('admin.settings.event_banner.edit')->with('success', __('admin/event_banner.saved'));
+        return redirect()->route('admin.content.event_banner.edit')->with('success', __('admin/event_banner.saved'));
     }
 }

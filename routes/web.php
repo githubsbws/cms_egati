@@ -83,11 +83,6 @@ Route::prefix('admin')->middleware(['surface:admin', 'auth'])->group(function ()
         Route::get('/', [HomeBlockController::class, 'edit'])->defaults('section', 'pdpa')->name('edit');
         Route::put('/', [HomeBlockController::class, 'update'])->defaults('section', 'pdpa')->name('update');
     });
-    // Event banner of the home page (admin_menus id 5)
-    Route::prefix('settings/event-banner')->name('admin.settings.event_banner.')->middleware('menu.permission:5')->group(function () {
-        Route::get('/', [EventBannerController::class, 'edit'])->name('edit');
-        Route::put('/', [EventBannerController::class, 'update'])->name('update');
-    });
     // Website languages: only users who can see the settings menu (admin_menus id 5)
     Route::prefix('settings/language')->name('admin.settings.language.')->middleware('menu.permission:5')->where(['language' => '[a-z]{2,3}'])->group(function () {
         Route::get('/', [LanguageController::class, 'index'])->name('index');
@@ -145,8 +140,13 @@ Route::prefix('admin')->middleware(['surface:admin', 'auth'])->group(function ()
             Route::delete('/{category}', [CareerCategoryController::class, 'destroy'])->name('destroy');
         });
     });
-    // Home page content (admin_menus id 2): hero video, about story, video presentation, related agencies
+    // Homepage (admin_menus id 2): event banner, hero video, careers banner, video presentation, related agencies
     Route::prefix('content')->name('admin.content.')->middleware('menu.permission:2')->group(function () {
+        // Event banner of the home page (announcement image shown before the home page)
+        Route::prefix('event-banner')->name('event_banner.')->group(function () {
+            Route::get('/', [EventBannerController::class, 'edit'])->name('edit');
+            Route::put('/', [EventBannerController::class, 'update'])->name('update');
+        });
         foreach (['hero', 'story', 'presentation', 'careers_banner'] as $section) {
             Route::prefix($section)->name("{$section}.")->group(function () use ($section) {
                 Route::get('/', [HomeBlockController::class, 'edit'])->defaults('section', $section)->name('edit');

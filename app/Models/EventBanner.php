@@ -8,8 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * The full-screen announcement shown on the home page (admin: Settings > Event banner). One row: an image and the
- * time it is shown from and until. Times are typed in Thai time and stored in UTC like every other timestamp.
+ * The full-screen announcement shown on the home page (admin: Homepage > Event banner). One row: a background image
+ * (fills the screen), an image in the middle of the screen, and the time it is shown from and until. The banner needs
+ * at least one of the two images. Times are typed in Thai time and stored in UTC like every other timestamp.
  */
 class EventBanner extends Model
 {
@@ -17,7 +18,7 @@ class EventBanner extends Model
 
     public const TIMEZONE = 'Asia/Bangkok';
 
-    protected $fillable = ['image_path', 'show_from', 'show_until', 'updated_by'];
+    protected $fillable = ['image_path', 'center_image_path', 'show_from', 'show_until', 'updated_by'];
 
     /**
      * @return array<string, string>
@@ -33,7 +34,7 @@ class EventBanner extends Model
      */
     public function scopeShowing(Builder $query): Builder
     {
-        return $query->whereNotNull('image_path')
+        return $query->where(fn (Builder $q) => $q->whereNotNull('image_path')->orWhereNotNull('center_image_path'))
             ->where(fn (Builder $q) => $q->whereNull('show_from')->orWhere('show_from', '<=', now()))
             ->where(fn (Builder $q) => $q->whereNull('show_until')->orWhere('show_until', '>', now()));
     }
@@ -52,16 +53,23 @@ class EventBanner extends Model
     public function status(): string
     {
         return match (true) {
-            $this->image_path === null => 'none',
+            $this->image_path === null && $this->center_image_path === null => 'none',
             $this->show_from !== null && $this->show_from->isFuture() => 'upcoming',
             $this->show_until !== null && ! $this->show_until->isFuture() => 'ended',
             default => 'showing',
         };
     }
 
+    /** The background image, which fills the screen. */
     public function getImageUrlAttribute(): ?string
     {
         return web_file_url($this->image_path);
+    }
+
+    /** The image in the middle of the screen. */
+    public function getCenterImageUrlAttribute(): ?string
+    {
+        return web_file_url($this->center_image_path);
     }
 
     /**
@@ -82,6 +90,6 @@ class EventBanner extends Model
 
     public function auditMenu(): string
     {
-        return 'settings';
+        return 'content';
     }
 }

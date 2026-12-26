@@ -22,6 +22,17 @@ class WebProcurementTest extends TestCase
             ->assertSee('/en/procurement?q=abc&amp;year=2026&amp;category=notice#proc-results-top', false);
     }
 
+    public function test_the_language_menu_keeps_the_selected_tab_and_filters(): void
+    {
+        $page = $this->get('/th/procurement?category=price&year=2026')->assertOk();
+
+        // The menu goes to the same tab in the other language
+        $page->assertSee('data-href="'.url('/en/procurement').'?category=price&amp;year=2026"', false);
+        // The hreflang links of the page stay clean
+        $page->assertSee('hreflang="en" href="'.url('/en/procurement').'"', false);
+        $this->get('/th/procurement')->assertSee('data-href="'.url('/en/procurement').'"', false);
+    }
+
     public function test_every_category_and_sort_renders(): void
     {
         foreach (['all', ...ProcurementRecord::TYPES] as $category) {
